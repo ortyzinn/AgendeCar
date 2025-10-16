@@ -30,6 +30,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useState } from 'react';
 import { EditAppointmentDialog } from './edit-appointment-dialog';
+import { AddAppointmentDialog } from './add-appointment-dialog';
 
 const statusVariant: Record<
   AppointmentStatus,
@@ -44,23 +45,32 @@ export default function AgendamentosPage() {
   const [appointmentToEdit, setAppointmentToEdit] = useState<
     Appointment | undefined
   >(undefined);
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
 
   const handleEdit = (appointment: Appointment) => {
     setAppointmentToEdit(appointment);
   };
 
-  const handleClose = () => {
+  const handleCloseEdit = () => {
     setAppointmentToEdit(undefined);
   };
 
-  const handleSave = (updatedAppointment: Appointment) => {
+  const handleSaveEdit = (updatedAppointment: Appointment) => {
     // In a real app, you'd update the data source here.
     console.log('Saving:', updatedAppointment);
     const index = appointments.findIndex((a) => a.id === updatedAppointment.id);
     if (index !== -1) {
       appointments[index] = updatedAppointment;
     }
-    handleClose();
+    handleCloseEdit();
+  };
+
+  const handleSaveNew = (newAppointment: Omit<Appointment, 'id'>) => {
+    // In a real app, you'd update the data source here.
+    console.log('Saving new:', newAppointment);
+    const newId = `APP-${String(appointments.length + 1).padStart(3, '0')}`;
+    appointments.unshift({ id: newId, ...newAppointment });
+    setIsAddDialogOpen(false);
   };
 
   return (
@@ -73,7 +83,7 @@ export default function AgendamentosPage() {
               Gerencie todos os seus agendamentos aqui.
             </CardDescription>
           </div>
-          <Button>
+          <Button onClick={() => setIsAddDialogOpen(true)}>
             <PlusCircle className="mr-2 h-4 w-4" />
             Novo Agendamento
           </Button>
@@ -155,10 +165,15 @@ export default function AgendamentosPage() {
       {appointmentToEdit && (
         <EditAppointmentDialog
           appointment={appointmentToEdit}
-          onSave={handleSave}
-          onClose={handleClose}
+          onSave={handleSaveEdit}
+          onClose={handleCloseEdit}
         />
       )}
+       <AddAppointmentDialog
+        isOpen={isAddDialogOpen}
+        onSave={handleSaveNew}
+        onClose={() => setIsAddDialogOpen(false)}
+      />
     </>
   );
 }
