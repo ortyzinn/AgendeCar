@@ -55,6 +55,7 @@ export default function OrcamentosPage() {
           <TableHeader>
             <TableRow>
               <TableHead>Cliente</TableHead>
+              <TableHead>Veículo</TableHead>
               <TableHead>Serviço</TableHead>
               <TableHead>Status</TableHead>
               <TableHead className="text-right">Valor</TableHead>
@@ -67,6 +68,7 @@ export default function OrcamentosPage() {
             {estimates.map((est) => (
               <TableRow key={est.id}>
                 <TableCell className="font-medium">{est.clientName}</TableCell>
+                <TableCell>{est.vehicle}</TableCell>
                 <TableCell>{est.service}</TableCell>
                 <TableCell>
                   <Badge variant={statusVariant[est.status]}>{est.status}</Badge>
