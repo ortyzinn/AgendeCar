@@ -119,6 +119,7 @@ export default function OrcamentosPage() {
                 <TableHead>Cliente</TableHead>
                 <TableHead>Veículo</TableHead>
                 <TableHead>Serviço</TableHead>
+                <TableHead>Tempo Estimado</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="text-right">Valor</TableHead>
                 <TableHead>
@@ -132,6 +133,7 @@ export default function OrcamentosPage() {
                   <TableCell className="font-medium">{est.clientName}</TableCell>
                   <TableCell>{est.vehicle}</TableCell>
                   <TableCell>{est.service}</TableCell>
+                  <TableCell>{est.estimatedTime}</TableCell>
                   <TableCell>
                     <Badge className={cn(badgeVariants({ variant: statusVariant[est.status] }))}>
                       {est.status}
