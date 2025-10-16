@@ -135,7 +135,7 @@ export default function OrcamentosPage() {
                   <TableCell>{est.service}</TableCell>
                   <TableCell>{est.estimatedTime}</TableCell>
                   <TableCell>
-                    <Badge className={cn(badgeVariants({ variant: statusVariant[est.status] }))}>
+                    <Badge className={cn(badgeVariants({ variant: statusVariant[est.status] }), 'whitespace-nowrap')}>
                       {est.status}
                     </Badge>
                   </TableCell>
