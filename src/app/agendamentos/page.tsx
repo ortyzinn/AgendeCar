@@ -13,19 +13,20 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Badge } from '@/components/ui/badge';
+import { Badge, badgeVariants } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { PlusCircle } from 'lucide-react';
 import { appointments } from '@/lib/data';
 import type { AppointmentStatus } from '@/lib/types';
+import { cn } from '@/lib/utils';
 
 const statusVariant: Record<
   AppointmentStatus,
-  'default' | 'secondary' | 'outline' | 'destructive'
+  'default' | 'secondary' | 'outline' | 'destructive' | 'success' | 'warning'
 > = {
-  Aguardando: 'outline',
-  'Em Andamento': 'secondary',
-  Finalizado: 'default',
+  Aguardando: 'destructive',
+  'Em Andamento': 'warning',
+  Finalizado: 'success',
 };
 
 export default function AgendamentosPage() {
@@ -72,8 +73,10 @@ export default function AgendamentosPage() {
                   <TableCell>{app.professional}</TableCell>
                   <TableCell className="text-right">
                     <Badge
-                      variant={statusVariant[app.status]}
-                      className="whitespace-nowrap"
+                      className={cn(
+                        badgeVariants({ variant: statusVariant[app.status] }),
+                        'whitespace-nowrap'
+                      )}
                     >
                       {app.status}
                     </Badge>

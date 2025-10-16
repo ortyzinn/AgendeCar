@@ -7,7 +7,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { Badge, badgeVariants } from '@/components/ui/badge';
 import { appointments } from '@/lib/data';
 import { ArrowUpRight } from 'lucide-react';
 import { isToday } from 'date-fns';
@@ -16,11 +16,11 @@ import { cn } from '@/lib/utils';
 
 const statusColors: Record<
   AppointmentStatus,
-  'default' | 'secondary' | 'destructive' | 'outline'
+  'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning'
 > = {
-  Aguardando: 'outline',
-  'Em Andamento': 'secondary',
-  Finalizado: 'default',
+  Aguardando: 'destructive',
+  'Em Andamento': 'warning',
+  Finalizado: 'success',
 };
 
 export function UpcomingAppointments() {
@@ -65,8 +65,10 @@ export function UpcomingAppointments() {
                   })}
                 </p>
                 <Badge
-                  variant={statusColors[app.status] || 'default'}
-                  className={cn('text-xs whitespace-nowrap')}
+                  className={cn(
+                    badgeVariants({ variant: statusColors[app.status] }),
+                    'text-xs whitespace-nowrap'
+                  )}
                 >
                   {app.status}
                 </Badge>
