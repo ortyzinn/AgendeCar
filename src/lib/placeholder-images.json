@@ -1,3 +1,34 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "employee-1",
+      "description": "Photo of employee Ana Silva",
+      "imageUrl": "https://picsum.photos/seed/emp1/100/100",
+      "imageHint": "woman portrait"
+    },
+    {
+      "id": "employee-2",
+      "description": "Photo of employee Carlos Souza",
+      "imageUrl": "https://picsum.photos/seed/emp2/100/100",
+      "imageHint": "man portrait"
+    },
+    {
+      "id": "employee-3",
+      "description": "Photo of employee Bruno Lima",
+      "imageUrl": "https://picsum.photos/seed/emp3/100/100",
+      "imageHint": "man portrait"
+    },
+    {
+      "id": "employee-4",
+      "description": "Photo of employee Mariana Costa",
+      "imageUrl": "https://picsum.photos/seed/emp4/100/100",
+      "imageHint": "woman portrait"
+    },
+    {
+      "id": "user-avatar",
+      "description": "User avatar",
+      "imageUrl": "https://picsum.photos/seed/user/40/40",
+      "imageHint": "person portrait"
+    }
+  ]
 }

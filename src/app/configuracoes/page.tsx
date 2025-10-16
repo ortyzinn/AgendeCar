@@ -1,0 +1,87 @@
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { ThemeToggle } from '@/components/theme-toggle';
+import { Switch } from '@/components/ui/switch';
+
+export default function ConfiguracoesPage() {
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight">Configurações</h1>
+        <p className="text-muted-foreground">
+          Personalize as informações da sua empresa e preferências do sistema.
+        </p>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Informações da Empresa</CardTitle>
+          <CardDescription>
+            Atualize o nome e o logotipo da sua empresa.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="company-name">Nome da Empresa</Label>
+            <Input id="company-name" placeholder="Sua Empresa de Estética" />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="logo">Logotipo</Label>
+            <Input id="logo" type="file" />
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Horários de Funcionamento</CardTitle>
+          <CardDescription>
+            Defina os horários em que sua empresa está aberta.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex items-center justify-between">
+            <Label htmlFor="working-hours-start">Início do expediente</Label>
+            <Input id="working-hours-start" type="time" className="w-40" defaultValue="08:00" />
+          </div>
+           <div className="flex items-center justify-between">
+            <Label htmlFor="working-hours-end">Fim do expediente</Label>
+            <Input id="working-hours-end" type="time" className="w-40" defaultValue="18:00" />
+          </div>
+        </CardContent>
+      </Card>
+      
+      <Card>
+        <CardHeader>
+          <CardTitle>Aparência</CardTitle>
+          <CardDescription>
+            Personalize a aparência do aplicativo.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-center justify-between">
+            <div>
+              <Label>Tema</Label>
+              <p className="text-sm text-muted-foreground">
+                Selecione o tema claro ou escuro.
+              </p>
+            </div>
+            <ThemeToggle />
+          </div>
+        </CardContent>
+      </Card>
+      
+      <div className="flex justify-end">
+        <Button>Salvar Alterações</Button>
+      </div>
+    </div>
+  );
+}

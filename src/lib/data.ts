@@ -1,0 +1,204 @@
+import type {
+  Appointment,
+  Estimate,
+  CompletedJob,
+  Client,
+  Employee,
+} from './types';
+import { PlaceHolderImages } from './placeholder-images';
+
+const today = new Date();
+const tomorrow = new Date(today);
+tomorrow.setDate(tomorrow.getDate() + 1);
+const yesterday = new Date(today);
+yesterday.setDate(yesterday.getDate() - 1);
+const nextWeek = new Date(today);
+nextWeek.setDate(nextWeek.getDate() + 7);
+
+export const appointments: Appointment[] = [
+  {
+    id: 'APP-001',
+    clientName: 'João Silva',
+    service: 'Polimento Técnico',
+    vehicle: 'Honda Civic',
+    dateTime: new Date(today.setHours(9, 0, 0, 0)),
+    professional: 'Ana Silva',
+    status: 'Pendente',
+    value: 450,
+  },
+  {
+    id: 'APP-002',
+    clientName: 'Maria Oliveira',
+    service: 'Lavagem Detalhada',
+    vehicle: 'Toyota Corolla',
+    dateTime: new Date(today.setHours(11, 30, 0, 0)),
+    professional: 'Carlos Souza',
+    status: 'Em Andamento',
+    value: 120,
+  },
+  {
+    id: 'APP-003',
+    clientName: 'Pedro Martins',
+    service: 'Higienização Interna',
+    vehicle: 'VW Nivus',
+    dateTime: new Date(today.setHours(14, 0, 0, 0)),
+    professional: 'Ana Silva',
+    status: 'Pendente',
+    value: 250,
+  },
+  {
+    id: 'APP-004',
+    clientName: 'Lucas Almeida',
+    service: 'Vitrificação de Pintura',
+    vehicle: 'BMW 320i',
+    dateTime: new Date(tomorrow.setHours(10, 0, 0, 0)),
+    professional: 'Bruno Lima',
+    status: 'Pendente',
+    value: 1200,
+  },
+  {
+    id: 'APP-005',
+    clientName: 'Fernanda Lima',
+    service: 'Lavagem Simples',
+    vehicle: 'Jeep Compass',
+    dateTime: new Date(yesterday.setHours(16, 0, 0, 0)),
+    professional: 'Carlos Souza',
+    status: 'Concluído',
+    value: 80,
+  },
+  {
+    id: 'APP-006',
+    clientName: 'Rafael Costa',
+    service: 'Polimento de Faróis',
+    vehicle: 'Hyundai HB20',
+    dateTime: new Date(nextWeek.setHours(13, 0, 0, 0)),
+    professional: 'Mariana Costa',
+    status: 'Pendente',
+    value: 100,
+  },
+];
+
+export const estimates: Estimate[] = [
+  {
+    id: 'ORC-001',
+    clientName: 'Joana Pereira',
+    vehicle: 'Fiat Argo',
+    service: 'Remoção de Chuva Ácida',
+    estimatedTime: '2 horas',
+    value: 180,
+    status: 'Aprovado',
+  },
+  {
+    id: 'ORC-002',
+    clientName: 'Roberto Dias',
+    vehicle: 'Chevrolet Onix',
+    service: 'Cristalização de Vidros',
+    estimatedTime: '1 hora',
+    value: 90,
+    status: 'Em análise',
+  },
+  {
+    id: 'ORC-003',
+    clientName: 'Carla Andrade',
+    vehicle: 'Ford Ka',
+    service: 'Higienização do Ar Condicionado',
+    estimatedTime: '1.5 horas',
+    value: 150,
+    status: 'Recusado',
+  },
+];
+
+export const completedJobs: CompletedJob[] = appointments
+  .filter((app) => app.status === 'Concluído')
+  .map((app) => ({
+    id: app.id.replace('APP', 'JOB'),
+    clientName: app.clientName,
+    vehicle: app.vehicle,
+    service: app.service,
+    value: app.value,
+    deliveryDate: app.dateTime,
+    professional: app.professional,
+  }));
+
+completedJobs.push({
+  id: 'JOB-002',
+  clientName: 'André Santos',
+  vehicle: 'Nissan Kicks',
+  service: 'Polimento Técnico',
+  value: 450,
+  deliveryDate: new Date(today.setDate(today.getDate() - 5)),
+  professional: 'Ana Silva',
+});
+
+export const clients: Client[] = [
+  {
+    id: 'CLI-001',
+    name: 'João Silva',
+    phone: '(11) 98765-4321',
+    email: 'joao.silva@email.com',
+    vehicle: 'Honda Civic',
+    plate: 'BRA2E19',
+  },
+  {
+    id: 'CLI-002',
+    name: 'Maria Oliveira',
+    phone: '(21) 91234-5678',
+    email: 'maria.oliveira@email.com',
+    vehicle: 'Toyota Corolla',
+    plate: 'RIO2A18',
+  },
+  {
+    id: 'CLI-003',
+    name: 'Pedro Martins',
+    phone: '(31) 99999-8888',
+    email: 'pedro.martins@email.com',
+    vehicle: 'VW Nivus',
+    plate: 'BEL3G45',
+  },
+];
+
+const employeeImages = Object.fromEntries(
+  PlaceHolderImages.filter((p) => p.id.startsWith('employee-')).map((p) => [
+    p.id,
+    { url: p.imageUrl, hint: p.imageHint },
+  ])
+);
+
+export const employees: Employee[] = [
+  {
+    id: 'FUNC-001',
+    name: 'Ana Silva',
+    specialty: 'Polimento e Vitrificação',
+    phone: '(11) 91111-1111',
+    email: 'ana.silva@agendecar.com',
+    avatarUrl: employeeImages['employee-1']?.url,
+    imageHint: employeeImages['employee-1']?.hint,
+  },
+  {
+    id: 'FUNC-002',
+    name: 'Carlos Souza',
+    specialty: 'Lavagem Detalhada',
+    phone: '(11) 92222-2222',
+    email: 'carlos.souza@agendecar.com',
+    avatarUrl: employeeImages['employee-2']?.url,
+    imageHint: employeeImages['employee-2']?.hint,
+  },
+  {
+    id: 'FUNC-003',
+    name: 'Bruno Lima',
+    specialty: 'Vitrificação de Pintura',
+    phone: '(11) 93333-3333',
+    email: 'bruno.lima@agendecar.com',
+    avatarUrl: employeeImages['employee-3']?.url,
+    imageHint: employeeImages['employee-3']?.hint,
+  },
+  {
+    id: 'FUNC-004',
+    name: 'Mariana Costa',
+    specialty: 'Higienização e Detalhes',
+    phone: '(11) 94444-4444',
+    email: 'mariana.costa@agendecar.com',
+    avatarUrl: employeeImages['employee-4']?.url,
+    imageHint: employeeImages['employee-4']?.hint,
+  },
+];
