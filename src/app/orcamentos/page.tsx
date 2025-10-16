@@ -24,6 +24,9 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
+  DropdownMenuSub,
+  DropdownMenuSubTrigger,
+  DropdownMenuSubContent,
 } from '@/components/ui/dropdown-menu';
 import { estimates } from '@/lib/data';
 import type { Estimate, EstimateStatus } from '@/lib/types';
@@ -92,9 +95,15 @@ export default function OrcamentosPage() {
     setEstimateToDelete(undefined);
   };
   
-  const handleConvertToService = (estimate: Estimate) => {
-    // Lógica para converter orçamento em serviço
-    console.log('Convertendo em serviço:', estimate);
+  const handleStatusChange = (estimate: Estimate, status: EstimateStatus) => {
+    console.log('Changing status of', estimate.id, 'to', status);
+    const index = estimates.findIndex((e) => e.id === estimate.id);
+    if (index !== -1) {
+      estimates[index].status = status;
+      // Force a re-render by creating a new array
+      // In a real app with state management, this would be handled differently.
+      setEstimateToEdit(undefined); // just to trigger a re-render
+    }
   };
 
   return (
@@ -155,9 +164,28 @@ export default function OrcamentosPage() {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Ações</DropdownMenuLabel>
-                        <DropdownMenuItem onSelect={() => handleConvertToService(est)}>
-                          Converter em Serviço
-                        </DropdownMenuItem>
+                        <DropdownMenuSub>
+                          <DropdownMenuSubTrigger>
+                            Alterar Status
+                          </DropdownMenuSubTrigger>
+                          <DropdownMenuSubContent>
+                            <DropdownMenuItem
+                              onSelect={() => handleStatusChange(est, 'Aprovado')}
+                            >
+                              Aprovado
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onSelect={() => handleStatusChange(est, 'Em análise')}
+                            >
+                              Em análise
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onSelect={() => handleStatusChange(est, 'Recusado')}
+                            >
+                              Recusado
+                            </DropdownMenuItem>
+                          </DropdownMenuSubContent>
+                        </DropdownMenuSub>
                         <DropdownMenuItem onSelect={() => handleEdit(est)}>
                           Editar
                         </DropdownMenuItem>
