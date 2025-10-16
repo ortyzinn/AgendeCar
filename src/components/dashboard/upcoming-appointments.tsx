@@ -31,8 +31,8 @@ export function UpcomingAppointments() {
 
   return (
     <Card className="h-full">
-      <CardHeader className="flex flex-row items-center justify-between">
-        <div className="grid gap-2">
+      <CardHeader className="flex flex-row items-start justify-between">
+        <div className="space-y-1.5">
           <CardTitle>Agendamentos de Hoje</CardTitle>
           <CardDescription>
             {todayAppointments.length} agendamentos para hoje.
