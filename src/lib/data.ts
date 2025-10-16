@@ -23,7 +23,7 @@ export const appointments: Appointment[] = [
     vehicle: 'Honda Civic',
     dateTime: new Date(today.setHours(9, 0, 0, 0)),
     professional: 'Ana Silva',
-    status: 'Pendente',
+    status: 'Em Andamento',
     value: 450,
   },
   {
@@ -43,7 +43,7 @@ export const appointments: Appointment[] = [
     vehicle: 'VW Nivus',
     dateTime: new Date(today.setHours(14, 0, 0, 0)),
     professional: 'Ana Silva',
-    status: 'Pendente',
+    status: 'Em Andamento',
     value: 250,
   },
   {
@@ -53,7 +53,7 @@ export const appointments: Appointment[] = [
     vehicle: 'BMW 320i',
     dateTime: new Date(tomorrow.setHours(10, 0, 0, 0)),
     professional: 'Bruno Lima',
-    status: 'Pendente',
+    status: 'Em Andamento',
     value: 1200,
   },
   {
@@ -63,7 +63,7 @@ export const appointments: Appointment[] = [
     vehicle: 'Jeep Compass',
     dateTime: new Date(yesterday.setHours(16, 0, 0, 0)),
     professional: 'Carlos Souza',
-    status: 'Concluído',
+    status: 'Finalizado',
     value: 80,
   },
   {
@@ -73,7 +73,7 @@ export const appointments: Appointment[] = [
     vehicle: 'Hyundai HB20',
     dateTime: new Date(nextWeek.setHours(13, 0, 0, 0)),
     professional: 'Mariana Costa',
-    status: 'Pendente',
+    status: 'Em Andamento',
     value: 100,
   },
 ];
@@ -109,7 +109,7 @@ export const estimates: Estimate[] = [
 ];
 
 export const completedJobs: CompletedJob[] = appointments
-  .filter((app) => app.status === 'Concluído')
+  .filter((app) => app.status === 'Finalizado')
   .map((app) => ({
     id: app.id.replace('APP', 'JOB'),
     clientName: app.clientName,

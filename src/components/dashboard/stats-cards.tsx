@@ -4,7 +4,7 @@ import { appointments, estimates } from '@/lib/data';
 
 export function StatsCards() {
   const totalRevenue = appointments
-    .filter((a) => a.status === 'Concluído')
+    .filter((a) => a.status === 'Finalizado')
     .reduce((sum, a) => sum + a.value, 0);
 
   const openEstimates = estimates.filter(
@@ -12,7 +12,7 @@ export function StatsCards() {
   ).length;
 
   const completedServices = appointments.filter(
-    (a) => a.status === 'Concluído'
+    (a) => a.status === 'Finalizado'
   ).length;
 
   return (

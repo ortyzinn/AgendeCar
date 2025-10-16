@@ -23,10 +23,8 @@ const statusVariant: Record<
   AppointmentStatus,
   'default' | 'secondary' | 'outline' | 'destructive'
 > = {
-  Pendente: 'secondary',
-  'Em Andamento': 'default',
-  Concluído: 'outline',
-  Cancelado: 'destructive',
+  'Em Andamento': 'secondary',
+  Finalizado: 'default',
 };
 
 export default function AgendamentosPage() {

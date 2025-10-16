@@ -1,8 +1,4 @@
-export type AppointmentStatus =
-  | 'Pendente'
-  | 'Em Andamento'
-  | 'Concluído'
-  | 'Cancelado';
+export type AppointmentStatus = 'Em Andamento' | 'Finalizado';
 
 export type EstimateStatus = 'Em análise' | 'Aprovado' | 'Recusado';
 

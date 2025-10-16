@@ -11,11 +11,11 @@ import { Badge } from '@/components/ui/badge';
 import { appointments } from '@/lib/data';
 import { ArrowUpRight } from 'lucide-react';
 import { isToday } from 'date-fns';
+import type { AppointmentStatus } from '@/lib/types';
 
-const statusColors: Record<string, 'default' | 'secondary' | 'destructive'> = {
-  Pendente: 'default',
+const statusColors: Record<AppointmentStatus, 'default' | 'secondary' | 'destructive'> = {
   'Em Andamento': 'secondary',
-  Cancelado: 'destructive',
+  Finalizado: 'default',
 };
 
 export function UpcomingAppointments() {
