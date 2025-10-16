@@ -5,6 +5,7 @@ import type {
   CompletedJob,
   Client,
   Employee,
+  Service,
 } from './types';
 import { PlaceHolderImages } from './placeholder-images';
 
@@ -105,18 +106,18 @@ export const estimates: Estimate[] = [
     clientName: 'Roberto Dias',
     vehicle: 'Chevrolet Onix',
     service: 'Cristalização de Vidros',
-    dateTime: new Date(new Date().setHours(10, 0, 0, 0)),
     professional: 'Ana Silva',
     value: 90,
+    dateTime: new Date(new Date().setHours(10, 0, 0, 0)),
   },
   {
     id: 'ORC-003',
     clientName: 'Carla Andrade',
     vehicle: 'Ford Ka',
     service: 'Higienização do Ar Condicionado',
-    dateTime: new Date(new Date().setHours(15, 0, 0, 0)),
     professional: 'Carlos Souza',
     value: 150,
+    dateTime: new Date(new Date().setHours(15, 0, 0, 0)),
   },
 ];
 
@@ -202,5 +203,50 @@ export const employees: Employee[] = [
     email: 'mariana.costa@agendecar.com',
     avatarUrl: employeeImages['employee-4']?.url,
     imageHint: employeeImages['employee-4']?.hint,
+  },
+];
+
+export const services: Service[] = [
+  {
+    id: 'SERV-001',
+    name: 'Polimento Técnico',
+    professional: 'Ana Silva',
+    value: 450,
+    averageTime: '4 horas',
+  },
+  {
+    id: 'SERV-002',
+    name: 'Lavagem Detalhada',
+    professional: 'Carlos Souza',
+    value: 120,
+    averageTime: '1 hora 30 min',
+  },
+  {
+    id: 'SERV-003',
+    name: 'Higienização Interna',
+    professional: 'Mariana Costa',
+    value: 250,
+    averageTime: '3 horas',
+  },
+  {
+    id: 'SERV-004',
+    name: 'Vitrificação de Pintura',
+    professional: 'Bruno Lima',
+    value: 1200,
+    averageTime: '8 horas',
+  },
+  {
+    id: 'SERV-005',
+    name: 'Lavagem Simples',
+    professional: 'Carlos Souza',
+    value: 80,
+    averageTime: '1 hora',
+  },
+  {
+    id: 'SERV-006',
+    name: 'Polimento de Faróis',
+    professional: 'Ana Silva',
+    value: 100,
+    averageTime: '1 hora',
   },
 ];

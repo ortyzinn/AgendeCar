@@ -18,6 +18,7 @@ import {
   Settings,
   Sparkles,
   Users,
+  Wrench,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -26,6 +27,7 @@ const menuItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/agendamentos', label: 'Agendamentos', icon: Calendar },
   { href: '/orcamentos', label: 'Orçamentos', icon: FileText },
+  { href: '/servicos', label: 'Serviços', icon: Wrench },
   { href: '/servicos-concluidos', label: 'Concluídos', icon: CheckCircle },
   { href: '/clientes', label: 'Clientes', icon: Users },
   { href: '/funcionarios', label: 'Funcionários', icon: Briefcase },

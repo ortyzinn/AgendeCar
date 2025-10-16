@@ -21,9 +21,9 @@ export interface Estimate {
   clientName: string;
   vehicle: string;
   service: string;
-  dateTime: Date;
   professional: string;
   value: number;
+  dateTime: Date;
 }
 
 export interface CompletedJob {
@@ -53,4 +53,12 @@ export interface Employee {
   email: string;
   avatarUrl: string;
   imageHint: string;
+}
+
+export interface Service {
+  id: string;
+  name: string;
+  professional: string;
+  value: number;
+  averageTime: string;
 }
