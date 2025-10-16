@@ -1,3 +1,4 @@
+'use client';
 import Link from 'next/link';
 import {
   Card,
@@ -30,14 +31,14 @@ export function UpcomingAppointments() {
 
   return (
     <Card className="h-full">
-      <CardHeader className="flex flex-row items-center">
+      <CardHeader className="flex flex-row items-center justify-between">
         <div className="grid gap-2">
           <CardTitle>Agendamentos de Hoje</CardTitle>
           <CardDescription>
             {todayAppointments.length} agendamentos para hoje.
           </CardDescription>
         </div>
-        <Button asChild size="sm" className="ml-auto gap-1">
+        <Button asChild size="sm" className="gap-1">
           <Link href="/agendamentos">
             Ver Todos
             <ArrowUpRight className="h-4 w-4" />
