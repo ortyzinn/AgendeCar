@@ -18,7 +18,7 @@ import {
 import { Badge, badgeVariants } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { MoreHorizontal, PlusCircle } from 'lucide-react';
-import { appointments } from '@/lib/data';
+import { appointments, completedJobs } from '@/lib/data';
 import type { Appointment, AppointmentStatus } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import {
@@ -50,6 +50,9 @@ export default function AgendamentosPage() {
     Appointment | undefined
   >(undefined);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  
+  // We need a state to force re-render when data changes in memory
+  const [_, setForceRender] = useState(0);
 
   const handleEdit = (appointment: Appointment) => {
     setAppointmentToEdit(appointment);
@@ -67,14 +70,16 @@ export default function AgendamentosPage() {
       appointments[index] = updatedAppointment;
     }
     handleCloseEdit();
+    setForceRender(Math.random()); // force re-render
   };
 
   const handleSaveNew = (newAppointment: Omit<Appointment, 'id'>) => {
     // In a real app, you'd update the data source here.
     console.log('Saving new:', newAppointment);
-    const newId = `APP-${String(appointments.length + 1).padStart(3, '0')}`;
+    const newId = `APP-${String(appointments.length + completedJobs.length + 1).padStart(3, '0')}`;
     appointments.unshift({ id: newId, ...newAppointment });
     setIsAddDialogOpen(false);
+    setForceRender(Math.random()); // force re-render
   };
 
   const handleDelete = (appointment: Appointment) => {
@@ -90,7 +95,13 @@ export default function AgendamentosPage() {
       appointments.splice(index, 1);
     }
     setAppointmentToDelete(undefined);
+    setForceRender(Math.random()); // force re-render
   };
+  
+  const currentAppointments = appointments.filter(
+    (app) => app.status !== 'Finalizado'
+  );
+
 
   return (
     <>
@@ -124,7 +135,7 @@ export default function AgendamentosPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {appointments
+              {currentAppointments
                 .sort((a, b) => b.dateTime.getTime() - a.dateTime.getTime())
                 .map((app) => (
                   <TableRow key={app.id}>

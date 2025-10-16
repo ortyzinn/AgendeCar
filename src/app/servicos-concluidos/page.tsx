@@ -1,3 +1,5 @@
+'use client';
+
 import {
   Card,
   CardContent,
@@ -15,7 +17,7 @@ import {
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { FileDown, Filter } from 'lucide-react';
-import { completedJobs } from '@/lib/data';
+import { appointments } from '@/lib/data';
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -26,6 +28,18 @@ import {
 } from '@/components/ui/dropdown-menu';
 
 export default function ServicosConcluidosPage() {
+  const completedJobs = appointments
+    .filter((app) => app.status === 'Finalizado')
+    .map((app) => ({
+      id: app.id.replace('APP', 'JOB'),
+      clientName: app.clientName,
+      vehicle: app.vehicle,
+      service: app.service,
+      value: app.value,
+      deliveryDate: app.dateTime,
+      professional: app.professional,
+    }));
+
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">

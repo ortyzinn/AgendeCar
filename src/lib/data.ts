@@ -1,3 +1,4 @@
+'use client';
 import type {
   Appointment,
   Estimate,
@@ -76,6 +77,16 @@ export const appointments: Appointment[] = [
     status: 'Aguardando',
     value: 100,
   },
+   {
+    id: 'APP-007',
+    clientName: 'André Santos',
+    vehicle: 'Nissan Kicks',
+    service: 'Polimento Técnico',
+    value: 450,
+    dateTime: new Date(new Date().setDate(new Date().getDate() - 5)),
+    professional: 'Ana Silva',
+    status: 'Finalizado'
+  }
 ];
 
 export const estimates: Estimate[] = [
@@ -119,16 +130,6 @@ export const completedJobs: CompletedJob[] = appointments
     deliveryDate: app.dateTime,
     professional: app.professional,
   }));
-
-completedJobs.push({
-  id: 'JOB-002',
-  clientName: 'André Santos',
-  vehicle: 'Nissan Kicks',
-  service: 'Polimento Técnico',
-  value: 450,
-  deliveryDate: new Date(today.setDate(today.getDate() - 5)),
-  professional: 'Ana Silva',
-});
 
 export const clients: Client[] = [
   {
