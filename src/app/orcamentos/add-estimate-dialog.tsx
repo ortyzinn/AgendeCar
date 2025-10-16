@@ -18,17 +18,10 @@ import {
 } from '@/components/ui/form';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import type { Estimate, EstimateStatus } from '@/lib/types';
+import type { Estimate } from '@/lib/types';
 
 const formSchema = z.object({
   clientName: z.string().min(1, 'Nome do cliente é obrigatório.'),
@@ -36,14 +29,13 @@ const formSchema = z.object({
   vehicle: z.string().min(1, 'Veículo é obrigatório.'),
   estimatedTime: z.string().min(1, 'Tempo estimado é obrigatório.'),
   value: z.coerce.number().min(0, 'O valor deve ser positivo.'),
-  status: z.enum(['Aprovado', 'Em análise', 'Recusado']),
 });
 
 type NewEstimateFormValues = z.infer<typeof formSchema>;
 
 interface AddEstimateDialogProps {
   isOpen: boolean;
-  onSave: (newEstimate: Omit<Estimate, 'id'>) => void;
+  onSave: (newEstimate: Omit<Estimate, 'id' | 'status'>) => void;
   onClose: () => void;
 }
 
@@ -60,7 +52,6 @@ export function AddEstimateDialog({
       vehicle: '',
       estimatedTime: '',
       value: 0,
-      status: 'Em análise',
     },
   });
 
@@ -138,31 +129,6 @@ export function AddEstimateDialog({
                   <FormControl>
                     <Input type="number" step="0.01" {...field} />
                   </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="status"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Status</FormLabel>
-                  <Select
-                    onValueChange={field.onChange}
-                    defaultValue={field.value}
-                  >
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Selecione o status" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="Em análise">Em análise</SelectItem>
-                      <SelectItem value="Aprovado">Aprovado</SelectItem>
-                      <SelectItem value="Recusado">Recusado</SelectItem>
-                    </SelectContent>
-                  </Select>
                   <FormMessage />
                 </FormItem>
               )}

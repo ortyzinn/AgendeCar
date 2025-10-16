@@ -86,19 +86,20 @@ export const appointments: Appointment[] = [
     dateTime: new Date(new Date().setDate(new Date().getDate() - 5)),
     professional: 'Ana Silva',
     status: 'Finalizado'
-  }
+  },
+  {
+    id: 'APP-008',
+    clientName: 'Joana Pereira',
+    service: 'Remoção de Chuva Ácida',
+    vehicle: 'Fiat Argo',
+    dateTime: new Date(new Date().setDate(new Date().getDate() - 2)),
+    professional: 'Ana Silva',
+    status: 'Finalizado',
+    value: 180,
+  },
 ];
 
 export const estimates: Estimate[] = [
-  {
-    id: 'ORC-001',
-    clientName: 'Joana Pereira',
-    vehicle: 'Fiat Argo',
-    service: 'Remoção de Chuva Ácida',
-    estimatedTime: '2 horas',
-    value: 180,
-    status: 'Aprovado',
-  },
   {
     id: 'ORC-002',
     clientName: 'Roberto Dias',
@@ -106,7 +107,6 @@ export const estimates: Estimate[] = [
     service: 'Cristalização de Vidros',
     estimatedTime: '1 hora',
     value: 90,
-    status: 'Em análise',
   },
   {
     id: 'ORC-003',
@@ -115,7 +115,6 @@ export const estimates: Estimate[] = [
     service: 'Higienização do Ar Condicionado',
     estimatedTime: '1.5 horas',
     value: 150,
-    status: 'Recusado',
   },
 ];
 

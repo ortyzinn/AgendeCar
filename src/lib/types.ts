@@ -23,7 +23,6 @@ export interface Estimate {
   service: string;
   estimatedTime: string;
   value: number;
-  status: EstimateStatus;
 }
 
 export interface CompletedJob {

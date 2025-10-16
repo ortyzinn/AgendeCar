@@ -15,7 +15,6 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Badge, badgeVariants } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { PlusCircle, MoreHorizontal } from 'lucide-react';
 import {
@@ -24,26 +23,14 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
-  DropdownMenuSub,
-  DropdownMenuSubTrigger,
-  DropdownMenuSubContent,
 } from '@/components/ui/dropdown-menu';
-import { estimates } from '@/lib/data';
-import type { Estimate, EstimateStatus } from '@/lib/types';
+import { estimates, appointments } from '@/lib/data';
+import type { Estimate } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
 import { AddEstimateDialog } from './add-estimate-dialog';
 import { EditEstimateDialog } from './edit-estimate-dialog';
 import { DeleteConfirmationDialog } from './delete-confirmation-dialog';
-
-const statusVariant: Record<
-  EstimateStatus,
-  'success' | 'warning' | 'destructive'
-> = {
-  Aprovado: 'success',
-  'Em análise': 'warning',
-  Recusado: 'destructive',
-};
 
 export default function OrcamentosPage() {
   const [estimateToEdit, setEstimateToEdit] = useState<Estimate | undefined>(
@@ -53,6 +40,7 @@ export default function OrcamentosPage() {
     Estimate | undefined
   >(undefined);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [_, setForceRender] = useState(0);
 
   const handleEdit = (estimate: Estimate) => {
     setEstimateToEdit(estimate);
@@ -63,21 +51,19 @@ export default function OrcamentosPage() {
   };
 
   const handleSaveEdit = (updatedEstimate: Estimate) => {
-    // In a real app, you'd update the data source here.
-    console.log('Saving:', updatedEstimate);
     const index = estimates.findIndex((e) => e.id === updatedEstimate.id);
     if (index !== -1) {
       estimates[index] = updatedEstimate;
     }
     handleCloseEdit();
+    setForceRender(Math.random());
   };
 
   const handleSaveNew = (newEstimate: Omit<Estimate, 'id'>) => {
-    // In a real app, you'd update the data source here.
-    console.log('Saving new:', newEstimate);
     const newId = `ORC-${String(estimates.length + 1).padStart(3, '0')}`;
     estimates.unshift({ id: newId, ...newEstimate });
     setIsAddDialogOpen(false);
+    setForceRender(Math.random());
   };
 
   const handleDelete = (estimate: Estimate) => {
@@ -86,24 +72,39 @@ export default function OrcamentosPage() {
 
   const handleConfirmDelete = () => {
     if (!estimateToDelete) return;
-    // In a real app, you'd update the data source here.
-    console.log('Deleting:', estimateToDelete);
     const index = estimates.findIndex((e) => e.id === estimateToDelete.id);
     if (index !== -1) {
       estimates.splice(index, 1);
     }
     setEstimateToDelete(undefined);
+    setForceRender(Math.random());
   };
-  
-  const handleStatusChange = (estimate: Estimate, status: EstimateStatus) => {
-    console.log('Changing status of', estimate.id, 'to', status);
+
+  const handleApprove = (estimate: Estimate) => {
+    // 1. Create a new appointment
+    const newAppointment = {
+      id: `APP-${String(appointments.length + 1).padStart(3, '0')}`,
+      clientName: estimate.clientName,
+      service: estimate.service,
+      vehicle: estimate.vehicle,
+      dateTime: new Date(), // Defaults to now, user should edit this
+      professional: 'A definir', // Default value
+      status: 'Aguardando' as const,
+      value: estimate.value,
+    };
+    appointments.unshift(newAppointment);
+
+    // 2. Remove the estimate from the list
     const index = estimates.findIndex((e) => e.id === estimate.id);
     if (index !== -1) {
-      estimates[index].status = status;
-      // Force a re-render by creating a new array
-      // In a real app with state management, this would be handled differently.
-      setEstimateToEdit(undefined); // just to trigger a re-render
+      estimates.splice(index, 1);
     }
+
+    // 3. Force re-render
+    setForceRender(Math.random());
+    
+    // You might want to add a toast notification here to inform the user
+    // that the estimate was approved and an appointment was created.
   };
 
   return (
@@ -129,7 +130,6 @@ export default function OrcamentosPage() {
                 <TableHead>Veículo</TableHead>
                 <TableHead>Serviço</TableHead>
                 <TableHead>Tempo Estimado</TableHead>
-                <TableHead>Status</TableHead>
                 <TableHead className="text-right">Valor</TableHead>
                 <TableHead>
                   <span className="sr-only">Ações</span>
@@ -143,11 +143,6 @@ export default function OrcamentosPage() {
                   <TableCell>{est.vehicle}</TableCell>
                   <TableCell>{est.service}</TableCell>
                   <TableCell>{est.estimatedTime}</TableCell>
-                  <TableCell>
-                    <Badge className={cn(badgeVariants({ variant: statusVariant[est.status] }), 'whitespace-nowrap')}>
-                      {est.status}
-                    </Badge>
-                  </TableCell>
                   <TableCell className="text-right">
                     {est.value.toLocaleString('pt-BR', {
                       style: 'currency',
@@ -164,32 +159,13 @@ export default function OrcamentosPage() {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Ações</DropdownMenuLabel>
-                        <DropdownMenuSub>
-                          <DropdownMenuSubTrigger>
-                            Alterar Status
-                          </DropdownMenuSubTrigger>
-                          <DropdownMenuSubContent>
-                            <DropdownMenuItem
-                              onSelect={() => handleStatusChange(est, 'Aprovado')}
-                            >
-                              Aprovado
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              onSelect={() => handleStatusChange(est, 'Em análise')}
-                            >
-                              Em análise
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              onSelect={() => handleStatusChange(est, 'Recusado')}
-                            >
-                              Recusado
-                            </DropdownMenuItem>
-                          </DropdownMenuSubContent>
-                        </DropdownMenuSub>
+                        <DropdownMenuItem onSelect={() => handleApprove(est)}>
+                          Aprovar e Agendar
+                        </DropdownMenuItem>
                         <DropdownMenuItem onSelect={() => handleEdit(est)}>
                           Editar
                         </DropdownMenuItem>
-                        <DropdownMenuItem onSelect={() => handleDelete(est)}>
+                        <DropdownMenuItem onSelect={() => handleDelete(est)} className="text-destructive">
                           Excluir
                         </DropdownMenuItem>
                       </DropdownMenuContent>

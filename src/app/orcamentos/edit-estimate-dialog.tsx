@@ -18,17 +18,10 @@ import {
 } from '@/components/ui/form';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import type { Estimate, EstimateStatus } from '@/lib/types';
+import type { Estimate } from '@/lib/types';
 
 const formSchema = z.object({
   clientName: z.string().min(1, 'Nome do cliente é obrigatório.'),
@@ -36,7 +29,6 @@ const formSchema = z.object({
   vehicle: z.string().min(1, 'Veículo é obrigatório.'),
   estimatedTime: z.string().min(1, 'Tempo estimado é obrigatório.'),
   value: z.coerce.number().min(0, 'O valor deve ser positivo.'),
-  status: z.enum(['Aprovado', 'Em análise', 'Recusado']),
 });
 
 type EditEstimateFormValues = z.infer<typeof formSchema>;
@@ -60,7 +52,6 @@ export function EditEstimateDialog({
       vehicle: estimate.vehicle,
       estimatedTime: estimate.estimatedTime,
       value: estimate.value,
-      status: estimate.status,
     },
   });
 
@@ -141,31 +132,6 @@ export function EditEstimateDialog({
                   <FormControl>
                     <Input type="number" step="0.01" {...field} />
                   </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="status"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Status</FormLabel>
-                  <Select
-                    onValueChange={field.onChange}
-                    defaultValue={field.value}
-                  >
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Selecione o status" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                       <SelectItem value="Em análise">Em análise</SelectItem>
-                      <SelectItem value="Aprovado">Aprovado</SelectItem>
-                      <SelectItem value="Recusado">Recusado</SelectItem>
-                    </SelectContent>
-                  </Select>
                   <FormMessage />
                 </FormItem>
               )}
