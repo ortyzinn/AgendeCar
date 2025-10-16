@@ -32,8 +32,8 @@ export function CalendarView() {
 
   const modifiersClassNames = {
     hasAppointments:
-      'relative !text-primary-foreground bg-accent/50 rounded-md',
-    full: 'relative !text-primary-foreground bg-primary/70 rounded-md',
+      'relative',
+    full: 'relative',
     today: 'text-primary font-bold rounded-md',
   };
 
