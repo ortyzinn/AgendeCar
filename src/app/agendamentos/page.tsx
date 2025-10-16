@@ -23,6 +23,7 @@ const statusVariant: Record<
   AppointmentStatus,
   'default' | 'secondary' | 'outline' | 'destructive'
 > = {
+  Aguardando: 'outline',
   'Em Andamento': 'secondary',
   Finalizado: 'default',
 };

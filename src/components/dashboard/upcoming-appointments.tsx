@@ -13,7 +13,11 @@ import { ArrowUpRight } from 'lucide-react';
 import { isToday } from 'date-fns';
 import type { AppointmentStatus } from '@/lib/types';
 
-const statusColors: Record<AppointmentStatus, 'default' | 'secondary' | 'destructive'> = {
+const statusColors: Record<
+  AppointmentStatus,
+  'default' | 'secondary' | 'destructive' | 'outline'
+> = {
+  Aguardando: 'outline',
   'Em Andamento': 'secondary',
   Finalizado: 'default',
 };
