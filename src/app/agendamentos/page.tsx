@@ -71,7 +71,10 @@ export default function AgendamentosPage() {
                   </TableCell>
                   <TableCell>{app.professional}</TableCell>
                   <TableCell className="text-right">
-                    <Badge variant={statusVariant[app.status]}>
+                    <Badge
+                      variant={statusVariant[app.status]}
+                      className="whitespace-nowrap"
+                    >
                       {app.status}
                     </Badge>
                   </TableCell>

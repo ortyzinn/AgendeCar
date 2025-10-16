@@ -12,6 +12,7 @@ import { appointments } from '@/lib/data';
 import { ArrowUpRight } from 'lucide-react';
 import { isToday } from 'date-fns';
 import type { AppointmentStatus } from '@/lib/types';
+import { cn } from '@/lib/utils';
 
 const statusColors: Record<
   AppointmentStatus,
@@ -65,7 +66,7 @@ export function UpcomingAppointments() {
                 </p>
                 <Badge
                   variant={statusColors[app.status] || 'default'}
-                  className="text-xs"
+                  className={cn('text-xs whitespace-nowrap')}
                 >
                   {app.status}
                 </Badge>
