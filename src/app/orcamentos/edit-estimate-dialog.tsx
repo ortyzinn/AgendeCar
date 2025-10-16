@@ -18,11 +18,19 @@ import {
 } from '@/components/ui/form';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import type { Estimate } from '@/lib/types';
 import { format } from 'date-fns';
+import { employees } from '@/lib/data';
 
 const formSchema = z.object({
   clientName: z.string().min(1, 'Nome do cliente é obrigatório.'),
@@ -30,7 +38,7 @@ const formSchema = z.object({
   vehicle: z.string().min(1, 'Veículo é obrigatório.'),
   date: z.string().min(1, 'Data é obrigatória.'),
   time: z.string().min(1, 'Hora é obrigatória.'),
-  estimatedTime: z.string().min(1, 'Tempo estimado é obrigatório.'),
+  professional: z.string().min(1, 'Profissional é obrigatório.'),
   value: z.coerce.number().min(0, 'O valor deve ser positivo.'),
 });
 
@@ -55,7 +63,7 @@ export function EditEstimateDialog({
       vehicle: estimate.vehicle,
       date: format(estimate.dateTime, 'yyyy-MM-dd'),
       time: format(estimate.dateTime, 'HH:mm'),
-      estimatedTime: estimate.estimatedTime,
+      professional: estimate.professional,
       value: estimate.value,
     },
   });
@@ -80,7 +88,7 @@ export function EditEstimateDialog({
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-             <FormField
+            <FormField
               control={form.control}
               name="clientName"
               render={({ field }) => (
@@ -93,7 +101,7 @@ export function EditEstimateDialog({
                 </FormItem>
               )}
             />
-             <FormField
+            <FormField
               control={form.control}
               name="vehicle"
               render={({ field }) => (
@@ -147,20 +155,34 @@ export function EditEstimateDialog({
                 )}
               />
             </div>
-             <FormField
+            <FormField
               control={form.control}
-              name="estimatedTime"
+              name="professional"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Tempo Estimado (ex: 2 horas)</FormLabel>
-                  <FormControl>
-                    <Input {...field} />
-                  </FormControl>
+                  <FormLabel>Profissional</FormLabel>
+                  <Select
+                    onValueChange={field.onChange}
+                    defaultValue={field.value}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Selecione um profissional" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {employees.map((employee) => (
+                        <SelectItem key={employee.id} value={employee.name}>
+                          {employee.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}
             />
-             <FormField
+            <FormField
               control={form.control}
               name="value"
               render={({ field }) => (

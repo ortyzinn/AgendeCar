@@ -106,7 +106,7 @@ export const estimates: Estimate[] = [
     vehicle: 'Chevrolet Onix',
     service: 'Cristalização de Vidros',
     dateTime: new Date(new Date().setHours(10, 0, 0, 0)),
-    estimatedTime: '1 hora',
+    professional: 'Ana Silva',
     value: 90,
   },
   {
@@ -115,7 +115,7 @@ export const estimates: Estimate[] = [
     vehicle: 'Ford Ka',
     service: 'Higienização do Ar Condicionado',
     dateTime: new Date(new Date().setHours(15, 0, 0, 0)),
-    estimatedTime: '1.5 horas',
+    professional: 'Carlos Souza',
     value: 150,
   },
 ];

@@ -22,7 +22,7 @@ export interface Estimate {
   vehicle: string;
   service: string;
   dateTime: Date;
-  estimatedTime: string;
+  professional: string;
   value: number;
 }
 

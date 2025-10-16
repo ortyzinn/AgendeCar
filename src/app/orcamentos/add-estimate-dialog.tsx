@@ -18,10 +18,18 @@ import {
 } from '@/components/ui/form';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import type { Estimate } from '@/lib/types';
+import { employees } from '@/lib/data';
 
 const formSchema = z.object({
   clientName: z.string().min(1, 'Nome do cliente é obrigatório.'),
@@ -29,7 +37,7 @@ const formSchema = z.object({
   vehicle: z.string().min(1, 'Veículo é obrigatório.'),
   date: z.string().min(1, 'Data é obrigatória.'),
   time: z.string().min(1, 'Hora é obrigatória.'),
-  estimatedTime: z.string().min(1, 'Tempo estimado é obrigatório.'),
+  professional: z.string().min(1, 'Profissional é obrigatório.'),
   value: z.coerce.number().min(0, 'O valor deve ser positivo.'),
 });
 
@@ -54,7 +62,7 @@ export function AddEstimateDialog({
       vehicle: '',
       date: '',
       time: '',
-      estimatedTime: '',
+      professional: '',
       value: 0,
     },
   });
@@ -64,7 +72,11 @@ export function AddEstimateDialog({
     const [hours, minutes] = values.time.split(':').map(Number);
 
     const newEstimate: Omit<Estimate, 'id'> = {
-      ...values,
+      clientName: values.clientName,
+      vehicle: values.vehicle,
+      service: values.service,
+      value: values.value,
+      professional: values.professional,
       dateTime: new Date(year, month - 1, day, hours, minutes),
     };
 
@@ -93,7 +105,7 @@ export function AddEstimateDialog({
                 </FormItem>
               )}
             />
-             <FormField
+            <FormField
               control={form.control}
               name="vehicle"
               render={({ field }) => (
@@ -119,7 +131,7 @@ export function AddEstimateDialog({
                 </FormItem>
               )}
             />
-             <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="date"
@@ -149,18 +161,32 @@ export function AddEstimateDialog({
             </div>
             <FormField
               control={form.control}
-              name="estimatedTime"
+              name="professional"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Tempo Estimado (ex: 2 horas)</FormLabel>
-                  <FormControl>
-                    <Input {...field} />
-                  </FormControl>
+                  <FormLabel>Profissional</FormLabel>
+                  <Select
+                    onValueChange={field.onChange}
+                    defaultValue={field.value}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Selecione um profissional" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {employees.map((employee) => (
+                        <SelectItem key={employee.id} value={employee.name}>
+                          {employee.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}
             />
-             <FormField
+            <FormField
               control={form.control}
               name="value"
               render={({ field }) => (

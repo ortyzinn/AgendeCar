@@ -24,7 +24,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { estimates, appointments } from '@/lib/data';
+import { estimates, appointments, completedJobs } from '@/lib/data';
 import type { Estimate } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
@@ -83,12 +83,14 @@ export default function OrcamentosPage() {
   const handleApprove = (estimate: Estimate) => {
     // 1. Create a new appointment
     const newAppointment = {
-      id: `APP-${String(appointments.length + completedJobs.length + 1).padStart(3, '0')}`,
+      id: `APP-${String(
+        appointments.length + completedJobs.length + 1
+      ).padStart(3, '0')}`,
       clientName: estimate.clientName,
       service: estimate.service,
       vehicle: estimate.vehicle,
       dateTime: estimate.dateTime, // Use dateTime from estimate
-      professional: 'A definir', // Default value
+      professional: estimate.professional, // Use professional from estimate
       status: 'Aguardando' as const,
       value: estimate.value,
     };
@@ -102,12 +104,10 @@ export default function OrcamentosPage() {
 
     // 3. Force re-render
     setForceRender(Math.random());
-    
+
     // You might want to add a toast notification here to inform the user
     // that the estimate was approved and an appointment was created.
   };
-   const completedJobs = appointments
-    .filter((app) => app.status === 'Finalizado')
 
   return (
     <>
@@ -133,7 +133,7 @@ export default function OrcamentosPage() {
                 <TableHead>Serviço</TableHead>
                 <TableHead>Data</TableHead>
                 <TableHead>Hora</TableHead>
-                <TableHead>Tempo Estimado</TableHead>
+                <TableHead>Profissional</TableHead>
                 <TableHead className="text-right">Valor</TableHead>
                 <TableHead>
                   <span className="sr-only">Ações</span>
@@ -143,7 +143,9 @@ export default function OrcamentosPage() {
             <TableBody>
               {estimates.map((est) => (
                 <TableRow key={est.id}>
-                  <TableCell className="font-medium">{est.clientName}</TableCell>
+                  <TableCell className="font-medium">
+                    {est.clientName}
+                  </TableCell>
                   <TableCell>{est.vehicle}</TableCell>
                   <TableCell>{est.service}</TableCell>
                   <TableCell>
@@ -156,7 +158,7 @@ export default function OrcamentosPage() {
                       timeStyle: 'short',
                     })}
                   </TableCell>
-                  <TableCell>{est.estimatedTime}</TableCell>
+                  <TableCell>{est.professional}</TableCell>
                   <TableCell className="text-right">
                     {est.value.toLocaleString('pt-BR', {
                       style: 'currency',
@@ -166,7 +168,11 @@ export default function OrcamentosPage() {
                   <TableCell className="text-right">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button aria-haspopup="true" size="icon" variant="ghost">
+                        <Button
+                          aria-haspopup="true"
+                          size="icon"
+                          variant="ghost"
+                        >
                           <MoreHorizontal className="h-4 w-4" />
                           <span className="sr-only">Toggle menu</span>
                         </Button>
@@ -179,7 +185,10 @@ export default function OrcamentosPage() {
                         <DropdownMenuItem onSelect={() => handleEdit(est)}>
                           Editar
                         </DropdownMenuItem>
-                        <DropdownMenuItem onSelect={() => handleDelete(est)} className="text-destructive">
+                        <DropdownMenuItem
+                          onSelect={() => handleDelete(est)}
+                          className="text-destructive"
+                        >
                           Excluir
                         </DropdownMenuItem>
                       </DropdownMenuContent>
