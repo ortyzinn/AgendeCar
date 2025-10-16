@@ -27,6 +27,8 @@ const formSchema = z.object({
   clientName: z.string().min(1, 'Nome do cliente é obrigatório.'),
   service: z.string().min(1, 'Serviço é obrigatório.'),
   vehicle: z.string().min(1, 'Veículo é obrigatório.'),
+  date: z.string().min(1, 'Data é obrigatória.'),
+  time: z.string().min(1, 'Hora é obrigatória.'),
   estimatedTime: z.string().min(1, 'Tempo estimado é obrigatório.'),
   value: z.coerce.number().min(0, 'O valor deve ser positivo.'),
 });
@@ -35,7 +37,7 @@ type NewEstimateFormValues = z.infer<typeof formSchema>;
 
 interface AddEstimateDialogProps {
   isOpen: boolean;
-  onSave: (newEstimate: Omit<Estimate, 'id' | 'status'>) => void;
+  onSave: (newEstimate: Omit<Estimate, 'id'>) => void;
   onClose: () => void;
 }
 
@@ -50,13 +52,23 @@ export function AddEstimateDialog({
       clientName: '',
       service: '',
       vehicle: '',
+      date: '',
+      time: '',
       estimatedTime: '',
       value: 0,
     },
   });
 
   const onSubmit = (values: NewEstimateFormValues) => {
-    onSave(values);
+    const [year, month, day] = values.date.split('-').map(Number);
+    const [hours, minutes] = values.time.split(':').map(Number);
+
+    const newEstimate: Omit<Estimate, 'id'> = {
+      ...values,
+      dateTime: new Date(year, month - 1, day, hours, minutes),
+    };
+
+    onSave(newEstimate);
     form.reset();
   };
 
@@ -107,6 +119,34 @@ export function AddEstimateDialog({
                 </FormItem>
               )}
             />
+             <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="date"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Data</FormLabel>
+                    <FormControl>
+                      <Input type="date" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="time"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Hora</FormLabel>
+                    <FormControl>
+                      <Input type="time" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
             <FormField
               control={form.control}
               name="estimatedTime"

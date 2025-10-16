@@ -21,6 +21,7 @@ export interface Estimate {
   clientName: string;
   vehicle: string;
   service: string;
+  dateTime: Date;
   estimatedTime: string;
   value: number;
 }

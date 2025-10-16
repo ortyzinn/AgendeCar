@@ -83,11 +83,11 @@ export default function OrcamentosPage() {
   const handleApprove = (estimate: Estimate) => {
     // 1. Create a new appointment
     const newAppointment = {
-      id: `APP-${String(appointments.length + 1).padStart(3, '0')}`,
+      id: `APP-${String(appointments.length + completedJobs.length + 1).padStart(3, '0')}`,
       clientName: estimate.clientName,
       service: estimate.service,
       vehicle: estimate.vehicle,
-      dateTime: new Date(), // Defaults to now, user should edit this
+      dateTime: estimate.dateTime, // Use dateTime from estimate
       professional: 'A definir', // Default value
       status: 'Aguardando' as const,
       value: estimate.value,
@@ -106,6 +106,8 @@ export default function OrcamentosPage() {
     // You might want to add a toast notification here to inform the user
     // that the estimate was approved and an appointment was created.
   };
+   const completedJobs = appointments
+    .filter((app) => app.status === 'Finalizado')
 
   return (
     <>
@@ -129,6 +131,8 @@ export default function OrcamentosPage() {
                 <TableHead>Cliente</TableHead>
                 <TableHead>Veículo</TableHead>
                 <TableHead>Serviço</TableHead>
+                <TableHead>Data</TableHead>
+                <TableHead>Hora</TableHead>
                 <TableHead>Tempo Estimado</TableHead>
                 <TableHead className="text-right">Valor</TableHead>
                 <TableHead>
@@ -142,6 +146,16 @@ export default function OrcamentosPage() {
                   <TableCell className="font-medium">{est.clientName}</TableCell>
                   <TableCell>{est.vehicle}</TableCell>
                   <TableCell>{est.service}</TableCell>
+                  <TableCell>
+                    {est.dateTime.toLocaleDateString('pt-BR', {
+                      dateStyle: 'short',
+                    })}
+                  </TableCell>
+                  <TableCell>
+                    {est.dateTime.toLocaleTimeString('pt-BR', {
+                      timeStyle: 'short',
+                    })}
+                  </TableCell>
                   <TableCell>{est.estimatedTime}</TableCell>
                   <TableCell className="text-right">
                     {est.value.toLocaleString('pt-BR', {
