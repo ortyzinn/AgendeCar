@@ -34,7 +34,7 @@ export function CalendarView() {
     hasAppointments:
       'relative !text-primary-foreground bg-accent/50 rounded-md',
     full: 'relative !text-primary-foreground bg-primary/70 rounded-md',
-    today: 'bg-primary text-primary-foreground rounded-md',
+    today: 'text-primary font-bold rounded-md',
   };
 
   return (
