@@ -4,6 +4,7 @@ import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
@@ -30,22 +31,16 @@ export function UpcomingAppointments() {
     .sort((a, b) => a.dateTime.getTime() - b.dateTime.getTime());
 
   return (
-    <Card className="h-full">
-      <CardHeader className="flex flex-row items-start justify-between">
-        <div className="space-y-1.5">
-          <CardTitle>Agendamentos de Hoje</CardTitle>
-          <CardDescription>
-            {todayAppointments.length} agendamentos para hoje.
-          </CardDescription>
-        </div>
-        <Button asChild size="sm" className="gap-1">
-          <Link href="/agendamentos">
-            Ver Todos
-            <ArrowUpRight className="h-4 w-4" />
-          </Link>
-        </Button>
+    <Card className="flex h-full flex-col">
+      <CardHeader>
+        <CardTitle>Agendamentos de Hoje</CardTitle>
+        <CardDescription>
+          {todayAppointments.length > 0
+            ? `${todayAppointments.length} agendamentos para hoje.`
+            : 'Nenhum agendamento para hoje.'}
+        </CardDescription>
       </CardHeader>
-      <CardContent className="grid gap-4">
+      <CardContent className="flex-1 grid gap-4">
         {todayAppointments.length > 0 ? (
           todayAppointments.map((app) => (
             <div
@@ -77,13 +72,21 @@ export function UpcomingAppointments() {
             </div>
           ))
         ) : (
-          <div className="flex h-32 items-center justify-center rounded-md border border-dashed">
+          <div className="flex h-full items-center justify-center rounded-md border border-dashed">
             <p className="text-sm text-muted-foreground">
               Nenhum agendamento para hoje.
             </p>
           </div>
         )}
       </CardContent>
+      <CardFooter>
+        <Button asChild size="sm" className="w-full gap-1">
+          <Link href="/agendamentos">
+            Ver Todos os Agendamentos
+            <ArrowUpRight className="h-4 w-4" />
+          </Link>
+        </Button>
+      </CardFooter>
     </Card>
   );
 }
