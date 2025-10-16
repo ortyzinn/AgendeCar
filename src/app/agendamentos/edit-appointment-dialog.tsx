@@ -40,6 +40,7 @@ const formSchema = z.object({
   time: z.string().min(1, 'Hora é obrigatória.'),
   professional: z.string().min(1, 'Profissional é obrigatório.'),
   status: z.enum(['Aguardando', 'Em Andamento', 'Finalizado']),
+  value: z.coerce.number().min(0, 'O valor deve ser positivo.'),
 });
 
 type EditAppointmentFormValues = z.infer<typeof formSchema>;
@@ -65,6 +66,7 @@ export function EditAppointmentDialog({
       time: format(appointment.dateTime, 'HH:mm'),
       professional: appointment.professional,
       status: appointment.status,
+      value: appointment.value,
     },
   });
 
@@ -155,6 +157,19 @@ export function EditAppointmentDialog({
                 )}
               />
             </div>
+            <FormField
+              control={form.control}
+              name="value"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Valor</FormLabel>
+                  <FormControl>
+                    <Input type="number" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
             <FormField
               control={form.control}
               name="professional"

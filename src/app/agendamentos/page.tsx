@@ -27,6 +27,10 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
+  DropdownMenuSub,
+  DropdownMenuSubTrigger,
+  DropdownMenuSubContent,
+  DropdownMenuPortal,
 } from '@/components/ui/dropdown-menu';
 import { useState } from 'react';
 import { EditAppointmentDialog } from './edit-appointment-dialog';
@@ -60,6 +64,14 @@ export default function AgendamentosPage() {
 
   const handleCloseEdit = () => {
     setAppointmentToEdit(undefined);
+  };
+  
+  const handleStatusChange = (appointment: Appointment, status: AppointmentStatus) => {
+    const index = appointments.findIndex((a) => a.id === appointment.id);
+    if (index !== -1) {
+      appointments[index].status = status;
+    }
+    setForceRender(Math.random());
   };
 
   const handleSaveEdit = (updatedAppointment: Appointment) => {
@@ -182,7 +194,25 @@ export default function AgendamentosPage() {
                           <DropdownMenuItem onSelect={() => handleEdit(app)}>
                             Editar
                           </DropdownMenuItem>
-                          <DropdownMenuItem onSelect={() => handleDelete(app)}>
+                           <DropdownMenuSub>
+                            <DropdownMenuSubTrigger>
+                              Alterar Status
+                            </DropdownMenuSubTrigger>
+                            <DropdownMenuPortal>
+                              <DropdownMenuSubContent>
+                                <DropdownMenuItem onSelect={() => handleStatusChange(app, 'Aguardando')}>
+                                  Aguardando
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onSelect={() => handleStatusChange(app, 'Em Andamento')}>
+                                  Em Andamento
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onSelect={() => handleStatusChange(app, 'Finalizado')}>
+                                  Finalizado
+                                </DropdownMenuItem>
+                              </DropdownMenuSubContent>
+                            </DropdownMenuPortal>
+                          </DropdownMenuSub>
+                          <DropdownMenuItem onSelect={() => handleDelete(app)} className="text-destructive">
                             Excluir
                           </DropdownMenuItem>
                         </DropdownMenuContent>
