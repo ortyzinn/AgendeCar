@@ -31,6 +31,7 @@ import {
 import { useState } from 'react';
 import { EditAppointmentDialog } from './edit-appointment-dialog';
 import { AddAppointmentDialog } from './add-appointment-dialog';
+import { DeleteConfirmationDialog } from './delete-confirmation-dialog';
 
 const statusVariant: Record<
   AppointmentStatus,
@@ -43,6 +44,9 @@ const statusVariant: Record<
 
 export default function AgendamentosPage() {
   const [appointmentToEdit, setAppointmentToEdit] = useState<
+    Appointment | undefined
+  >(undefined);
+  const [appointmentToDelete, setAppointmentToDelete] = useState<
     Appointment | undefined
   >(undefined);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
@@ -71,6 +75,21 @@ export default function AgendamentosPage() {
     const newId = `APP-${String(appointments.length + 1).padStart(3, '0')}`;
     appointments.unshift({ id: newId, ...newAppointment });
     setIsAddDialogOpen(false);
+  };
+
+  const handleDelete = (appointment: Appointment) => {
+    setAppointmentToDelete(appointment);
+  };
+
+  const handleConfirmDelete = () => {
+    if (!appointmentToDelete) return;
+    // In a real app, you'd update the data source here.
+    console.log('Deleting:', appointmentToDelete);
+    const index = appointments.findIndex((a) => a.id === appointmentToDelete.id);
+    if (index !== -1) {
+      appointments.splice(index, 1);
+    }
+    setAppointmentToDelete(undefined);
   };
 
   return (
@@ -152,7 +171,9 @@ export default function AgendamentosPage() {
                           <DropdownMenuItem onSelect={() => handleEdit(app)}>
                             Editar
                           </DropdownMenuItem>
-                          <DropdownMenuItem>Excluir</DropdownMenuItem>
+                          <DropdownMenuItem onSelect={() => handleDelete(app)}>
+                            Excluir
+                          </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </TableCell>
@@ -174,6 +195,14 @@ export default function AgendamentosPage() {
         onSave={handleSaveNew}
         onClose={() => setIsAddDialogOpen(false)}
       />
+       {appointmentToDelete && (
+        <DeleteConfirmationDialog
+          isOpen={!!appointmentToDelete}
+          onConfirm={handleConfirmDelete}
+          onCancel={() => setAppointmentToDelete(undefined)}
+          itemName={appointmentToDelete.service}
+        />
+      )}
     </>
   );
 }
