@@ -13,7 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Badge } from '@/components/ui/badge';
+import { Badge, badgeVariants } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { PlusCircle, MoreHorizontal } from 'lucide-react';
 import {
@@ -25,13 +25,14 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { estimates } from '@/lib/data';
 import type { EstimateStatus } from '@/lib/types';
+import { cn } from '@/lib/utils';
 
 const statusVariant: Record<
   EstimateStatus,
-  'default' | 'secondary' | 'destructive'
+  'success' | 'warning' | 'destructive'
 > = {
-  Aprovado: 'default',
-  'Em análise': 'secondary',
+  Aprovado: 'success',
+  'Em análise': 'warning',
   Recusado: 'destructive',
 };
 
@@ -71,7 +72,9 @@ export default function OrcamentosPage() {
                 <TableCell>{est.vehicle}</TableCell>
                 <TableCell>{est.service}</TableCell>
                 <TableCell>
-                  <Badge variant={statusVariant[est.status]}>{est.status}</Badge>
+                  <Badge className={cn(badgeVariants({ variant: statusVariant[est.status] }))}>
+                    {est.status}
+                  </Badge>
                 </TableCell>
                 <TableCell className="text-right">
                   {est.value.toLocaleString('pt-BR', {
