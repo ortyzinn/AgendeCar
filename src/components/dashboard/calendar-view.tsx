@@ -5,9 +5,12 @@ import { Calendar } from '@/components/ui/calendar';
 import { appointments } from '@/lib/data';
 import { isSameDay } from 'date-fns';
 
-export function CalendarView() {
-  const [date, setDate] = React.useState<Date | undefined>(new Date());
+interface CalendarViewProps {
+  date: Date | undefined;
+  setDate: (date: Date | undefined) => void;
+}
 
+export function CalendarView({ date, setDate }: CalendarViewProps) {
   const appointmentsByDay = appointments.reduce((acc, appointment) => {
     const day = appointment.dateTime.toISOString().split('T')[0];
     if (!acc[day]) {
@@ -32,8 +35,8 @@ export function CalendarView() {
 
   const modifiersClassNames = {
     hasAppointments:
-      'relative',
-    full: 'relative',
+      '',
+    full: '',
     today: 'text-primary font-bold rounded-md',
   };
 

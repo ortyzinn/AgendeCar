@@ -1,6 +1,9 @@
+'use client';
+
+import { useState } from 'react';
 import { StatsCards } from '@/components/dashboard/stats-cards';
 import { CalendarView } from '@/components/dashboard/calendar-view';
-import { UpcomingAppointments } from '@/components/dashboard/upcoming-appointments';
+import { SelectedDayAppointments } from '@/components/dashboard/selected-day-appointments';
 import {
   Card,
   CardContent,
@@ -10,6 +13,10 @@ import {
 } from '@/components/ui/card';
 
 export default function DashboardPage() {
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(
+    new Date()
+  );
+
   return (
     <div className="flex flex-col gap-8">
       <div className="flex items-center justify-between">
@@ -23,15 +30,15 @@ export default function DashboardPage() {
           <CardHeader>
             <CardTitle>Calendário de Agendamentos</CardTitle>
             <CardDescription>
-              Visão geral dos seus compromissos mensais.
+              Visão geral dos seus compromissos mensais. Clique em um dia para ver os detalhes.
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <CalendarView />
+            <CalendarView date={selectedDate} setDate={setSelectedDate} />
           </CardContent>
         </Card>
         <div className="lg:col-span-1">
-          <UpcomingAppointments />
+          <SelectedDayAppointments selectedDate={selectedDate} />
         </div>
       </div>
     </div>
