@@ -15,10 +15,17 @@ import {
 } from '@/components/ui/table';
 import { Badge, badgeVariants } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { PlusCircle } from 'lucide-react';
+import { MoreHorizontal, PlusCircle } from 'lucide-react';
 import { appointments } from '@/lib/data';
 import type { AppointmentStatus } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 const statusVariant: Record<
   AppointmentStatus,
@@ -54,7 +61,10 @@ export default function AgendamentosPage() {
               <TableHead>Data</TableHead>
               <TableHead>Hora</TableHead>
               <TableHead>Profissional</TableHead>
-              <TableHead className="text-right">Status</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead>
+                <span className="sr-only">Ações</span>
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -76,7 +86,7 @@ export default function AgendamentosPage() {
                     })}
                   </TableCell>
                   <TableCell>{app.professional}</TableCell>
-                  <TableCell className="text-right">
+                  <TableCell>
                     <Badge
                       className={cn(
                         badgeVariants({ variant: statusVariant[app.status] }),
@@ -85,6 +95,21 @@ export default function AgendamentosPage() {
                     >
                       {app.status}
                     </Badge>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button aria-haspopup="true" size="icon" variant="ghost">
+                          <MoreHorizontal className="h-4 w-4" />
+                          <span className="sr-only">Toggle menu</span>
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuLabel>Ações</DropdownMenuLabel>
+                        <DropdownMenuItem>Editar</DropdownMenuItem>
+                        <DropdownMenuItem>Excluir</DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </TableCell>
                 </TableRow>
               ))}
