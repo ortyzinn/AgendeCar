@@ -3,6 +3,8 @@
 import {
   Card,
   CardContent,
+  CardHeader,
+  CardTitle,
 } from '@/components/ui/card';
 import {
   Table,
@@ -13,7 +15,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { FileDown, Filter, CheckCircle, Calendar } from 'lucide-react';
+import { FileDown, Filter, CheckCircle, Calendar, DollarSign } from 'lucide-react';
 import { appointments, employees, services } from '@/lib/data';
 import {
   DropdownMenu,
@@ -27,7 +29,7 @@ import jsPDF from 'jspdf';
 import 'jspdf-autotable';
 import type { CompletedJob } from '@/lib/types';
 import { useAppContext } from '@/context/app-context';
-import { format, subDays } from 'date-fns';
+import { format, subDays, isWithinInterval } from 'date-fns';
 import { useState } from 'react';
 
 interface jsPDFWithAutoTable extends jsPDF {
@@ -149,6 +151,19 @@ export default function ServicosConcluidosPage() {
 
     addHeader();
   };
+  
+  const now = new Date();
+  const thirtyDaysAgo = subDays(now, 30);
+  const sevenDaysAgo = subDays(now, 7);
+
+  const jobsLast30Days = completedJobs.filter(job => isWithinInterval(job.deliveryDate, { start: thirtyDaysAgo, end: now }));
+  const jobsLast7Days = completedJobs.filter(job => isWithinInterval(job.deliveryDate, { start: sevenDaysAgo, end: now }));
+
+  const servicesCount30 = jobsLast30Days.length;
+  const servicesCount7 = jobsLast7Days.length;
+  const revenue30 = jobsLast30Days.reduce((sum, job) => sum + job.value, 0);
+  const revenue7 = jobsLast7Days.reduce((sum, job) => sum + job.value, 0);
+
 
   return (
     <div className="space-y-6">
@@ -230,7 +245,7 @@ export default function ServicosConcluidosPage() {
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <Button size="sm" className="h-8 gap-1" onClick={generatePdf}>
+          <Button size="sm" onClick={generatePdf}>
             <FileDown className="h-3.5 w-3.5" />
             <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
               Gerar PDF
@@ -238,45 +253,89 @@ export default function ServicosConcluidosPage() {
           </Button>
         </div>
       </div>
+      
+       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Serviços (Últimos 7 dias)</CardTitle>
+            <CheckCircle className="h-6 w-6 text-primary" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{servicesCount7}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Receita (Últimos 7 dias)</CardTitle>
+            <DollarSign className="h-6 w-6 text-green-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">
+              {revenue7.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+            </div>
+          </CardContent>
+        </Card>
+         <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Serviços (Últimos 30 dias)</CardTitle>
+            <CheckCircle className="h-6 w-6 text-primary" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{servicesCount30}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Receita (Últimos 30 dias)</CardTitle>
+            <DollarSign className="h-6 w-6 text-green-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">
+              {revenue30.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
       <Card>
-      <CardContent className="pt-6">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Cliente</TableHead>
-              <TableHead>Veículo</TableHead>
-              <TableHead>Placa</TableHead>
-              <TableHead>Serviço</TableHead>
-              <TableHead>Profissional</TableHead>
-              <TableHead>Data de Entrega</TableHead>
-              <TableHead className="text-right">Valor</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {filteredJobs
-              .sort((a, b) => b.deliveryDate.getTime() - a.deliveryDate.getTime())
-              .map((job) => (
-                <TableRow key={job.id}>
-                  <TableCell className="font-medium">{job.clientName}</TableCell>
-                  <TableCell>{job.vehicle}</TableCell>
-                  <TableCell>{job.plate}</TableCell>
-                  <TableCell>{job.service}</TableCell>
-                  <TableCell>{job.professional}</TableCell>
-                  <TableCell>
-                    {job.deliveryDate.toLocaleDateString('pt-BR', { timeZone: 'UTC' })}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    {job.value.toLocaleString('pt-BR', {
-                      style: 'currency',
-                      currency: 'BRL',
-                    })}
-                  </TableCell>
-                </TableRow>
-              ))}
-          </TableBody>
-        </Table>
-      </CardContent>
-    </Card>
+        <CardContent className="pt-6">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Cliente</TableHead>
+                <TableHead>Veículo</TableHead>
+                <TableHead>Placa</TableHead>
+                <TableHead>Serviço</TableHead>
+                <TableHead>Profissional</TableHead>
+                <TableHead>Data de Entrega</TableHead>
+                <TableHead className="text-right">Valor</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filteredJobs
+                .sort((a, b) => b.deliveryDate.getTime() - a.deliveryDate.getTime())
+                .map((job) => (
+                  <TableRow key={job.id}>
+                    <TableCell className="font-medium">{job.clientName}</TableCell>
+                    <TableCell>{job.vehicle}</TableCell>
+                    <TableCell>{job.plate}</TableCell>
+                    <TableCell>{job.service}</TableCell>
+                    <TableCell>{job.professional}</TableCell>
+                    <TableCell>
+                      {job.deliveryDate.toLocaleDateString('pt-BR', { timeZone: 'UTC' })}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      {job.value.toLocaleString('pt-BR', {
+                        style: 'currency',
+                        currency: 'BRL',
+                      })}
+                    </TableCell>
+                  </TableRow>
+                ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
     </div>
   );
 }
