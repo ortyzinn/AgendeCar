@@ -77,11 +77,16 @@ export function SelectedDayAppointments({
           ))
         ) : (
           <div className="flex h-full items-center justify-center rounded-md border border-dashed">
-            <p className="text-sm text-muted-foreground">
-              {selectedDate
-                ? 'Nenhum agendamento para este dia.'
-                : 'Selecione um dia.'}
-            </p>
+            {selectedDate ? (
+              <div className="text-center">
+                <p className="font-medium">Nenhum Agendamento</p>
+                <p className="text-sm text-muted-foreground">Para este Dia</p>
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                Selecione um dia.
+              </p>
+            )}
           </div>
         )}
       </CardContent>
