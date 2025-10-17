@@ -78,7 +78,7 @@ export function AppSidebar() {
                 tooltip={{ children: item.label, side: 'right' }}
               >
                 <Link href={item.href}>
-                  <item.icon />
+                  <item.icon className="text-sidebar-primary" />
                   <span>{item.label}</span>
                 </Link>
               </SidebarMenuButton>
