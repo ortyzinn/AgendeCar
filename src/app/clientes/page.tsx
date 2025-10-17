@@ -17,58 +17,171 @@ import {
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { PlusCircle, Search } from 'lucide-react';
+import { MoreHorizontal, PlusCircle, Search } from 'lucide-react';
 import { clients } from '@/lib/data';
+import type { Client } from '@/lib/types';
+import { useState } from 'react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { AddClientDialog } from './add-client-dialog';
+import { EditClientDialog } from './edit-client-dialog';
+import { DeleteConfirmationDialog } from './delete-confirmation-dialog';
 
 export default function ClientesPage() {
+  const [clientToEdit, setClientToEdit] = useState<Client | undefined>(
+    undefined
+  );
+  const [clientToDelete, setClientToDelete] = useState<
+    Client | undefined
+  >(undefined);
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [_, setForceRender] = useState(0);
+
+  const handleEdit = (client: Client) => {
+    setClientToEdit(client);
+  };
+
+  const handleCloseEdit = () => {
+    setClientToEdit(undefined);
+  };
+  
+  const handleSaveEdit = (updatedClient: Client) => {
+    const index = clients.findIndex((c) => c.id === updatedClient.id);
+    if (index !== -1) {
+      clients[index] = updatedClient;
+    }
+    handleCloseEdit();
+    setForceRender(Math.random());
+  };
+
+  const handleSaveNew = (newClient: Omit<Client, 'id'>) => {
+    const newId = `CLI-${String(clients.length + 1).padStart(3, '0')}`;
+    clients.unshift({ id: newId, ...newClient });
+    setIsAddDialogOpen(false);
+    setForceRender(Math.random());
+  };
+
+  const handleDelete = (client: Client) => {
+    setClientToDelete(client);
+  };
+
+  const handleConfirmDelete = () => {
+    if (!clientToDelete) return;
+    const index = clients.findIndex((c) => c.id === clientToDelete.id);
+    if (index !== -1) {
+      clients.splice(index, 1);
+    }
+    setClientToDelete(undefined);
+    setForceRender(Math.random());
+  };
+
   return (
-    <Card>
-      <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <CardTitle>Clientes</CardTitle>
-          <CardDescription>
-            Gerencie sua base de clientes.
-          </CardDescription>
-        </div>
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <div className="relative">
-            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input
-              type="search"
-              placeholder="Buscar por nome ou placa..."
-              className="pl-8 sm:w-[300px]"
-            />
+    <>
+      <Card>
+        <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <CardTitle>Clientes</CardTitle>
+            <CardDescription>
+              Gerencie sua base de clientes.
+            </CardDescription>
           </div>
-          <Button className="w-full sm:w-auto">
-            <PlusCircle className="mr-2 h-4 w-4" />
-            Novo Cliente
-          </Button>
-        </div>
-      </CardHeader>
-      <CardContent>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Nome</TableHead>
-              <TableHead>Telefone</TableHead>
-              <TableHead>Email</TableHead>
-              <TableHead>Veículo</TableHead>
-              <TableHead>Placa</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {clients.map((client) => (
-              <TableRow key={client.id}>
-                <TableCell className="font-medium">{client.name}</TableCell>
-                <TableCell>{client.phone}</TableCell>
-                <TableCell>{client.email}</TableCell>
-                <TableCell>{client.vehicle}</TableCell>
-                <TableCell>{client.plate}</TableCell>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <div className="relative">
+              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+              <Input
+                type="search"
+                placeholder="Buscar por nome ou placa..."
+                className="pl-8 sm:w-[300px]"
+              />
+            </div>
+            <Button className="w-full sm:w-auto" onClick={() => setIsAddDialogOpen(true)}>
+              <PlusCircle className="mr-2 h-4 w-4" />
+              Novo Cliente
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Nome</TableHead>
+                <TableHead>Telefone</TableHead>
+                <TableHead>Email</TableHead>
+                <TableHead>Veículo</TableHead>
+                <TableHead>Placa</TableHead>
+                <TableHead>
+                  <span className="sr-only">Ações</span>
+                </TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </CardContent>
-    </Card>
+            </TableHeader>
+            <TableBody>
+              {clients.map((client) => (
+                <TableRow key={client.id}>
+                  <TableCell className="font-medium">{client.name}</TableCell>
+                  <TableCell>{client.phone}</TableCell>
+                  <TableCell>{client.email}</TableCell>
+                  <TableCell>{client.vehicle}</TableCell>
+                  <TableCell>{client.plate}</TableCell>
+                   <TableCell className="text-right">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button
+                          aria-haspopup="true"
+                          size="icon"
+                          variant="ghost"
+                        >
+                          <MoreHorizontal className="h-4 w-4" />
+                          <span className="sr-only">Toggle menu</span>
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuLabel>Ações</DropdownMenuLabel>
+                        <DropdownMenuItem onSelect={() => handleEdit(client)}>
+                          Editar
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onSelect={() => handleDelete(client)}
+                          className="text-destructive"
+                        >
+                          Excluir
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+
+      <AddClientDialog
+        isOpen={isAddDialogOpen}
+        onSave={handleSaveNew}
+        onClose={() => setIsAddDialogOpen(false)}
+      />
+
+      {clientToEdit && (
+        <EditClientDialog
+          client={clientToEdit}
+          onSave={handleSaveEdit}
+          onClose={handleCloseEdit}
+        />
+      )}
+
+      {clientToDelete && (
+        <DeleteConfirmationDialog
+          isOpen={!!clientToDelete}
+          onConfirm={handleConfirmDelete}
+          onCancel={() => setClientToDelete(undefined)}
+          itemName={clientToDelete.name}
+        />
+      )}
+    </>
   );
 }
