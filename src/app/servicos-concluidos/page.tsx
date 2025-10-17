@@ -26,8 +26,19 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import jsPDF from 'jspdf';
+import 'jspdf-autotable';
+import type { CompletedJob } from '@/lib/types';
+import { useAppContext } from '@/context/app-context';
+import { format } from 'date-fns';
+
+interface jsPDFWithAutoTable extends jsPDF {
+  autoTable: (options: any) => jsPDF;
+}
 
 export default function ServicosConcluidosPage() {
+  const { logoUrl, companyName } = useAppContext();
+
   const completedJobs = appointments
     .filter((app) => app.status === 'Finalizado')
     .map((app) => ({
@@ -39,6 +50,74 @@ export default function ServicosConcluidosPage() {
       deliveryDate: app.dateTime,
       professional: app.professional,
     }));
+
+  const generatePdf = () => {
+    const doc = new jsPDF() as jsPDFWithAutoTable;
+    const tableColumn = ["Cliente", "Serviço", "Profissional", "Data de Entrega", "Valor"];
+    const tableRows: (string | number)[][] = [];
+
+    completedJobs.forEach(job => {
+      const jobData = [
+        job.clientName,
+        job.service,
+        job.professional,
+        format(job.deliveryDate, 'dd/MM/yyyy'),
+        job.value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+      ];
+      tableRows.push(jobData);
+    });
+
+    const addHeader = () => {
+      if (logoUrl) {
+        try {
+          const img = new Image();
+          img.crossOrigin = 'Anonymous';
+          img.src = logoUrl;
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = img.width;
+            canvas.height = img.height;
+            ctx?.drawImage(img, 0, 0);
+            const dataUrl = canvas.toDataURL('image/png');
+             doc.addImage(dataUrl, 'PNG', 14, 12, 30, 15);
+             addContent();
+          }
+          img.onerror = () => {
+            console.error("Failed to load image for PDF.");
+            addContent();
+          }
+        } catch(e) {
+          console.error("Error processing image for PDF:", e);
+          addContent();
+        }
+      } else {
+         addContent();
+      }
+    };
+    
+    const addContent = () => {
+      doc.setFontSize(18);
+      doc.text(companyName || 'Relatório de Serviços Concluídos', logoUrl ? 50 : 14, 22);
+      doc.setFontSize(11);
+      doc.setTextColor(100);
+      
+      const today = format(new Date(), 'dd/MM/yyyy HH:mm');
+      doc.text(`Relatório gerado em: ${today}`, 14, 30);
+
+      doc.autoTable({
+        startY: 35,
+        head: [tableColumn],
+        body: tableRows,
+        theme: 'striped',
+        headStyles: { fillColor: [38, 113, 224] },
+      });
+
+      doc.save(`relatorio_servicos_concluidos_${format(new Date(), 'yyyy-MM-dd')}.pdf`);
+    }
+
+    addHeader();
+  };
 
   return (
     <Card>
@@ -70,7 +149,7 @@ export default function ServicosConcluidosPage() {
               <DropdownMenuCheckboxItem>Profissional</DropdownMenuCheckboxItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button size="sm" variant="outline" className="h-8 gap-1">
+          <Button size="sm" variant="outline" className="h-8 gap-1" onClick={generatePdf}>
             <FileDown className="h-3.5 w-3.5" />
             <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
               Gerar PDF
