@@ -31,9 +31,8 @@ import { z } from 'zod';
 import type { Appointment } from '@/lib/types';
 import { employees, services } from '@/lib/data';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Badge } from '@/components/ui/badge';
 import { useEffect } from 'react';
-import { MultiSelect } from '@/components/ui/multi-select';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 const formSchema = z.object({
   clientName: z.string().min(1, 'Nome do cliente é obrigatório.'),
@@ -72,7 +71,7 @@ export function AddAppointmentDialog({
       value: 0,
     },
   });
-  
+
   const selectedServices = useWatch({
     control: form.control,
     name: 'services',
@@ -86,8 +85,7 @@ export function AddAppointmentDialog({
       }, 0);
       form.setValue('value', totalValue);
     }
-  }, [selectedServices, form]);
-
+  }, [selectedServices, form, services]);
 
   const onSubmit = (values: NewAppointmentFormValues) => {
     const [year, month, day] = values.date.split('-').map(Number);
@@ -105,15 +103,10 @@ export function AddAppointmentDialog({
     onSave(newAppointment);
     form.reset();
   };
-  
-  const serviceOptions = services.map(service => ({
-    value: service.name,
-    label: service.name,
-  }));
 
   return (
     <Dialog open={isOpen} onOpenChange={(isOpen) => !isOpen && onClose()}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Novo Agendamento</DialogTitle>
         </DialogHeader>
@@ -135,15 +128,51 @@ export function AddAppointmentDialog({
             <FormField
               control={form.control}
               name="services"
-              render={({ field }) => (
+              render={() => (
                 <FormItem>
                   <FormLabel>Serviços</FormLabel>
-                   <MultiSelect
-                      options={serviceOptions}
-                      onValueChange={field.onChange}
-                      value={field.value}
-                      placeholder="Selecione os serviços..."
-                    />
+                  <ScrollArea className="h-32 w-full rounded-md border p-4">
+                    <div className="space-y-2">
+                      {services.map((service) => (
+                        <FormField
+                          key={service.id}
+                          control={form.control}
+                          name="services"
+                          render={({ field }) => {
+                            return (
+                              <FormItem
+                                key={service.id}
+                                className="flex flex-row items-start space-x-3 space-y-0"
+                              >
+                                <FormControl>
+                                  <Checkbox
+                                    checked={field.value?.includes(
+                                      service.name
+                                    )}
+                                    onCheckedChange={(checked) => {
+                                      return checked
+                                        ? field.onChange([
+                                            ...field.value,
+                                            service.name,
+                                          ])
+                                        : field.onChange(
+                                            field.value?.filter(
+                                              (value) => value !== service.name
+                                            )
+                                          );
+                                    }}
+                                  />
+                                </FormControl>
+                                <FormLabel className="font-normal">
+                                  {service.name}
+                                </FormLabel>
+                              </FormItem>
+                            );
+                          }}
+                        />
+                      ))}
+                    </div>
+                  </ScrollArea>
                   <FormMessage />
                 </FormItem>
               )}
@@ -189,14 +218,19 @@ export function AddAppointmentDialog({
                 )}
               />
             </div>
-             <FormField
+            <FormField
               control={form.control}
               name="value"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Valor</FormLabel>
                   <FormControl>
-                    <Input type="number" {...field} readOnly className="bg-muted"/>
+                    <Input
+                      type="number"
+                      {...field}
+                      readOnly
+                      className="bg-muted"
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
