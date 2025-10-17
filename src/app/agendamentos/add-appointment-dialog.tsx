@@ -49,22 +49,36 @@ import {
   CommandItem,
   CommandList,
 } from '@/components/ui/command';
+import { isAfter, set } from 'date-fns';
 
-const formSchema = z.object({
-  clientId: z.string().optional(),
-  clientName: z.string().min(1, 'Nome do cliente é obrigatório.'),
-  email: z.string().email('Email inválido.').optional().or(z.literal('')),
-  phone: z.string().optional(),
-  plate: z.string().optional(),
-  vehicle: z.string().min(1, 'Veículo é obrigatório.'),
-  services: z.array(z.string()).min(1, 'Selecione pelo menos um serviço.'),
-  date: z.string().min(1, 'Data é obrigatória.'),
-  time: z.string().min(1, 'Hora é obrigatória.'),
-  professional: z.string().min(1, 'Profissional é obrigatório.'),
-  status: z.enum(['Aguardando', 'Em Andamento', 'Finalizado']),
-  value: z.coerce.number().min(0, 'O valor deve ser positivo.'),
-  estimatedTime: z.string().optional(),
-});
+const formSchema = z
+  .object({
+    clientId: z.string().optional(),
+    clientName: z.string().min(1, 'Nome do cliente é obrigatório.'),
+    email: z.string().email('Email inválido.').optional().or(z.literal('')),
+    phone: z.string().optional(),
+    plate: z.string().optional(),
+    vehicle: z.string().min(1, 'Veículo é obrigatório.'),
+    services: z.array(z.string()).min(1, 'Selecione pelo menos um serviço.'),
+    date: z.string().min(1, 'Data é obrigatória.'),
+    time: z.string().min(1, 'Hora é obrigatória.'),
+    professional: z.string().min(1, 'Profissional é obrigatório.'),
+    status: z.enum(['Aguardando', 'Em Andamento', 'Finalizado']),
+    value: z.coerce.number().min(0, 'O valor deve ser positivo.'),
+    estimatedTime: z.string().optional(),
+  })
+  .refine(
+    (data) => {
+      const [year, month, day] = data.date.split('-').map(Number);
+      const [hours, minutes] = data.time.split(':').map(Number);
+      const selectedDateTime = new Date(year, month - 1, day, hours, minutes);
+      return isAfter(selectedDateTime, new Date());
+    },
+    {
+      message: 'A data e hora do agendamento devem ser no futuro.',
+      path: ['time'],
+    }
+  );
 
 type NewAppointmentFormValues = z.infer<typeof formSchema>;
 
@@ -109,7 +123,7 @@ export function AddAppointmentDialog({
       plate: initialClient?.plate ?? '',
       services: [],
       vehicle: initialClient?.vehicle ?? '',
-      date: '',
+      date: new Date().toISOString().split('T')[0],
       time: '09:00',
       professional: '',
       status: 'Aguardando',
@@ -129,22 +143,22 @@ export function AddAppointmentDialog({
       form.setValue('phone', initialClient.phone);
       setIsNewClient(false);
     } else {
-        form.reset({
-            clientName: '',
-            email: '',
-            phone: '',
-            plate: '',
-            services: [],
-            vehicle: '',
-            date: '',
-            time: '09:00',
-            professional: '',
-            status: 'Aguardando',
-            value: 0,
-            estimatedTime: '0 min',
-            clientId: undefined,
-        });
-        setIsNewClient(true);
+      form.reset({
+        clientName: '',
+        email: '',
+        phone: '',
+        plate: '',
+        services: [],
+        vehicle: '',
+        date: new Date().toISOString().split('T')[0],
+        time: '09:00',
+        professional: '',
+        status: 'Aguardando',
+        value: 0,
+        estimatedTime: '0 min',
+        clientId: undefined,
+      });
+      setIsNewClient(true);
     }
   }, [initialClient, form, isOpen]);
 
@@ -218,8 +232,8 @@ export function AddAppointmentDialog({
       setIsNewClient(true);
     }, 200);
   };
-  
-   const handleClientSelect = (clientId: string) => {
+
+  const handleClientSelect = (clientId: string) => {
     const client = clients.find((c) => c.id === clientId);
     if (client) {
       form.setValue('clientId', client.id);
@@ -230,7 +244,6 @@ export function AddAppointmentDialog({
       form.setValue('phone', client.phone);
     }
   };
-
 
   return (
     <Dialog open={isOpen} onOpenChange={(isOpen) => !isOpen && handleClose()}>
@@ -251,15 +264,15 @@ export function AddAppointmentDialog({
                       setIsNewClient(isChecked);
                       if (!isChecked) {
                         // Reset client fields when switching to existing client
-                         form.reset({
-                           ...form.getValues(),
-                           clientId: undefined,
-                           clientName: '',
-                           vehicle: '',
-                           plate: '',
-                           email: '',
-                           phone: '',
-                         });
+                        form.reset({
+                          ...form.getValues(),
+                          clientId: undefined,
+                          clientName: '',
+                          vehicle: '',
+                          plate: '',
+                          email: '',
+                          phone: '',
+                        });
                       }
                     }}
                   />
@@ -287,7 +300,7 @@ export function AddAppointmentDialog({
                       </FormItem>
                     )}
                   />
-                   <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-2 gap-4">
                     <FormField
                       control={form.control}
                       name="phone"
@@ -346,94 +359,96 @@ export function AddAppointmentDialog({
                 </>
               ) : (
                 <>
-                <FormField
-                  control={form.control}
-                  name="clientId"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-col">
-                      <FormLabel>Cliente</FormLabel>
-                      <Popover>
-                        <PopoverTrigger asChild>
+                  <FormField
+                    control={form.control}
+                    name="clientId"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-col">
+                        <FormLabel>Cliente</FormLabel>
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <FormControl>
+                              <Button
+                                variant="outline"
+                                role="combobox"
+                                className={cn(
+                                  'w-full justify-between',
+                                  !field.value && 'text-muted-foreground'
+                                )}
+                              >
+                                {field.value
+                                  ? clients.find(
+                                      (client) => client.id === field.value
+                                    )?.name
+                                  : 'Selecione um cliente'}
+                                <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                              </Button>
+                            </FormControl>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                            <Command>
+                              <CommandInput placeholder="Buscar cliente..." />
+                              <CommandList>
+                                <CommandEmpty>
+                                  Nenhum cliente encontrado.
+                                </CommandEmpty>
+                                <CommandGroup>
+                                  {clients.map((client) => (
+                                    <CommandItem
+                                      value={client.name}
+                                      key={client.id}
+                                      onSelect={() =>
+                                        handleClientSelect(client.id)
+                                      }
+                                    >
+                                      <Check
+                                        className={cn(
+                                          'mr-2 h-4 w-4',
+                                          client.id === field.value
+                                            ? 'opacity-100'
+                                            : 'opacity-0'
+                                        )}
+                                      />
+                                      {client.name}
+                                    </CommandItem>
+                                  ))}
+                                </CommandGroup>
+                              </CommandList>
+                            </Command>
+                          </PopoverContent>
+                        </Popover>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <div className="grid grid-cols-2 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="vehicle"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Veículo</FormLabel>
                           <FormControl>
-                            <Button
-                              variant="outline"
-                              role="combobox"
-                              className={cn(
-                                'w-full justify-between',
-                                !field.value && 'text-muted-foreground'
-                              )}
-                            >
-                              {field.value
-                                ? clients.find(
-                                    (client) => client.id === field.value
-                                  )?.name
-                                : 'Selecione um cliente'}
-                              <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                            </Button>
+                            <Input {...field} disabled />
                           </FormControl>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
-                          <Command>
-                            <CommandInput placeholder="Buscar cliente..." />
-                            <CommandList>
-                              <CommandEmpty>
-                                Nenhum cliente encontrado.
-                              </CommandEmpty>
-                              <CommandGroup>
-                                {clients.map((client) => (
-                                  <CommandItem
-                                    value={client.name}
-                                    key={client.id}
-                                    onSelect={() => handleClientSelect(client.id)}
-                                  >
-                                    <Check
-                                      className={cn(
-                                        'mr-2 h-4 w-4',
-                                        client.id === field.value
-                                          ? 'opacity-100'
-                                          : 'opacity-0'
-                                      )}
-                                    />
-                                    {client.name}
-                                  </CommandItem>
-                                ))}
-                              </CommandGroup>
-                            </CommandList>
-                          </Command>
-                        </PopoverContent>
-                      </Popover>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                 <div className="grid grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="vehicle"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Veículo</FormLabel>
-                        <FormControl>
-                          <Input {...field} disabled />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="plate"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Placa do Veículo</FormLabel>
-                        <FormControl>
-                          <Input {...field} disabled />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                 </div>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="plate"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Placa do Veículo</FormLabel>
+                          <FormControl>
+                            <Input {...field} disabled />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
                 </>
               )}
             </div>
@@ -500,7 +515,11 @@ export function AddAppointmentDialog({
                     <FormItem>
                       <FormLabel>Data</FormLabel>
                       <FormControl>
-                        <Input type="date" {...field} />
+                        <Input
+                          type="date"
+                          {...field}
+                          min={new Date().toISOString().split('T')[0]}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>

@@ -30,24 +30,36 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import type { Appointment } from '@/lib/types';
 import { employees, services } from '@/lib/data';
-import { format } from 'date-fns';
+import { format, isAfter } from 'date-fns';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useEffect } from 'react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { formatTime } from '@/lib/utils';
 
-
-const formSchema = z.object({
-  clientName: z.string().min(1, 'Nome do cliente é obrigatório.'),
-  services: z.array(z.string()).min(1, 'Selecione pelo menos um serviço.'),
-  vehicle: z.string().min(1, 'Veículo é obrigatório.'),
-  date: z.string().min(1, 'Data é obrigatória.'),
-  time: z.string().min(1, 'Hora é obrigatória.'),
-  professional: z.string().min(1, 'Profissional é obrigatório.'),
-  status: z.enum(['Aguardando', 'Em Andamento', 'Finalizado']),
-  value: z.coerce.number().min(0, 'O valor deve ser positivo.'),
-  estimatedTime: z.string().optional(),
-});
+const formSchema = z
+  .object({
+    clientName: z.string().min(1, 'Nome do cliente é obrigatório.'),
+    services: z.array(z.string()).min(1, 'Selecione pelo menos um serviço.'),
+    vehicle: z.string().min(1, 'Veículo é obrigatório.'),
+    date: z.string().min(1, 'Data é obrigatória.'),
+    time: z.string().min(1, 'Hora é obrigatória.'),
+    professional: z.string().min(1, 'Profissional é obrigatório.'),
+    status: z.enum(['Aguardando', 'Em Andamento', 'Finalizado']),
+    value: z.coerce.number().min(0, 'O valor deve ser positivo.'),
+    estimatedTime: z.string().optional(),
+  })
+  .refine(
+    (data) => {
+      const [year, month, day] = data.date.split('-').map(Number);
+      const [hours, minutes] = data.time.split(':').map(Number);
+      const selectedDateTime = new Date(year, month - 1, day, hours, minutes);
+      return isAfter(selectedDateTime, new Date());
+    },
+    {
+      message: 'A data e hora do agendamento devem ser no futuro.',
+      path: ['time'],
+    }
+  );
 
 type EditAppointmentFormValues = z.infer<typeof formSchema>;
 
@@ -75,12 +87,11 @@ export function EditAppointmentDialog({
   onSave,
   onClose,
 }: EditAppointmentDialogProps) {
-  
   const totalMinutes = appointment.services.reduce((acc, serviceName) => {
     const service = services.find((s) => s.name === serviceName);
     return acc + (service ? parseTime(service.averageTime) : 0);
   }, 0);
-  
+
   const form = useForm<EditAppointmentFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -108,7 +119,7 @@ export function EditAppointmentDialog({
         return acc + (service?.value || 0);
       }, 0);
       form.setValue('value', totalValue);
-      
+
       const totalMinutes = selectedServices.reduce((acc, serviceName) => {
         const service = services.find((s) => s.name === serviceName);
         return acc + (service ? parseTime(service.averageTime) : 0);
@@ -215,38 +226,42 @@ export function EditAppointmentDialog({
                 </FormItem>
               )}
             />
-            
-              <div className="grid grid-cols-2 gap-4">
-                <FormField
-                  control={form.control}
-                  name="date"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Data</FormLabel>
-                      <FormControl>
-                        <Input type="date" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="time"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Hora</FormLabel>
-                      <FormControl>
-                        <Input type="time" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-            
-             <div className="grid grid-cols-2 gap-4">
-                <FormField
+
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="date"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Data</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="date"
+                        {...field}
+                        min={new Date().toISOString().split('T')[0]}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="time"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Hora</FormLabel>
+                    <FormControl>
+                      <Input type="time" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
                 control={form.control}
                 name="value"
                 render={({ field }) => (
@@ -264,7 +279,7 @@ export function EditAppointmentDialog({
                   </FormItem>
                 )}
               />
-               <FormField
+              <FormField
                 control={form.control}
                 name="estimatedTime"
                 render={({ field }) => (

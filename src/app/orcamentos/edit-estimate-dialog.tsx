@@ -29,24 +29,37 @@ import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import type { Estimate } from '@/lib/types';
-import { format } from 'date-fns';
+import { format, isAfter } from 'date-fns';
 import { employees, services } from '@/lib/data';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useEffect } from 'react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { formatTime } from '@/lib/utils';
 
-const formSchema = z.object({
-  clientName: z.string().min(1, 'Nome do cliente é obrigatório.'),
-  services: z.array(z.string()).min(1, 'Selecione pelo menos um serviço.'),
-  vehicle: z.string().min(1, 'Veículo é obrigatório.'),
-  plate: z.string().optional(),
-  date: z.string().min(1, 'Data é obrigatória.'),
-  time: z.string().min(1, 'Hora é obrigatória.'),
-  professional: z.string().min(1, 'Profissional é obrigatório.'),
-  value: z.coerce.number().min(0, 'O valor deve ser positivo.'),
-  estimatedTime: z.string().optional(),
-});
+const formSchema = z
+  .object({
+    clientName: z.string().min(1, 'Nome do cliente é obrigatório.'),
+    services: z.array(z.string()).min(1, 'Selecione pelo menos um serviço.'),
+    vehicle: z.string().min(1, 'Veículo é obrigatório.'),
+    plate: z.string().optional(),
+    date: z.string().min(1, 'Data é obrigatória.'),
+    time: z.string().min(1, 'Hora é obrigatória.'),
+    professional: z.string().min(1, 'Profissional é obrigatório.'),
+    value: z.coerce.number().min(0, 'O valor deve ser positivo.'),
+    estimatedTime: z.string().optional(),
+  })
+  .refine(
+    (data) => {
+      const [year, month, day] = data.date.split('-').map(Number);
+      const [hours, minutes] = data.time.split(':').map(Number);
+      const selectedDateTime = new Date(year, month - 1, day, hours, minutes);
+      return isAfter(selectedDateTime, new Date());
+    },
+    {
+      message: 'A data e hora do orçamento devem ser no futuro.',
+      path: ['time'],
+    }
+  );
 
 type EditEstimateFormValues = z.infer<typeof formSchema>;
 
@@ -74,7 +87,6 @@ export function EditEstimateDialog({
   onSave,
   onClose,
 }: EditEstimateDialogProps) {
-  
   const totalMinutes = estimate.services.reduce((acc, serviceName) => {
     const service = services.find((s) => s.name === serviceName);
     return acc + (service ? parseTime(service.averageTime) : 0);
@@ -107,7 +119,7 @@ export function EditEstimateDialog({
         return acc + (service?.value || 0);
       }, 0);
       form.setValue('value', totalValue);
-      
+
       const totalMinutes = selectedServices.reduce((acc, serviceName) => {
         const service = services.find((s) => s.name === serviceName);
         return acc + (service ? parseTime(service.averageTime) : 0);
@@ -149,7 +161,7 @@ export function EditEstimateDialog({
                 </FormItem>
               )}
             />
-             <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="vehicle"
@@ -229,36 +241,40 @@ export function EditEstimateDialog({
                 </FormItem>
               )}
             />
-            
-              <div className="grid grid-cols-2 gap-4">
-                <FormField
-                  control={form.control}
-                  name="date"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Data</FormLabel>
-                      <FormControl>
-                        <Input type="date" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                 <FormField
-                  control={form.control}
-                  name="time"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Hora</FormLabel>
-                      <FormControl>
-                        <Input type="time" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-              
+
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="date"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Data</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="date"
+                        {...field}
+                        min={new Date().toISOString().split('T')[0]}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="time"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Hora</FormLabel>
+                    <FormControl>
+                      <Input type="time" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
             <FormField
               control={form.control}
               name="professional"
@@ -287,7 +303,7 @@ export function EditEstimateDialog({
               )}
             />
             <div className="grid grid-cols-2 gap-4">
-                <FormField
+              <FormField
                 control={form.control}
                 name="value"
                 render={({ field }) => (
@@ -306,18 +322,14 @@ export function EditEstimateDialog({
                   </FormItem>
                 )}
               />
-               <FormField
+              <FormField
                 control={form.control}
                 name="estimatedTime"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Tempo Estimado</FormLabel>
                     <FormControl>
-                      <Input
-                        {...field}
-                        readOnly
-                        className="bg-muted"
-                      />
+                      <Input {...field} readOnly className="bg-muted" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

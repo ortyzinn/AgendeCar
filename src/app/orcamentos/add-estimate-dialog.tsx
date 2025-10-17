@@ -34,20 +34,34 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { useEffect, useState } from 'react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { formatTime, cn } from '@/lib/utils';
+import { isAfter } from 'date-fns';
 
-const formSchema = z.object({
-  clientName: z.string().min(1, 'Nome do cliente é obrigatório.'),
-  email: z.string().email('Email inválido.').optional().or(z.literal('')),
-  phone: z.string().optional(),
-  plate: z.string().optional(),
-  vehicle: z.string().min(1, 'Veículo é obrigatório.'),
-  services: z.array(z.string()).min(1, 'Selecione pelo menos um serviço.'),
-  date: z.string().min(1, 'Data é obrigatória.'),
-  time: z.string().min(1, 'Hora é obrigatória.'),
-  professional: z.string().min(1, 'Profissional é obrigatório.'),
-  value: z.coerce.number().min(0, 'O valor deve ser positivo.'),
-  estimatedTime: z.string().optional(),
-});
+const formSchema = z
+  .object({
+    clientName: z.string().min(1, 'Nome do cliente é obrigatório.'),
+    email: z.string().email('Email inválido.').optional().or(z.literal('')),
+    phone: z.string().optional(),
+    plate: z.string().optional(),
+    vehicle: z.string().min(1, 'Veículo é obrigatório.'),
+    services: z.array(z.string()).min(1, 'Selecione pelo menos um serviço.'),
+    date: z.string().min(1, 'Data é obrigatória.'),
+    time: z.string().min(1, 'Hora é obrigatória.'),
+    professional: z.string().min(1, 'Profissional é obrigatório.'),
+    value: z.coerce.number().min(0, 'O valor deve ser positivo.'),
+    estimatedTime: z.string().optional(),
+  })
+  .refine(
+    (data) => {
+      const [year, month, day] = data.date.split('-').map(Number);
+      const [hours, minutes] = data.time.split(':').map(Number);
+      const selectedDateTime = new Date(year, month - 1, day, hours, minutes);
+      return isAfter(selectedDateTime, new Date());
+    },
+    {
+      message: 'A data e hora do orçamento devem ser no futuro.',
+      path: ['time'],
+    }
+  );
 
 type NewEstimateFormValues = z.infer<typeof formSchema>;
 
@@ -70,7 +84,6 @@ const parseTime = (timeString: string): number => {
   return totalMinutes;
 };
 
-
 export function AddEstimateDialog({
   isOpen,
   onSave,
@@ -87,7 +100,7 @@ export function AddEstimateDialog({
       plate: '',
       vehicle: '',
       services: [],
-      date: '',
+      date: new Date().toISOString().split('T')[0],
       time: '09:00',
       professional: '',
       value: 0,
@@ -107,13 +120,12 @@ export function AddEstimateDialog({
         return acc + (service?.value || 0);
       }, 0);
       form.setValue('value', totalValue);
-      
+
       const totalMinutes = selectedServices.reduce((acc, serviceName) => {
         const service = services.find((s) => s.name === serviceName);
         return acc + (service ? parseTime(service.averageTime) : 0);
       }, 0);
       form.setValue('estimatedTime', formatTime(totalMinutes));
-
     }
   }, [selectedServices, form]);
 
@@ -136,7 +148,7 @@ export function AddEstimateDialog({
     form.reset();
     setStep(1);
   };
-  
+
   const handleNext = async () => {
     const isValid = await form.trigger([
       'clientName',
@@ -153,7 +165,7 @@ export function AddEstimateDialog({
   const handleBack = () => {
     setStep(1);
   };
-  
+
   const handleClose = () => {
     onClose();
     setTimeout(() => {
@@ -161,7 +173,6 @@ export function AddEstimateDialog({
       setStep(1);
     }, 200);
   };
-
 
   return (
     <Dialog open={isOpen} onOpenChange={(isOpen) => !isOpen && handleClose()}>
@@ -171,7 +182,7 @@ export function AddEstimateDialog({
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-             <div className={cn(step !== 1 && 'hidden', 'space-y-4')}>
+            <div className={cn(step !== 1 && 'hidden', 'space-y-4')}>
               <FormField
                 control={form.control}
                 name="clientName"
@@ -276,7 +287,8 @@ export function AddEstimateDialog({
                                             ])
                                           : field.onChange(
                                               field.value?.filter(
-                                                (value) => value !== service.name
+                                                (value) =>
+                                                  value !== service.name
                                               )
                                             );
                                       }}
@@ -296,7 +308,7 @@ export function AddEstimateDialog({
                   </FormItem>
                 )}
               />
-            
+
               <div className="grid grid-cols-2 gap-4">
                 <FormField
                   control={form.control}
@@ -305,7 +317,11 @@ export function AddEstimateDialog({
                     <FormItem>
                       <FormLabel>Data</FormLabel>
                       <FormControl>
-                        <Input type="date" {...field} />
+                        <Input
+                          type="date"
+                          {...field}
+                          min={new Date().toISOString().split('T')[0]}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -325,7 +341,7 @@ export function AddEstimateDialog({
                   )}
                 />
               </div>
-              
+
               <FormField
                 control={form.control}
                 name="professional"
@@ -354,52 +370,48 @@ export function AddEstimateDialog({
                 )}
               />
               <div className="grid grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="value"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Valor</FormLabel>
-                        <FormControl>
-                          <Input
-                            type="number"
-                            step="0.01"
-                            {...field}
-                            readOnly
-                            className="bg-muted"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="estimatedTime"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Tempo Estimado</FormLabel>
-                        <FormControl>
-                          <Input
-                            {...field}
-                            readOnly
-                            className="bg-muted"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                <FormField
+                  control={form.control}
+                  name="value"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Valor</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          step="0.01"
+                          {...field}
+                          readOnly
+                          className="bg-muted"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="estimatedTime"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Tempo Estimado</FormLabel>
+                      <FormControl>
+                        <Input {...field} readOnly className="bg-muted" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
               </div>
             </div>
-            
+
             <DialogFooter>
               <DialogClose asChild>
-                 <Button type="button" variant="secondary" onClick={handleClose}>
+                <Button type="button" variant="secondary" onClick={handleClose}>
                   Cancelar
                 </Button>
               </DialogClose>
-               {step === 1 && (
+              {step === 1 && (
                 <Button type="button" onClick={handleNext}>
                   Próximo
                 </Button>
