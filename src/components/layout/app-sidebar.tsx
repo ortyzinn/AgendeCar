@@ -74,7 +74,7 @@ export function AppSidebar() {
             )}
           </div>
           {state === 'expanded' && companyName && (
-            <p className="pl-10 text-xs font-bold text-sidebar-foreground/80">{companyName}</p>
+            <p className="text-xs text-sidebar-foreground/80">{companyName}</p>
           )}
         </Link>
       </SidebarHeader>
