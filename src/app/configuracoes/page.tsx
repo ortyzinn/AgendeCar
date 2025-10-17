@@ -1,3 +1,5 @@
+'use client';
+
 import {
   Card,
   CardContent,
@@ -9,9 +11,23 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ThemeToggle } from '@/components/theme-toggle';
-import { Switch } from '@/components/ui/switch';
+import { useAppContext } from '@/context/app-context';
+import type { ChangeEvent } from 'react';
 
 export default function ConfiguracoesPage() {
+  const { setLogoUrl } = useAppContext();
+
+  const handleLogoChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setLogoUrl(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div>
@@ -35,7 +51,7 @@ export default function ConfiguracoesPage() {
           </div>
           <div className="space-y-2">
             <Label htmlFor="logo">Logotipo</Label>
-            <Input id="logo" type="file" />
+            <Input id="logo" type="file" accept="image/*" onChange={handleLogoChange} />
           </div>
         </CardContent>
       </Card>
