@@ -15,6 +15,7 @@ import Link from 'next/link';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { useAppContext } from '@/context/app-context';
 import Image from 'next/image';
+import { Settings } from 'lucide-react';
 
 export function AppHeader() {
   const userAvatar = PlaceHolderImages.find((p) => p.id === 'user-avatar');
@@ -28,6 +29,12 @@ export function AppHeader() {
       </div>
       <div className="flex items-center gap-2">
         <ThemeToggle />
+        <Button variant="ghost" size="icon" asChild>
+          <Link href="/configuracoes">
+            <Settings className="h-5 w-5" />
+            <span className="sr-only">Configurações</span>
+          </Link>
+        </Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
