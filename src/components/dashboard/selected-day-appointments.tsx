@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { appointments } from '@/lib/data';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Calendar } from 'lucide-react';
 import { isSameDay, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import type { AppointmentStatus } from '@/lib/types';
@@ -40,9 +40,12 @@ export function SelectedDayAppointments({
 
   return (
     <Card className="flex h-full flex-col">
-      <CardHeader className="flex flex-row items-center">
+      <CardHeader>
         <div className="grid gap-2">
-          <CardTitle>Agendamentos</CardTitle>
+          <CardTitle className='flex items-center gap-2'>
+            <Calendar className="h-5 w-5" />
+            Agendamentos
+            </CardTitle>
           <CardDescription>
             {selectedDate
               ? `Para ${formattedDate}`
