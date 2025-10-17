@@ -33,7 +33,7 @@ export default function DashboardPage() {
       <StatsCards />
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
+        <Card className="lg:col-span-1">
           <CardHeader>
             <CardTitle>Calendário de Agendamentos</CardTitle>
             <CardDescription>
@@ -44,7 +44,7 @@ export default function DashboardPage() {
             <CalendarView date={selectedDate} setDate={setSelectedDate} />
           </CardContent>
         </Card>
-        <div className="lg:col-span-1">
+        <div className="lg:col-span-2">
           <SelectedDayAppointments selectedDate={selectedDate} />
         </div>
       </div>
