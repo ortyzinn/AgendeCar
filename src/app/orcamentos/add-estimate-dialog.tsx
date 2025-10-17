@@ -124,6 +124,7 @@ export function AddEstimateDialog({
     const newEstimate: Omit<Estimate, 'id'> = {
       clientName: values.clientName,
       vehicle: values.vehicle,
+      plate: values.plate,
       services: values.services,
       value: values.value,
       professional: values.professional,

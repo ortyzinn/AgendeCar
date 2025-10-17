@@ -90,6 +90,7 @@ export default function OrcamentosPage() {
       clientName: estimate.clientName,
       services: estimate.services,
       vehicle: estimate.vehicle,
+      plate: estimate.plate,
       dateTime: estimate.dateTime,
       professional: estimate.professional,
       status: 'Aguardando' as const,
@@ -141,6 +142,7 @@ export default function OrcamentosPage() {
               <TableRow>
                 <TableHead>Cliente</TableHead>
                 <TableHead>Veículo</TableHead>
+                <TableHead>Placa</TableHead>
                 <TableHead>Serviços</TableHead>
                 <TableHead>Data e Hora</TableHead>
                 <TableHead>Tempo Estimado</TableHead>
@@ -158,6 +160,7 @@ export default function OrcamentosPage() {
                     {est.clientName}
                   </TableCell>
                   <TableCell>{est.vehicle}</TableCell>
+                  <TableCell>{est.plate}</TableCell>
                   <TableCell>{est.services.join(', ')}</TableCell>
                   <TableCell>
                     {est.dateTime.toLocaleString('pt-BR', {

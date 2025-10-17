@@ -24,6 +24,7 @@ export interface Estimate {
   id: string;
   clientName: string;
   vehicle: string;
+  plate?: string;
   services: string[]; // Changed from service: string
   professional: string;
   value: number;

@@ -40,6 +40,7 @@ const formSchema = z.object({
   clientName: z.string().min(1, 'Nome do cliente é obrigatório.'),
   services: z.array(z.string()).min(1, 'Selecione pelo menos um serviço.'),
   vehicle: z.string().min(1, 'Veículo é obrigatório.'),
+  plate: z.string().optional(),
   date: z.string().min(1, 'Data é obrigatória.'),
   time: z.string().min(1, 'Hora é obrigatória.'),
   professional: z.string().min(1, 'Profissional é obrigatório.'),
@@ -85,6 +86,7 @@ export function EditEstimateDialog({
       clientName: estimate.clientName,
       services: estimate.services,
       vehicle: estimate.vehicle,
+      plate: estimate.plate,
       date: format(estimate.dateTime, 'yyyy-MM-dd'),
       time: format(estimate.dateTime, 'HH:mm'),
       professional: estimate.professional,
@@ -147,19 +149,34 @@ export function EditEstimateDialog({
                 </FormItem>
               )}
             />
-            <FormField
-              control={form.control}
-              name="vehicle"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Veículo</FormLabel>
-                  <FormControl>
-                    <Input {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+             <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="vehicle"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Veículo</FormLabel>
+                    <FormControl>
+                      <Input {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="plate"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Placa</FormLabel>
+                    <FormControl>
+                      <Input {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
             <FormField
               control={form.control}
               name="services"
