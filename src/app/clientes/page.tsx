@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { MoreHorizontal, PlusCircle, Search, Users } from 'lucide-react';
+import { MoreHorizontal, PlusCircle, Search, Users, CalendarPlus } from 'lucide-react';
 import { clients } from '@/lib/data';
 import type { Client } from '@/lib/types';
 import { useState } from 'react';
@@ -28,6 +28,10 @@ import {
 import { AddClientDialog } from './add-client-dialog';
 import { EditClientDialog } from './edit-client-dialog';
 import { DeleteConfirmationDialog } from './delete-confirmation-dialog';
+import { AddAppointmentDialog } from '@/app/agendamentos/add-appointment-dialog';
+import { appointments, completedJobs } from '@/lib/data';
+import type { Appointment } from '@/lib/types';
+
 
 export default function ClientesPage() {
   const [clientToEdit, setClientToEdit] = useState<Client | undefined>(
@@ -39,9 +43,17 @@ export default function ClientesPage() {
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [_, setForceRender] = useState(0);
   const [searchTerm, setSearchTerm] = useState('');
+  
+  const [isAppointmentDialogOpen, setIsAppointmentDialogOpen] = useState(false);
+  const [selectedClientForAppointment, setSelectedClientForAppointment] = useState<Client | null>(null);
 
   const handleEdit = (client: Client) => {
     setClientToEdit(client);
+  };
+  
+  const handleOpenAppointmentDialog = (client: Client) => {
+    setSelectedClientForAppointment(client);
+    setIsAppointmentDialogOpen(true);
   };
 
   const handleCloseEdit = () => {
@@ -63,6 +75,14 @@ export default function ClientesPage() {
     setIsAddDialogOpen(false);
     setForceRender(Math.random());
   };
+  
+  const handleSaveNewAppointment = (newAppointment: Omit<Appointment, 'id'>) => {
+    const newId = `APP-${String(appointments.length + completedJobs.length + 1).padStart(3, '0')}`;
+    appointments.unshift({ id: newId, ...newAppointment });
+    setIsAppointmentDialogOpen(false);
+    setForceRender(Math.random());
+  };
+
 
   const handleDelete = (client: Client) => {
     setClientToDelete(client);
@@ -150,6 +170,10 @@ export default function ClientesPage() {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Ações</DropdownMenuLabel>
+                        <DropdownMenuItem onSelect={() => handleOpenAppointmentDialog(client)}>
+                           <CalendarPlus className="mr-2 h-4 w-4" />
+                           Criar Agendamento
+                        </DropdownMenuItem>
                         <DropdownMenuItem onSelect={() => handleEdit(client)}>
                           Editar
                         </DropdownMenuItem>
@@ -189,6 +213,15 @@ export default function ClientesPage() {
           onConfirm={handleConfirmDelete}
           onCancel={() => setClientToDelete(undefined)}
           itemName={clientToDelete.name}
+        />
+      )}
+      
+      {isAppointmentDialogOpen && (
+        <AddAppointmentDialog
+          isOpen={isAppointmentDialogOpen}
+          onSave={handleSaveNewAppointment}
+          onClose={() => setIsAppointmentDialogOpen(false)}
+          initialClient={selectedClientForAppointment}
         />
       )}
     </div>

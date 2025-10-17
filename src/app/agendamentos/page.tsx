@@ -26,8 +26,8 @@ import {
   Clock,
   Filter,
 } from 'lucide-react';
-import { appointments, completedJobs } from '@/lib/data';
-import type { Appointment, AppointmentStatus } from '@/lib/types';
+import { appointments, completedJobs, clients } from '@/lib/data';
+import type { Appointment, AppointmentStatus, Client } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import {
   DropdownMenu,
@@ -98,6 +98,21 @@ export default function AgendamentosPage() {
   const handleSaveNew = (newAppointment: Omit<Appointment, 'id'>) => {
     const newId = `APP-${String(appointments.length + completedJobs.length + 1).padStart(3, '0')}`;
     appointments.unshift({ id: newId, ...newAppointment });
+
+    // Check if it's a new client, and if so, add to the clients list.
+    const clientExists = clients.some(c => c.name === newAppointment.clientName && c.vehicle === newAppointment.vehicle);
+    if (!clientExists) {
+        const newClient: Client = {
+            id: `CLI-${String(clients.length + 1).padStart(3, '0')}`,
+            name: newAppointment.clientName,
+            phone: '', // Assuming phone/email is not captured in appointment form for new clients
+            email: '',
+            vehicle: newAppointment.vehicle,
+            plate: newAppointment.plate || '',
+        };
+        clients.unshift(newClient);
+    }
+    
     setIsAddDialogOpen(false);
     setForceRender(Math.random()); 
   };

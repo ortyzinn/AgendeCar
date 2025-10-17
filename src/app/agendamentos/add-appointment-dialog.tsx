@@ -28,15 +28,30 @@ import {
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import type { Appointment } from '@/lib/types';
-import { employees, services } from '@/lib/data';
+import type { Appointment, Client } from '@/lib/types';
+import { employees, services, clients } from '@/lib/data';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useEffect, useState } from 'react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { formatTime } from '@/lib/utils';
 import { cn } from '@/lib/utils';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
+import { Check, ChevronsUpDown } from 'lucide-react';
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from '@/components/ui/command';
 
 const formSchema = z.object({
+  clientId: z.string().optional(),
   clientName: z.string().min(1, 'Nome do cliente é obrigatório.'),
   email: z.string().email('Email inválido.').optional().or(z.literal('')),
   phone: z.string().optional(),
@@ -57,6 +72,7 @@ interface AddAppointmentDialogProps {
   isOpen: boolean;
   onSave: (newAppointment: Omit<Appointment, 'id'>) => void;
   onClose: () => void;
+  initialClient?: Client | null;
 }
 
 const parseTime = (timeString: string): number => {
@@ -76,26 +92,40 @@ export function AddAppointmentDialog({
   isOpen,
   onSave,
   onClose,
+  initialClient = null,
 }: AddAppointmentDialogProps) {
   const [step, setStep] = useState(1);
+  const [isNewClient, setIsNewClient] = useState(!initialClient);
 
   const form = useForm<NewAppointmentFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      clientName: '',
+      clientName: initialClient?.name ?? '',
       email: '',
       phone: '',
-      plate: '',
+      plate: initialClient?.plate ?? '',
       services: [],
-      vehicle: '',
+      vehicle: initialClient?.vehicle ?? '',
       date: '',
       time: '09:00',
       professional: '',
       status: 'Aguardando',
       value: 0,
       estimatedTime: '0 min',
+      clientId: initialClient?.id ?? undefined,
     },
   });
+  
+  useEffect(() => {
+    if (initialClient) {
+      form.setValue('clientId', initialClient.id);
+      form.setValue('clientName', initialClient.name);
+      form.setValue('vehicle', initialClient.vehicle);
+      form.setValue('plate', initialClient.plate);
+      setIsNewClient(false);
+    }
+  }, [initialClient, form]);
+
 
   const selectedServices = useWatch({
     control: form.control,
@@ -136,6 +166,7 @@ export function AddAppointmentDialog({
     onSave(newAppointment);
     form.reset();
     setStep(1);
+    setIsNewClient(true);
   };
 
   const handleNext = async () => {
@@ -160,6 +191,7 @@ export function AddAppointmentDialog({
     setTimeout(() => {
       form.reset();
       setStep(1);
+      setIsNewClient(true);
     }, 200);
   };
 
@@ -172,75 +204,162 @@ export function AddAppointmentDialog({
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <div className={cn(step !== 1 && 'hidden', 'space-y-4')}>
+              {!initialClient && (
+                <div className="flex items-center space-x-2">
+                  <Checkbox
+                    id="new-client-checkbox"
+                    checked={isNewClient}
+                    onCheckedChange={(checked) => setIsNewClient(!!checked)}
+                  />
+                  <label
+                    htmlFor="new-client-checkbox"
+                    className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                  >
+                    Cadastrar novo cliente
+                  </label>
+                </div>
+              )}
+
+              {isNewClient ? (
+                <>
+                  <FormField
+                    control={form.control}
+                    name="clientName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Nome Completo</FormLabel>
+                        <FormControl>
+                          <Input {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <div className="grid grid-cols-2 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="vehicle"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Veículo</FormLabel>
+                          <FormControl>
+                            <Input {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="plate"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Placa do Veículo</FormLabel>
+                          <FormControl>
+                            <Input {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </>
+              ) : (
+                <FormField
+                  control={form.control}
+                  name="clientId"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-col">
+                      <FormLabel>Cliente</FormLabel>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <FormControl>
+                            <Button
+                              variant="outline"
+                              role="combobox"
+                              className={cn(
+                                'w-full justify-between',
+                                !field.value && 'text-muted-foreground'
+                              )}
+                            >
+                              {field.value
+                                ? clients.find(
+                                    (client) => client.id === field.value
+                                  )?.name
+                                : 'Selecione um cliente'}
+                              <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                            </Button>
+                          </FormControl>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                          <Command>
+                            <CommandInput placeholder="Buscar cliente..." />
+                            <CommandList>
+                              <CommandEmpty>Nenhum cliente encontrado.</CommandEmpty>
+                              <CommandGroup>
+                                {clients.map((client) => (
+                                  <CommandItem
+                                    value={client.name}
+                                    key={client.id}
+                                    onSelect={() => {
+                                      form.setValue('clientId', client.id);
+                                      form.setValue(
+                                        'clientName',
+                                        client.name
+                                      );
+                                      form.setValue('vehicle', client.vehicle);
+                                      form.setValue('plate', client.plate);
+                                    }}
+                                  >
+                                    <Check
+                                      className={cn(
+                                        'mr-2 h-4 w-4',
+                                        client.id === field.value
+                                          ? 'opacity-100'
+                                          : 'opacity-0'
+                                      )}
+                                    />
+                                    {client.name}
+                                  </CommandItem>
+                                ))}
+                              </CommandGroup>
+                            </CommandList>
+                          </Command>
+                        </PopoverContent>
+                      </Popover>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
+
               <FormField
                 control={form.control}
-                name="clientName"
+                name="vehicle"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Nome Completo</FormLabel>
+                    <FormLabel>Veículo</FormLabel>
                     <FormControl>
-                      <Input {...field} />
+                      <Input {...field} disabled={!isNewClient} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              <div className="grid grid-cols-2 gap-4">
-                <FormField
-                  control={form.control}
-                  name="email"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Email</FormLabel>
-                      <FormControl>
-                        <Input type="email" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="phone"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Telefone</FormLabel>
-                      <FormControl>
-                        <Input {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <FormField
-                  control={form.control}
-                  name="vehicle"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Veículo</FormLabel>
-                      <FormControl>
-                        <Input {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="plate"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Placa do Veículo</FormLabel>
-                      <FormControl>
-                        <Input {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
+
+              <FormField
+                control={form.control}
+                name="plate"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Placa do Veículo</FormLabel>
+                    <FormControl>
+                      <Input {...field} disabled={!isNewClient} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
             </div>
 
             <div className={cn(step !== 2 && 'hidden', 'space-y-4')}>
