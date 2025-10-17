@@ -33,7 +33,6 @@ const menuItems = [
   { href: '/servicos-concluidos', label: 'Concluídos', icon: CheckCircle },
   { href: '/clientes', label: 'Clientes', icon: Users },
   { href: '/funcionarios', label: 'Funcionários', icon: Briefcase },
-  { href: '/assistente', label: 'Assistente AI', icon: Sparkles },
 ];
 
 const bottomMenuItems = [
@@ -54,8 +53,8 @@ export function AppSidebar() {
       <SidebarHeader>
         <Link href="/" className="flex flex-col items-start gap-2">
           <div className="flex items-center gap-2">
-            <div className="flex size-10 items-center justify-center rounded-lg bg-primary-foreground">
-              <Car className="size-7 text-primary" />
+            <div className="flex size-12 items-center justify-center rounded-lg bg-primary-foreground">
+              <Car className="size-9 text-primary" />
             </div>
             {state === 'expanded' && (
               <h1 className="text-xl font-bold text-sidebar-foreground">
@@ -64,7 +63,7 @@ export function AppSidebar() {
             )}
           </div>
           {state === 'expanded' && companyName && (
-            <p className="pl-12 text-xs font-bold text-sidebar-foreground/80">
+            <p className="pl-1 text-xs font-bold text-sidebar-foreground/80">
               {companyName}
             </p>
           )}
