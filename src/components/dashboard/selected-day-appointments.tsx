@@ -72,7 +72,10 @@ export function SelectedDayAppointments({
                   {app.vehicle} {app.plate && `• ${app.plate}`}
                 </div>
                 <div className="text-right">
-                   {format(app.dateTime, 'HH:mm')}
+                  <div>{format(app.dateTime, 'HH:mm')}</div>
+                  {app.estimatedTime && (
+                    <div className="text-xs">{app.estimatedTime}</div>
+                  )}
                 </div>
               </div>
               <div className="flex flex-wrap gap-1 pt-1">
