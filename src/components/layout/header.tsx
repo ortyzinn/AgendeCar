@@ -13,26 +13,15 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Link from 'next/link';
-import { useAppContext } from '@/context/app-context';
-import Image from 'next/image';
 
 export function AppHeader() {
   const userAvatar = PlaceHolderImages.find((img) => img.id === 'user-avatar');
-  const { logoUrl } = useAppContext();
 
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center gap-4 bg-background px-4 lg:h-[60px] lg:px-6">
       <SidebarTrigger className="shrink-0 md:hidden" />
-      <div className="flex-1 flex justify-center items-center">
-        {logoUrl && (
-            <Image
-              src={logoUrl}
-              alt="Logotipo da Empresa"
-              width={120}
-              height={40}
-              className="object-contain"
-            />
-        )}
+      <div className="w-full flex-1">
+        {/* Can be used for a search bar */}
       </div>
       <div className="flex items-center gap-2">
         <ThemeToggle />
