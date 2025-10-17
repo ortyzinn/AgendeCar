@@ -16,7 +16,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, PlusCircle, CheckCircle, XCircle, AlertTriangle, DollarSign, CalendarDays } from 'lucide-react';
+import { MoreHorizontal, PlusCircle, CheckCircle, XCircle, AlertTriangle, DollarSign, CalendarDays, CreditCard } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -198,11 +198,14 @@ export default function DespesasPage() {
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
-          <div>
-            <CardTitle>Despesas / Gastos</CardTitle>
-            <CardDescription>
-              Gerencie todas as suas despesas aqui.
-            </CardDescription>
+          <div className="flex items-center gap-4">
+            <CreditCard className="h-8 w-8 text-primary" />
+            <div>
+              <CardTitle>Despesas / Gastos</CardTitle>
+              <CardDescription>
+                Gerencie todas as suas despesas aqui.
+              </CardDescription>
+            </div>
           </div>
           <Button onClick={() => setIsAddDialogOpen(true)}>
             <PlusCircle className="mr-2 h-4 w-4" />

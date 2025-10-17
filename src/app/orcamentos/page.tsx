@@ -16,7 +16,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, MoreHorizontal } from 'lucide-react';
+import { PlusCircle, MoreHorizontal, FileText } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -113,11 +113,14 @@ export default function OrcamentosPage() {
     <>
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
-          <div>
-            <CardTitle>Orçamentos</CardTitle>
-            <CardDescription>
-              Crie, edite e aprove seus orçamentos.
-            </CardDescription>
+          <div className="flex items-center gap-4">
+            <FileText className="h-8 w-8 text-primary" />
+            <div>
+              <CardTitle>Orçamentos</CardTitle>
+              <CardDescription>
+                Crie, edite e aprove seus orçamentos.
+              </CardDescription>
+            </div>
           </div>
           <Button onClick={() => setIsAddDialogOpen(true)}>
             <PlusCircle className="mr-2 h-4 w-4" />

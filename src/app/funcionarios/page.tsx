@@ -9,7 +9,7 @@ import {
 } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, PlusCircle } from 'lucide-react';
+import { MoreHorizontal, PlusCircle, Briefcase } from 'lucide-react';
 import { employees } from '@/lib/data';
 import type { Employee } from '@/lib/types';
 import { useState } from 'react';
@@ -77,11 +77,14 @@ export default function FuncionariosPage() {
     <>
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Funcionários</h1>
-          <p className="text-muted-foreground">
-            Gerencie sua equipe de profissionais.
-          </p>
+        <div className="flex items-center gap-4">
+          <Briefcase className="h-8 w-8 text-primary" />
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">Funcionários</h1>
+            <p className="text-muted-foreground">
+              Gerencie sua equipe de profissionais.
+            </p>
+          </div>
         </div>
         <Button onClick={() => setIsAddDialogOpen(true)}>
           <PlusCircle className="mr-2 h-4 w-4" />

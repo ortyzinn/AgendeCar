@@ -17,7 +17,7 @@ import {
 } from '@/components/ui/table';
 import { Badge, badgeVariants } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, PlusCircle } from 'lucide-react';
+import { MoreHorizontal, PlusCircle, Calendar } from 'lucide-react';
 import { appointments, completedJobs } from '@/lib/data';
 import type { Appointment, AppointmentStatus } from '@/lib/types';
 import { cn } from '@/lib/utils';
@@ -119,11 +119,14 @@ export default function AgendamentosPage() {
     <>
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
-          <div>
-            <CardTitle>Agendamentos</CardTitle>
-            <CardDescription>
-              Gerencie todos os seus agendamentos aqui.
-            </CardDescription>
+          <div className='flex items-center gap-4'>
+            <Calendar className="h-8 w-8 text-primary" />
+            <div>
+              <CardTitle>Agendamentos</CardTitle>
+              <CardDescription>
+                Gerencie todos os seus agendamentos aqui.
+              </CardDescription>
+            </div>
           </div>
           <Button onClick={() => setIsAddDialogOpen(true)}>
             <PlusCircle className="mr-2 h-4 w-4" />

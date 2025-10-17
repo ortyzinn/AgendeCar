@@ -17,7 +17,7 @@ import {
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { MoreHorizontal, PlusCircle, Search } from 'lucide-react';
+import { MoreHorizontal, PlusCircle, Search, Users } from 'lucide-react';
 import { clients } from '@/lib/data';
 import type { Client } from '@/lib/types';
 import { useState } from 'react';
@@ -84,11 +84,14 @@ export default function ClientesPage() {
     <>
       <Card>
         <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <CardTitle>Clientes</CardTitle>
-            <CardDescription>
-              Gerencie sua base de clientes.
-            </CardDescription>
+          <div className='flex items-center gap-4'>
+            <Users className="h-8 w-8 text-primary" />
+            <div>
+              <CardTitle>Clientes</CardTitle>
+              <CardDescription>
+                Gerencie sua base de clientes.
+              </CardDescription>
+            </div>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <div className="relative">

@@ -16,7 +16,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { FileDown, Filter } from 'lucide-react';
+import { FileDown, Filter, CheckCircle } from 'lucide-react';
 import { appointments } from '@/lib/data';
 import {
   DropdownMenu,
@@ -43,11 +43,14 @@ export default function ServicosConcluidosPage() {
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
-        <div>
-          <CardTitle>Serviços Concluídos</CardTitle>
-          <CardDescription>
-            Histórico de todos os serviços finalizados.
-          </CardDescription>
+        <div className="flex items-center gap-4">
+          <CheckCircle className="h-8 w-8 text-primary" />
+          <div>
+            <CardTitle>Serviços Concluídos</CardTitle>
+            <CardDescription>
+              Histórico de todos os serviços finalizados.
+            </CardDescription>
+          </div>
         </div>
         <div className="flex items-center gap-2">
           <DropdownMenu>

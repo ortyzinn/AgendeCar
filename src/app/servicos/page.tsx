@@ -16,7 +16,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, PlusCircle } from 'lucide-react';
+import { MoreHorizontal, PlusCircle, Wrench } from 'lucide-react';
 import { services } from '@/lib/data';
 import type { Service } from '@/lib/types';
 import { useState } from 'react';
@@ -86,11 +86,14 @@ export default function ServicosPage() {
     <>
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
-          <div>
-            <CardTitle>Serviços</CardTitle>
-            <CardDescription>
-              Gerencie os serviços oferecidos pela sua estética automotiva.
-            </CardDescription>
+          <div className="flex items-center gap-4">
+            <Wrench className="h-8 w-8 text-primary" />
+            <div>
+              <CardTitle>Serviços</CardTitle>
+              <CardDescription>
+                Gerencie os serviços oferecidos pela sua estética automotiva.
+              </CardDescription>
+            </div>
           </div>
           <Button onClick={() => setIsAddDialogOpen(true)}>
             <PlusCircle className="mr-2 h-4 w-4" />

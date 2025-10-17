@@ -13,6 +13,7 @@ import { Label } from '@/components/ui/label';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { useAppContext } from '@/context/app-context';
 import type { ChangeEvent } from 'react';
+import { Settings } from 'lucide-react';
 
 export default function ConfiguracoesPage() {
   const { 
@@ -52,11 +53,14 @@ export default function ConfiguracoesPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Configurações</h1>
-        <p className="text-muted-foreground">
-          Personalize as informações da sua empresa e preferências do sistema.
-        </p>
+      <div className='flex items-center gap-4'>
+        <Settings className="h-8 w-8 text-primary" />
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Configurações</h1>
+          <p className="text-muted-foreground">
+            Personalize as informações da sua empresa e preferências do sistema.
+          </p>
+        </div>
       </div>
 
       <Card>
