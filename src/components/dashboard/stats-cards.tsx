@@ -1,6 +1,6 @@
 'use client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { TrendingUp, FileText, CheckCircle, Clock } from 'lucide-react';
+import { TrendingUp, CircleCheckBig, Clock } from 'lucide-react';
 import { appointments, estimates } from '@/lib/data';
 
 export function StatsCards() {
@@ -38,7 +38,7 @@ export function StatsCards() {
               </p>
             </CardContent>
           </div>
-          <TrendingUp className="h-6 w-6 text-accent" />
+          <TrendingUp className="h-7 w-7 text-accent" />
         </div>
       </Card>
       <Card>
@@ -56,7 +56,7 @@ export function StatsCards() {
               </p>
             </CardContent>
           </div>
-          <Clock className="h-5 w-5 text-yellow-500" />
+          <Clock className="h-7 w-7 text-yellow-500" />
         </div>
       </Card>
       <Card>
@@ -72,7 +72,7 @@ export function StatsCards() {
               <p className="text-xs text-muted-foreground">Neste mês</p>
             </CardContent>
           </div>
-          <CheckCircle className="h-7 w-7 text-green-500" />
+          <CircleCheckBig className="h-7 w-7 text-green-500" />
         </div>
       </Card>
     </div>
