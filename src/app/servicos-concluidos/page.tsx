@@ -117,7 +117,7 @@ export default function ServicosConcluidosPage() {
             { content: 'Total', colSpan: 4, styles: { halign: 'right', fontStyle: 'bold' } },
             { content: totalValue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }), styles: { fontStyle: 'bold' } }
         ]],
-        footStyles: { fillColor: [240, 248, 255] }
+        footStyles: { fillColor: [240, 248, 255], textColor: [0, 0, 0] }
       });
 
       doc.save(`relatorio_servicos_concluidos_${format(new Date(), 'yyyy-MM-dd')}.pdf`);
