@@ -16,7 +16,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, PlusCircle } from 'lucide-react';
+import { MoreHorizontal, PlusCircle, CheckCircle, XCircle, AlertTriangle, DollarSign, CalendarDays } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -31,10 +31,12 @@ import type { Expense, ExpenseStatus } from '@/lib/types';
 import { AddExpenseDialog } from './add-expense-dialog';
 import { EditExpenseDialog } from './edit-expense-dialog';
 import { DeleteConfirmationDialog } from './delete-confirmation-dialog';
+import { isWithinInterval, startOfWeek, endOfWeek, startOfMonth, endOfMonth } from 'date-fns';
 
-const statusVariant: Record<ExpenseStatus, 'success' | 'destructive'> = {
+const statusVariant: Record<ExpenseStatus, 'success' | 'destructive' | 'warning'> = {
   Pago: 'success',
   Vencido: 'destructive',
+  Pendente: 'warning',
 };
 
 // Mock data - replace with your actual data fetching
@@ -62,6 +64,22 @@ const initialExpenses: Expense[] = [
     category: 'Manutenção',
     date: '2024-07-22',
     value: 450.0,
+  },
+  {
+    id: 'DESP-004',
+    status: 'Pendente',
+    description: 'Aluguel',
+    category: 'Contas Fixas',
+    date: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 5).toISOString().split('T')[0],
+    value: 1500,
+  },
+  {
+    id: 'DESP-005',
+    status: 'Pendente',
+    description: 'Internet',
+    category: 'Contas Fixas',
+    date: new Date(new Date().getFullYear(), new Date().getMonth(), 28).toISOString().split('T')[0],
+    value: 99.90,
   },
 ];
 
@@ -106,8 +124,78 @@ export default function DespesasPage() {
     setExpenseToDelete(undefined);
   };
 
+  const paidCount = expenses.filter((e) => e.status === 'Pago').length;
+  const overdueCount = expenses.filter((e) => e.status === 'Vencido').length;
+  const pendingCount = expenses.filter((e) => e.status === 'Pendente').length;
+
+  const now = new Date();
+  const startOfThisWeek = startOfWeek(now);
+  const endOfThisWeek = endOfWeek(now);
+  const startOfThisMonth = startOfMonth(now);
+  const endOfThisMonth = endOfMonth(now);
+
+  const weeklyExpenses = expenses
+    .filter((e) => isWithinInterval(new Date(e.date), { start: startOfThisWeek, end: endOfThisWeek }))
+    .reduce((sum, e) => sum + e.value, 0);
+
+  const monthlyExpenses = expenses
+    .filter((e) => isWithinInterval(new Date(e.date), { start: startOfThisMonth, end: endOfThisMonth }))
+    .reduce((sum, e) => sum + e.value, 0);
+
   return (
-    <>
+    <div className="space-y-6">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Contas Pagas</CardTitle>
+            <CheckCircle className="h-4 w-4 text-muted-foreground text-green-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{paidCount}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Contas Vencidas</CardTitle>
+            <XCircle className="h-4 w-4 text-muted-foreground text-red-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{overdueCount}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Contas Pendentes</CardTitle>
+            <AlertTriangle className="h-4 w-4 text-muted-foreground text-yellow-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{pendingCount}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Despesas da Semana</CardTitle>
+            <CalendarDays className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">
+              {weeklyExpenses.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Despesas do Mês</CardTitle>
+            <DollarSign className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">
+              {monthlyExpenses.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
@@ -223,6 +311,6 @@ export default function DespesasPage() {
           itemName={expenseToDelete.description}
         />
       )}
-    </>
+    </div>
   );
 }

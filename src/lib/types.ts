@@ -5,7 +5,7 @@ export type AppointmentStatus =
 
 export type EstimateStatus = 'Em análise' | 'Aprovado' | 'Recusado';
 
-export type ExpenseStatus = 'Pago' | 'Vencido';
+export type ExpenseStatus = 'Pago' | 'Vencido' | 'Pendente';
 
 export interface Appointment {
   id: string;

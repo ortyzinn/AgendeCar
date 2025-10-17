@@ -35,7 +35,7 @@ const formSchema = z.object({
   category: z.string().min(1, 'Categoria é obrigatória.'),
   date: z.string().min(1, 'Data de vencimento é obrigatória.'),
   value: z.coerce.number().min(0.01, 'O valor deve ser maior que zero.'),
-  status: z.enum(['Pago', 'Vencido']),
+  status: z.enum(['Pago', 'Vencido', 'Pendente']),
 });
 
 type EditExpenseFormValues = z.infer<typeof formSchema>;
@@ -146,6 +146,7 @@ export function EditExpenseDialog({
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
+                      <SelectItem value="Pendente">Pendente</SelectItem>
                       <SelectItem value="Pago">Pago</SelectItem>
                       <SelectItem value="Vencido">Vencido</SelectItem>
                     </SelectContent>
