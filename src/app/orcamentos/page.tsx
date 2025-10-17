@@ -16,7 +16,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, MoreHorizontal, FileText } from 'lucide-react';
+import { PlusCircle, MoreHorizontal, FileText, CalendarCheck } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -32,6 +32,8 @@ import { AddEstimateDialog } from './add-estimate-dialog';
 import { EditEstimateDialog } from './edit-estimate-dialog';
 import { DeleteConfirmationDialog } from './delete-confirmation-dialog';
 import { useToast } from '@/hooks/use-toast';
+import { isWithinInterval, startOfMonth, endOfMonth } from 'date-fns';
+
 
 export default function OrcamentosPage() {
   const [estimateToEdit, setEstimateToEdit] = useState<Estimate | undefined>(
@@ -107,6 +109,17 @@ export default function OrcamentosPage() {
     });
   };
 
+  const now = new Date();
+  const startOfThisMonth = startOfMonth(now);
+  const endOfThisMonth = endOfMonth(now);
+
+  const monthlyEstimatesCount = estimates.filter((est) =>
+    isWithinInterval(est.dateTime, {
+      start: startOfThisMonth,
+      end: endOfThisMonth,
+    })
+  ).length;
+
   return (
     <div className="space-y-6">
       <div className="flex flex-row items-center justify-between">
@@ -123,6 +136,18 @@ export default function OrcamentosPage() {
           <PlusCircle className="mr-2 h-4 w-4" />
           Novo Orçamento
         </Button>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-3">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Orçamentos no Mês</CardTitle>
+            <CalendarCheck className="h-6 w-6 text-indigo-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{monthlyEstimatesCount}</div>
+          </CardContent>
+        </Card>
       </div>
 
       <Card>
