@@ -54,11 +54,11 @@ export function SelectedDayAppointments({
           dayAppointments.map((app) => (
             <div
               key={app.id}
-              className="relative flex items-start gap-4 rounded-md border p-3"
+              className="relative flex items-start gap-4 rounded-md border p-3 pt-4"
             >
               <span
                 className={cn(
-                  'absolute top-2 right-2 h-3 w-3 rounded-full',
+                  'absolute top-2 right-2 h-2.5 w-2.5 rounded-full',
                   statusColors[app.status]
                 )}
               />
