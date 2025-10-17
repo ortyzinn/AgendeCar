@@ -116,24 +116,25 @@ export default function AgendamentosPage() {
 
 
   return (
-    <>
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <div className='flex items-center gap-4'>
-            <Calendar className="h-8 w-8 text-primary drop-shadow-[0_0_0.3rem_hsl(var(--primary))]" />
-            <div>
-              <CardTitle>Agendamentos</CardTitle>
-              <CardDescription>
-                Gerencie todos os seus agendamentos aqui.
-              </CardDescription>
-            </div>
+    <div className="space-y-6">
+      <div className="flex flex-row items-center justify-between">
+        <div className='flex items-center gap-4'>
+          <Calendar className="h-8 w-8 text-primary drop-shadow-[0_0_0.3rem_hsl(var(--primary))]" />
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">Agendamentos</h1>
+            <p className="text-muted-foreground">
+              Gerencie todos os seus agendamentos aqui.
+            </p>
           </div>
-          <Button onClick={() => setIsAddDialogOpen(true)}>
-            <PlusCircle className="mr-2 h-4 w-4" />
-            Novo Agendamento
-          </Button>
-        </CardHeader>
-        <CardContent>
+        </div>
+        <Button onClick={() => setIsAddDialogOpen(true)}>
+          <PlusCircle className="mr-2 h-4 w-4" />
+          Novo Agendamento
+        </Button>
+      </div>
+
+      <Card>
+        <CardContent className="pt-6">
           <Table>
             <TableHeader>
               <TableRow>
@@ -247,6 +248,6 @@ export default function AgendamentosPage() {
           itemName={appointmentToDelete.services.join(', ')}
         />
       )}
-    </>
+    </div>
   );
 }
