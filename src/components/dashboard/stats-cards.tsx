@@ -42,7 +42,7 @@ export function StatsCards() {
           <CardTitle className="text-sm font-medium">
             Aguardando Serviço
           </CardTitle>
-          <Clock className="h-4 w-4 text-muted-foreground" />
+          <Clock className="h-5 w-5 text-yellow-500" />
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold">+{waitingForService}</div>
