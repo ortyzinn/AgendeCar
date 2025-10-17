@@ -6,6 +6,7 @@ import {
   useState,
   useMemo,
   type ReactNode,
+  useEffect,
 } from 'react';
 
 interface AppContextType {
@@ -23,12 +24,51 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
+const useLocalStorage = <T>(key: string, initialValue: T): [T, (value: T) => void] => {
+  const [storedValue, setStoredValue] = useState<T>(() => {
+    if (typeof window === 'undefined') {
+      return initialValue;
+    }
+    try {
+      const item = window.localStorage.getItem(key);
+      return item ? JSON.parse(item) : initialValue;
+    } catch (error) {
+      console.log(error);
+      return initialValue;
+    }
+  });
+
+  const setValue = (value: T) => {
+    try {
+      const valueToStore = value instanceof Function ? value(storedValue) : value;
+      setStoredValue(valueToStore);
+      if (typeof window !== 'undefined') {
+        window.localStorage.setItem(key, JSON.stringify(valueToStore));
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  };
+  
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const item = window.localStorage.getItem(key);
+      if (item) {
+        setStoredValue(JSON.parse(item));
+      }
+    }
+  }, [key]);
+
+  return [storedValue, setValue];
+};
+
+
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [logoUrl, setLogoUrl] = useState<string | null>(null);
-  const [companyName, setCompanyName] = useState<string | null>('Sua Empresa');
-  const [companyEmail, setCompanyEmail] = useState<string | null>(null);
-  const [companyPhone, setCompanyPhone] = useState<string | null>(null);
-  const [companyLocation, setCompanyLocation] = useState<string | null>(null);
+  const [logoUrl, setLogoUrl] = useLocalStorage<string | null>('app-logo-url', null);
+  const [companyName, setCompanyName] = useLocalStorage<string | null>('app-company-name','Sua Empresa');
+  const [companyEmail, setCompanyEmail] = useLocalStorage<string | null>('app-company-email', null);
+  const [companyPhone, setCompanyPhone] = useLocalStorage<string | null>('app-company-phone', null);
+  const [companyLocation, setCompanyLocation] = useLocalStorage<string | null>('app-company-location', null);
 
 
   const value = useMemo(
@@ -44,7 +84,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       companyLocation,
       setCompanyLocation,
     }),
-    [logoUrl, companyName, companyEmail, companyPhone, companyLocation]
+    [logoUrl, companyName, companyEmail, companyPhone, companyLocation, setLogoUrl, setCompanyName, setCompanyEmail, setCompanyPhone, setCompanyLocation]
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
