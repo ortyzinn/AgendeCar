@@ -58,22 +58,25 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
     },
     ref
   ) => {
-    const [inputValue, setInputValue] = React.useState("");
+    const inputRef = React.useRef<HTMLInputElement>(null);
     const [open, setOpen] = React.useState(false);
+    const [inputValue, setInputValue] = React.useState("");
 
     const handleUnselect = (selectedValue: string) => {
       onValueChange(value.filter((v) => v !== selectedValue));
     };
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-      const input = e.target as HTMLInputElement;
-      if (e.key === "Delete" || e.key === "Backspace") {
-        if (input.value === "" && value.length > 0) {
-          onValueChange(value.filter((_, i) => i !== value.length - 1));
+      const input = inputRef.current;
+      if (input) {
+        if (e.key === "Delete" || e.key === "Backspace") {
+          if (input.value === "" && value.length > 0) {
+            onValueChange(value.filter((_, i) => i !== value.length - 1));
+          }
         }
-      }
-      if (e.key === "Escape") {
-        input.blur();
+        if (e.key === "Escape") {
+          input.blur();
+        }
       }
     };
 
@@ -84,8 +87,12 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
       <Command
         onKeyDown={handleKeyDown}
         className="overflow-visible bg-transparent"
+        ref={ref as React.Ref<HTMLDivElement> | undefined}
+        onClick={() => {
+          inputRef.current?.focus();
+        }}
       >
-        <div className={cn(multiSelectVariants({ variant }), className)} {...props} ref={ref}>
+        <div className={cn(multiSelectVariants({ variant }), className)} {...props} >
           <div className="flex flex-wrap gap-1">
             {selected.map((option) => (
               <Badge
@@ -114,10 +121,11 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
           </div>
 
           <CommandPrimitive.Input
+            ref={inputRef}
             value={inputValue}
             onValueChange={setInputValue}
-            onBlur={() => setOpen(false)}
             onFocus={() => setOpen(true)}
+            onBlur={() => setOpen(false)}
             placeholder={placeholder}
             className="flex-1 bg-transparent p-1 outline-none placeholder:text-muted-foreground"
           />
