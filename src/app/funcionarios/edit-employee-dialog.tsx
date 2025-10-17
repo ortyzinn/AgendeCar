@@ -111,7 +111,7 @@ export function EditEmployeeDialog({
               name="avatarUrl"
               render={({ field: { onChange, value, ...rest } }) => (
                 <FormItem>
-                  <FormLabel>Foto do Funcionário</FormLabel>
+                  <FormLabel>Foto do Funcionário (100x100 pixels)</FormLabel>
                   <FormControl>
                     <Input
                       type="file"
