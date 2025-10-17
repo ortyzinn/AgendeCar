@@ -33,6 +33,7 @@ import { employees, services } from '@/lib/data';
 import { format } from 'date-fns';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useEffect } from 'react';
+import { MultiSelect } from '@/components/ui/multi-select';
 
 const formSchema = z.object({
   clientName: z.string().min(1, 'Nome do cliente é obrigatório.'),
@@ -99,6 +100,12 @@ export function EditAppointmentDialog({
     };
     onSave(updatedAppointment);
   };
+  
+  const serviceOptions = services.map(service => ({
+    value: service.name,
+    label: service.name,
+  }));
+
 
   return (
     <Dialog open={!!appointment} onOpenChange={(isOpen) => !isOpen && onClose()}>
@@ -124,47 +131,15 @@ export function EditAppointmentDialog({
             <FormField
               control={form.control}
               name="services"
-              render={() => (
+              render={({ field }) => (
                 <FormItem>
                   <FormLabel>Serviços</FormLabel>
-                  <div className="space-y-2">
-                    {services.map((service) => (
-                      <FormField
-                        key={service.id}
-                        control={form.control}
-                        name="services"
-                        render={({ field }) => {
-                          return (
-                            <FormItem
-                              key={service.id}
-                              className="flex flex-row items-start space-x-3 space-y-0"
-                            >
-                              <FormControl>
-                                <Checkbox
-                                  checked={field.value?.includes(service.name)}
-                                  onCheckedChange={(checked) => {
-                                    return checked
-                                      ? field.onChange([
-                                          ...field.value,
-                                          service.name,
-                                        ])
-                                      : field.onChange(
-                                          field.value?.filter(
-                                            (value) => value !== service.name
-                                          )
-                                        );
-                                  }}
-                                />
-                              </FormControl>
-                              <FormLabel className="font-normal">
-                                {service.name}
-                              </FormLabel>
-                            </FormItem>
-                          );
-                        }}
-                      />
-                    ))}
-                  </div>
+                    <MultiSelect
+                      options={serviceOptions}
+                      onValueChange={field.onChange}
+                      value={field.value}
+                      placeholder="Selecione os serviços..."
+                    />
                   <FormMessage />
                 </FormItem>
               )}
