@@ -15,6 +15,7 @@ import { isSameDay, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import type { AppointmentStatus } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import { Badge } from '@/components/ui/badge';
 
 const statusColors: Record<AppointmentStatus, string> = {
   Aguardando: 'bg-red-500',
@@ -67,7 +68,13 @@ export function SelectedDayAppointments({
                   {app.clientName}
                 </p>
                 <p className="text-sm text-muted-foreground">{app.vehicle}</p>
-                <p className="text-sm text-muted-foreground font-medium pt-1">{app.services.join(', ')}</p>
+                <div className="flex flex-wrap gap-1 pt-1">
+                  {app.services.map((service) => (
+                    <Badge key={service} variant="secondary" className="font-normal">
+                      {service}
+                    </Badge>
+                  ))}
+                </div>
               </div>
               <div className="ml-auto flex flex-col items-end gap-1 text-sm">
                 <p className="font-medium">{app.professional}</p>
