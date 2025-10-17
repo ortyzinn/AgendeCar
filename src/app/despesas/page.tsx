@@ -16,7 +16,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, PlusCircle, CheckCircle, XCircle, AlertTriangle, DollarSign, CalendarDays, CreditCard } from 'lucide-react';
+import { MoreHorizontal, PlusCircle, CheckCircle, AlertTriangle, DollarSign, CalendarDays, CreditCard, Clock } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -163,7 +163,7 @@ export default function DespesasPage() {
        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium"><div>Contas<br />Pagas</div></CardTitle>
+            <CardTitle className="text-sm font-medium">Contas<br />Pagas</CardTitle>
             <CheckCircle className="h-6 w-6 text-green-500" />
           </CardHeader>
           <CardContent>
@@ -172,7 +172,7 @@ export default function DespesasPage() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium"><div>Contas<br />Vencidas</div></CardTitle>
+            <CardTitle className="text-sm font-medium">Contas<br />Vencidas</CardTitle>
             <AlertTriangle className="h-6 w-6 text-red-500" />
           </CardHeader>
           <CardContent>
@@ -181,8 +181,8 @@ export default function DespesasPage() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium"><div>Contas<br />Pendentes</div></CardTitle>
-            <XCircle className="h-6 w-6 text-yellow-500" />
+            <CardTitle className="text-sm font-medium">Contas<br />Pendentes</CardTitle>
+            <Clock className="h-6 w-6 text-yellow-500" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{pendingCount}</div>
@@ -190,7 +190,7 @@ export default function DespesasPage() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium"><div>Despesas<br />da Semana</div></CardTitle>
+            <CardTitle className="text-sm font-medium">Despesas<br />da Semana</CardTitle>
             <CalendarDays className="h-6 w-6 text-purple-500" />
           </CardHeader>
           <CardContent>
@@ -201,7 +201,7 @@ export default function DespesasPage() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium"><div>Despesas<br />do Mês</div></CardTitle>
+            <CardTitle className="text-sm font-medium">Despesas<br />do Mês</CardTitle>
             <DollarSign className="h-6 w-6 text-pink-500" />
           </CardHeader>
           <CardContent>
