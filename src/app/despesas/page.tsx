@@ -195,7 +195,7 @@ export default function DespesasPage() {
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
               Contas
-              <br />
+<br />
               Pendentes
             </CardTitle>
             <Clock className="h-6 w-6 text-yellow-500" />
@@ -241,7 +241,7 @@ export default function DespesasPage() {
               <br />
               Pendentes
             </CardTitle>
-            <DollarSign className="h-6 w-6 text-green-500" />
+            <DollarSign className="h-6 w-6 text-yellow-500" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
