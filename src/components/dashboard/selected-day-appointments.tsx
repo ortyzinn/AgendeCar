@@ -9,7 +9,6 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge, badgeVariants } from '@/components/ui/badge';
 import { appointments } from '@/lib/data';
 import { ArrowUpRight } from 'lucide-react';
 import { isSameDay, format } from 'date-fns';
@@ -17,13 +16,10 @@ import { ptBR } from 'date-fns/locale';
 import type { AppointmentStatus } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
-const statusColors: Record<
-  AppointmentStatus,
-  'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning'
-> = {
-  Aguardando: 'destructive',
-  'Em Andamento': 'warning',
-  Finalizado: 'success',
+const statusColors: Record<AppointmentStatus, string> = {
+  Aguardando: 'bg-red-500',
+  'Em Andamento': 'bg-yellow-500',
+  Finalizado: 'bg-green-500',
 };
 
 interface SelectedDayAppointmentsProps {
@@ -43,7 +39,7 @@ export function SelectedDayAppointments({
 
   return (
     <Card className="flex h-full flex-col">
-       <CardHeader className="flex flex-row items-center">
+      <CardHeader className="flex flex-row items-center">
         <div className="grid gap-2">
           <CardTitle>Agendamentos</CardTitle>
           <CardDescription>
@@ -58,24 +54,23 @@ export function SelectedDayAppointments({
           dayAppointments.map((app) => (
             <div
               key={app.id}
-              className="flex items-center gap-4 rounded-md border p-3"
+              className="relative flex items-center gap-4 rounded-md border p-3"
             >
-              <div className="grid gap-1">
+              <span
+                className={cn(
+                  'absolute top-2 right-2 h-3 w-3 rounded-full',
+                  statusColors[app.status]
+                )}
+              />
+              <div className="grid flex-1 gap-1">
                 <p className="text-sm font-medium leading-none">
                   {app.clientName}
                 </p>
-                <p className="text-sm text-muted-foreground">{app.services.join(', ')}</p>
+                <p className="text-sm text-muted-foreground">{app.vehicle}</p>
               </div>
-              <div className="ml-auto flex flex-col items-end gap-1">
-                
-                <Badge
-                  className={cn(
-                    badgeVariants({ variant: statusColors[app.status] }),
-                    'text-xs whitespace-nowrap'
-                  )}
-                >
-                  {app.status}
-                </Badge>
+              <div className="ml-auto flex flex-col items-end gap-1 text-sm">
+                <p className="font-medium">{app.professional}</p>
+                <p className="text-muted-foreground">{app.estimatedTime}</p>
               </div>
             </div>
           ))
