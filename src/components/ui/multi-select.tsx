@@ -13,7 +13,6 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { Command as CommandPrimitive } from "cmdk";
-import { Checkbox } from "@/components/ui/checkbox";
 
 const multiSelectVariants = cva(
   "m-0 flex flex-wrap gap-1 p-1 leading-tight",
@@ -77,11 +76,12 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
     }, []);
 
     const handleToggle = (itemValue: string) => {
+      setInputValue("");
+      inputRef.current?.focus();
       const newValue = value.includes(itemValue)
         ? value.filter((v) => v !== itemValue)
         : [...value, itemValue];
       onValueChange(newValue);
-      inputRef.current?.focus();
     };
 
     const handleUnselect = (selectedValue: string) => {
@@ -170,11 +170,9 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
                       onMouseDown={(e) => {
                         e.preventDefault();
                         e.stopPropagation();
-                      }}
-                      onSelect={() => {
                         handleToggle(option.value);
                       }}
-                      className="flex items-center gap-2"
+                      className="flex cursor-pointer items-center gap-2"
                     >
                       <div
                         className={cn(
