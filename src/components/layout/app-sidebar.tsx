@@ -16,7 +16,6 @@ import {
   FileText,
   LayoutDashboard,
   Settings,
-  Sparkles,
   Users,
   Wrench,
 } from 'lucide-react';
@@ -33,16 +32,13 @@ const menuItems = [
   { href: '/servicos-concluidos', label: 'Concluídos', icon: CheckCircle },
   { href: '/clientes', label: 'Clientes', icon: Users },
   { href: '/funcionarios', label: 'Funcionários', icon: Briefcase },
-];
-
-const bottomMenuItems = [
   { href: '/configuracoes', label: 'Configurações', icon: Settings },
 ];
 
 export function AppSidebar() {
   const pathname = usePathname();
   const { state } = useSidebar();
-  const { companyName } = useAppContext();
+  const { companyName, logoUrl } = useAppContext();
 
   const isActive = (href: string) => {
     return href === '/' ? pathname === '/' : pathname.startsWith(href);
@@ -51,21 +47,31 @@ export function AppSidebar() {
   return (
     <>
       <SidebarHeader>
-        <Link href="/" className="flex flex-col items-start gap-2">
-          <div className="flex items-center gap-2">
-            <div className="flex size-12 items-center justify-center rounded-lg bg-primary-foreground">
+        <Link href="/" className="flex items-center gap-2">
+           <div className="flex size-12 items-center justify-center rounded-lg bg-primary-foreground">
+            {logoUrl ? (
+               <Image
+                src={logoUrl}
+                alt="Logotipo da Empresa"
+                width={48}
+                height={48}
+                className="size-12 rounded-lg object-contain"
+              />
+            ) : (
               <Car className="size-9 text-primary" />
-            </div>
-            {state === 'expanded' && (
+            )}
+          </div>
+          {state === 'expanded' && (
+            <div className="flex flex-col">
               <h1 className="text-xl font-bold text-sidebar-foreground">
                 AgendeCar
               </h1>
-            )}
-          </div>
-          {state === 'expanded' && companyName && (
-            <p className="pl-1 text-xs font-bold text-sidebar-foreground/80">
-              {companyName}
-            </p>
+              {companyName && (
+                <p className="text-xs font-bold text-sidebar-foreground/80">
+                  {companyName}
+                </p>
+              )}
+            </div>
           )}
         </Link>
       </SidebarHeader>
@@ -73,25 +79,6 @@ export function AppSidebar() {
       <SidebarContent className="flex-1">
         <SidebarMenu>
           {menuItems.map((item) => (
-            <SidebarMenuItem key={item.href}>
-              <SidebarMenuButton
-                asChild
-                isActive={isActive(item.href)}
-                tooltip={{ children: item.label, side: 'right' }}
-              >
-                <Link href={item.href}>
-                  <item.icon />
-                  <span>{item.label}</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          ))}
-        </SidebarMenu>
-      </SidebarContent>
-
-      <SidebarContent>
-        <SidebarMenu>
-          {bottomMenuItems.map((item) => (
             <SidebarMenuItem key={item.href}>
               <SidebarMenuButton
                 asChild
