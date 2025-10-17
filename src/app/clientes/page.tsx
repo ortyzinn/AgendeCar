@@ -81,34 +81,34 @@ export default function ClientesPage() {
   };
 
   return (
-    <>
+    <div className="space-y-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className='flex items-center gap-4'>
+          <Users className="h-8 w-8 text-primary drop-shadow-[0_0_0.3rem_hsl(var(--primary))]" />
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">Clientes</h1>
+            <p className="text-muted-foreground">
+              Gerencie sua base de clientes.
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="relative">
+            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+            <Input
+              type="search"
+              placeholder="Buscar por nome ou placa..."
+              className="pl-8 sm:w-[300px]"
+            />
+          </div>
+          <Button className="w-full sm:w-auto" onClick={() => setIsAddDialogOpen(true)}>
+            <PlusCircle className="mr-2 h-4 w-4" />
+            Novo Cliente
+          </Button>
+        </div>
+      </div>
       <Card>
-        <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className='flex items-center gap-4'>
-            <Users className="h-8 w-8 text-primary drop-shadow-[0_0_0.3rem_hsl(var(--primary))]" />
-            <div>
-              <CardTitle>Clientes</CardTitle>
-              <CardDescription>
-                Gerencie sua base de clientes.
-              </CardDescription>
-            </div>
-          </div>
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <div className="relative">
-              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-              <Input
-                type="search"
-                placeholder="Buscar por nome ou placa..."
-                className="pl-8 sm:w-[300px]"
-              />
-            </div>
-            <Button className="w-full sm:w-auto" onClick={() => setIsAddDialogOpen(true)}>
-              <PlusCircle className="mr-2 h-4 w-4" />
-              Novo Cliente
-            </Button>
-          </div>
-        </CardHeader>
-        <CardContent>
+        <CardContent className="pt-6">
           <Table>
             <TableHeader>
               <TableRow>
@@ -185,6 +185,6 @@ export default function ClientesPage() {
           itemName={clientToDelete.name}
         />
       )}
-    </>
+    </div>
   );
 }
