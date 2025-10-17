@@ -23,7 +23,7 @@ export function StatsCards() {
           <CardTitle className="text-sm font-medium">
             Lucro Estimado (Mês)
           </CardTitle>
-          <TrendingUp className="h-4 w-4 text-muted-foreground" />
+          <TrendingUp className="h-5 w-5 text-accent" />
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold">
