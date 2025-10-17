@@ -31,7 +31,7 @@ const formSchema = z.object({
   cpf: z.string().min(1, 'CPF é obrigatório.'),
   age: z.coerce.number().int().positive('Idade deve ser um número positivo.'),
   birthDate: z.string().min(1, 'Data de nascimento é obrigatória.'),
-  avatarUrl: z.string().url('URL da foto inválida').optional().or(z.literal('')),
+  avatarUrl: z.any(),
 });
 
 type EditEmployeeFormValues = z.infer<typeof formSchema>;
@@ -62,12 +62,27 @@ export function EditEmployeeDialog({
   });
 
   const onSubmit = (values: EditEmployeeFormValues) => {
-    const updatedEmployee: Employee = {
-      ...employee,
-      ...values,
-      avatarUrl: values.avatarUrl || `https://picsum.photos/seed/${values.name}/100/100`,
+    const handleSave = (avatarUrl: string) => {
+      const updatedEmployee: Employee = {
+        ...employee,
+        ...values,
+        avatarUrl,
+      };
+      onSave(updatedEmployee);
     };
-    onSave(updatedEmployee);
+    
+    if (values.avatarUrl instanceof FileList && values.avatarUrl.length > 0) {
+      const file = values.avatarUrl[0];
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const dataUrl = e.target?.result as string;
+        handleSave(dataUrl);
+      };
+      reader.readAsDataURL(file);
+    } else {
+       // If no new file is selected, keep the existing avatarUrl
+      handleSave(employee.avatarUrl);
+    }
   };
 
   return (
@@ -78,7 +93,7 @@ export function EditEmployeeDialog({
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-             <FormField
+            <FormField
               control={form.control}
               name="name"
               render={({ field }) => (
@@ -94,11 +109,16 @@ export function EditEmployeeDialog({
             <FormField
               control={form.control}
               name="avatarUrl"
-              render={({ field }) => (
+              render={({ field: { onChange, value, ...rest } }) => (
                 <FormItem>
-                  <FormLabel>URL da Foto</FormLabel>
+                  <FormLabel>Foto do Funcionário</FormLabel>
                   <FormControl>
-                    <Input {...field} placeholder="https://exemplo.com/foto.png"/>
+                    <Input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => onChange(e.target.files)}
+                      {...rest}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -131,7 +151,7 @@ export function EditEmployeeDialog({
                   </FormItem>
                 )}
               />
-               <FormField
+              <FormField
                 control={form.control}
                 name="email"
                 render={({ field }) => (
@@ -145,46 +165,46 @@ export function EditEmployeeDialog({
                 )}
               />
             </div>
-             <FormField
+            <FormField
+              control={form.control}
+              name="cpf"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>CPF</FormLabel>
+                  <FormControl>
+                    <Input {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
                 control={form.control}
-                name="cpf"
+                name="age"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>CPF</FormLabel>
+                    <FormLabel>Idade</FormLabel>
                     <FormControl>
-                      <Input {...field} />
+                      <Input type="number" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-             <div className="grid grid-cols-2 gap-4">
-                <FormField
-                  control={form.control}
-                  name="age"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Idade</FormLabel>
-                      <FormControl>
-                        <Input type="number" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="birthDate"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Data de Nascimento</FormLabel>
-                      <FormControl>
-                        <Input type="date" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+              <FormField
+                control={form.control}
+                name="birthDate"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Data de Nascimento</FormLabel>
+                    <FormControl>
+                      <Input type="date" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
             </div>
             <DialogFooter>
               <DialogClose asChild>
