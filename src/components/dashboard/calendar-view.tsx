@@ -41,34 +41,35 @@ export function CalendarView({ date, setDate }: CalendarViewProps) {
   };
 
   return (
-    <Calendar
-      mode="single"
-      selected={date}
-      onSelect={setDate}
-      className="w-full"
-      modifiers={modifiers}
-      modifiersClassNames={modifiersClassNames}
-      components={{
-        DayContent: ({ date }) => {
-          const dayStr = date.toISOString().split('T')[0];
-          const count = appointmentsByDay[dayStr];
-          const isFull = fullDays.some((d) => isSameDay(d, date));
-          return (
-            <div className="relative h-full w-full">
-              {date.getDate()}
-              {count > 0 && (
-                <span
-                  className={`absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full text-xs ${
-                    isFull ? 'bg-destructive' : 'bg-primary'
-                  } text-primary-foreground`}
-                >
-                  {count}
-                </span>
-              )}
-            </div>
-          );
-        },
-      }}
-    />
+    <div className="flex justify-center">
+      <Calendar
+        mode="single"
+        selected={date}
+        onSelect={setDate}
+        modifiers={modifiers}
+        modifiersClassNames={modifiersClassNames}
+        components={{
+          DayContent: ({ date }) => {
+            const dayStr = date.toISOString().split('T')[0];
+            const count = appointmentsByDay[dayStr];
+            const isFull = fullDays.some((d) => isSameDay(d, date));
+            return (
+              <div className="relative h-full w-full">
+                {date.getDate()}
+                {count > 0 && (
+                  <span
+                    className={`absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full text-xs ${
+                      isFull ? 'bg-destructive' : 'bg-primary'
+                    } text-primary-foreground`}
+                  >
+                    {count}
+                  </span>
+                )}
+              </div>
+            );
+          },
+        }}
+      />
+    </div>
   );
 }
