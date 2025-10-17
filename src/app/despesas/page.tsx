@@ -206,8 +206,6 @@ export default function DespesasPage() {
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
               Despesas Pagas
-              <br />
-              da Semana
             </CardTitle>
             <CalendarDays className="h-6 w-6 text-purple-500" />
           </CardHeader>
@@ -235,9 +233,7 @@ export default function DespesasPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
-              Despesas
-              <br />
-              Pagas
+              Despesas do Mês Pagas
             </CardTitle>
             <DollarSign className="h-6 w-6 text-green-500" />
           </CardHeader>
