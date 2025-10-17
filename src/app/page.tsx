@@ -22,7 +22,12 @@ export default function DashboardPage() {
     <div className="flex flex-col gap-8">
       <div className="flex items-center gap-4">
         <LayoutDashboard className="h-8 w-8 text-primary" />
-        <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+          <p className="text-muted-foreground">
+            Uma visão geral do seu negócio com estatísticas e agendamentos.
+          </p>
+        </div>
       </div>
 
       <StatsCards />
