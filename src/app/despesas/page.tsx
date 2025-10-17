@@ -239,7 +239,7 @@ export default function DespesasPage() {
             <CardTitle className="text-sm font-medium">
               Despesas
               <br />
-              Pagas
+              Pendentes
             </CardTitle>
             <DollarSign className="h-6 w-6 text-green-500" />
           </CardHeader>
