@@ -12,11 +12,13 @@ type ThemeProviderProps = {
 type ThemeProviderState = {
   theme: Theme;
   setTheme: (theme: Theme) => void;
+  toggleTheme: () => void;
 };
 
 const initialState: ThemeProviderState = {
   theme: 'system',
   setTheme: () => null,
+  toggleTheme: () => null,
 };
 
 const ThemeProviderContext = createContext<ThemeProviderState>(initialState);
@@ -56,6 +58,29 @@ export function ThemeProvider({
 
     root.classList.add(theme);
   }, [theme]);
+  
+  const toggleTheme = () => {
+    setTheme((prevTheme) => {
+       if (typeof window === 'undefined') return 'light';
+      
+      let currentTheme = prevTheme;
+      if (currentTheme === 'system') {
+        currentTheme = window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark'
+          : 'light';
+      }
+
+      const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      
+       try {
+          localStorage.setItem(storageKey, newTheme);
+        } catch (e) {
+          console.error('Failed to set localStorage item:', e);
+        }
+
+      return newTheme;
+    });
+  }
 
   const value = {
     theme,
@@ -69,6 +94,7 @@ export function ThemeProvider({
       }
       setTheme(theme);
     },
+    toggleTheme,
   };
 
   return (
