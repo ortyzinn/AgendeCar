@@ -186,7 +186,7 @@ export default function DespesasPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium"><div>Despesas<br />do Mês</div></CardTitle>
-            <DollarSign className="h-6 w-6 text-muted-foreground" />
+            <DollarSign className="h-6 w-6 text-pink-500" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
