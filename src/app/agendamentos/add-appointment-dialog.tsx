@@ -38,6 +38,9 @@ import { cn } from '@/lib/utils';
 
 const formSchema = z.object({
   clientName: z.string().min(1, 'Nome do cliente é obrigatório.'),
+  email: z.string().email('Email inválido.').optional(),
+  phone: z.string().optional(),
+  plate: z.string().optional(),
   vehicle: z.string().min(1, 'Veículo é obrigatório.'),
   services: z.array(z.string()).min(1, 'Selecione pelo menos um serviço.'),
   date: z.string().min(1, 'Data é obrigatória.'),
@@ -79,6 +82,9 @@ export function AddAppointmentDialog({
     resolver: zodResolver(formSchema),
     defaultValues: {
       clientName: '',
+      email: '',
+      phone: '',
+      plate: '',
       services: [],
       vehicle: '',
       date: '',
@@ -131,7 +137,13 @@ export function AddAppointmentDialog({
   };
 
   const handleNext = async () => {
-    const isValid = await form.trigger(['clientName', 'vehicle']);
+    const isValid = await form.trigger([
+      'clientName',
+      'vehicle',
+      'email',
+      'phone',
+      'plate',
+    ]);
     if (isValid) {
       setStep(2);
     }
@@ -140,14 +152,14 @@ export function AddAppointmentDialog({
   const handleBack = () => {
     setStep(1);
   };
-  
+
   const handleClose = () => {
     onClose();
     setTimeout(() => {
       form.reset();
       setStep(1);
     }, 200);
-  }
+  };
 
   return (
     <Dialog open={isOpen} onOpenChange={(isOpen) => !isOpen && handleClose()}>
@@ -157,13 +169,13 @@ export function AddAppointmentDialog({
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <div className={cn(step !== 1 && 'hidden')}>
+            <div className={cn(step !== 1 && 'hidden', 'space-y-4')}>
               <FormField
                 control={form.control}
                 name="clientName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Cliente</FormLabel>
+                    <FormLabel>Nome Completo</FormLabel>
                     <FormControl>
                       <Input {...field} />
                     </FormControl>
@@ -171,7 +183,35 @@ export function AddAppointmentDialog({
                   </FormItem>
                 )}
               />
-              <div className="pt-4">
+              <div className="grid grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Email</FormLabel>
+                      <FormControl>
+                        <Input type="email" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="phone"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Telefone</FormLabel>
+                      <FormControl>
+                        <Input {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
                 <FormField
                   control={form.control}
                   name="vehicle"
@@ -185,10 +225,23 @@ export function AddAppointmentDialog({
                     </FormItem>
                   )}
                 />
+                <FormField
+                  control={form.control}
+                  name="plate"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Placa do Veículo</FormLabel>
+                      <FormControl>
+                        <Input {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
               </div>
             </div>
 
-            <div className={cn(step !== 2 && 'hidden', "space-y-4")}>
+            <div className={cn(step !== 2 && 'hidden', 'space-y-4')}>
               <FormField
                 control={form.control}
                 name="services"
