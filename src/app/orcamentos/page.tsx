@@ -31,6 +31,8 @@ import { useState } from 'react';
 import { AddEstimateDialog } from './add-estimate-dialog';
 import { EditEstimateDialog } from './edit-estimate-dialog';
 import { DeleteConfirmationDialog } from './delete-confirmation-dialog';
+import { useToast } from '@/hooks/use-toast';
+
 
 export default function OrcamentosPage() {
   const [estimateToEdit, setEstimateToEdit] = useState<Estimate | undefined>(
@@ -41,6 +43,7 @@ export default function OrcamentosPage() {
   >(undefined);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [_, setForceRender] = useState(0);
+  const { toast } = useToast();
 
   const handleEdit = (estimate: Estimate) => {
     setEstimateToEdit(estimate);
@@ -81,7 +84,6 @@ export default function OrcamentosPage() {
   };
 
   const handleApprove = (estimate: Estimate) => {
-    // 1. Create a new appointment
     const newAppointment = {
       id: `APP-${String(
         appointments.length + completedJobs.length + 1
@@ -89,24 +91,20 @@ export default function OrcamentosPage() {
       clientName: estimate.clientName,
       services: estimate.services,
       vehicle: estimate.vehicle,
-      dateTime: estimate.dateTime, // Use dateTime from estimate
-      professional: estimate.professional, // Use professional from estimate
+      dateTime: estimate.dateTime, 
+      professional: estimate.professional, 
       status: 'Aguardando' as const,
       value: estimate.value,
     };
     appointments.unshift(newAppointment);
 
-    // 2. Remove the estimate from the list
-    const index = estimates.findIndex((e) => e.id === estimate.id);
-    if (index !== -1) {
-      estimates.splice(index, 1);
-    }
-
-    // 3. Force re-render
+    // Don't remove the estimate, just notify the user.
     setForceRender(Math.random());
-
-    // You might want to add a toast notification here to inform the user
-    // that the estimate was approved and an appointment was created.
+    
+    toast({
+      title: "Orçamento Aprovado!",
+      description: "Um novo agendamento foi criado com base neste orçamento.",
+    });
   };
 
   return (

@@ -17,7 +17,15 @@ import {
 } from '@/components/ui/table';
 import { Badge, badgeVariants } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, PlusCircle, Calendar, Wrench, CircleCheckBig, Clock } from 'lucide-react';
+import {
+  MoreHorizontal,
+  PlusCircle,
+  Calendar,
+  Wrench,
+  CircleCheckBig,
+  Clock,
+  Filter,
+} from 'lucide-react';
 import { appointments, completedJobs } from '@/lib/data';
 import type { Appointment, AppointmentStatus } from '@/lib/types';
 import { cn } from '@/lib/utils';
@@ -31,6 +39,8 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuSubContent,
   DropdownMenuPortal,
+  DropdownMenuCheckboxItem,
+  DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { useState } from 'react';
 import { EditAppointmentDialog } from './edit-appointment-dialog';
@@ -55,8 +65,10 @@ export default function AgendamentosPage() {
   >(undefined);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   
-  // We need a state to force re-render when data changes in memory
   const [_, setForceRender] = useState(0);
+  const [statusFilter, setStatusFilter] = useState<AppointmentStatus | 'Todos'>('Todos');
+  const [sortOrder, setSortOrder] = useState<'recent' | 'oldest'>('recent');
+
 
   const handleEdit = (appointment: Appointment) => {
     setAppointmentToEdit(appointment);
@@ -75,23 +87,19 @@ export default function AgendamentosPage() {
   };
 
   const handleSaveEdit = (updatedAppointment: Appointment) => {
-    // In a real app, you'd update the data source here.
-    console.log('Saving:', updatedAppointment);
     const index = appointments.findIndex((a) => a.id === updatedAppointment.id);
     if (index !== -1) {
       appointments[index] = updatedAppointment;
     }
     handleCloseEdit();
-    setForceRender(Math.random()); // force re-render
+    setForceRender(Math.random()); 
   };
 
   const handleSaveNew = (newAppointment: Omit<Appointment, 'id'>) => {
-    // In a real app, you'd update the data source here.
-    console.log('Saving new:', newAppointment);
     const newId = `APP-${String(appointments.length + completedJobs.length + 1).padStart(3, '0')}`;
     appointments.unshift({ id: newId, ...newAppointment });
     setIsAddDialogOpen(false);
-    setForceRender(Math.random()); // force re-render
+    setForceRender(Math.random()); 
   };
 
   const handleDelete = (appointment: Appointment) => {
@@ -100,14 +108,12 @@ export default function AgendamentosPage() {
 
   const handleConfirmDelete = () => {
     if (!appointmentToDelete) return;
-    // In a real app, you'd update the data source here.
-    console.log('Deleting:', appointmentToDelete);
     const index = appointments.findIndex((a) => a.id === appointmentToDelete.id);
     if (index !== -1) {
       appointments.splice(index, 1);
     }
     setAppointmentToDelete(undefined);
-    setForceRender(Math.random()); // force re-render
+    setForceRender(Math.random()); 
   };
   
   const finishedCount = appointments.filter(
@@ -120,6 +126,15 @@ export default function AgendamentosPage() {
     (app) => app.status === 'Aguardando'
   ).length;
 
+  const filteredAppointments = appointments
+    .filter(app => statusFilter === 'Todos' || app.status === statusFilter)
+    .sort((a, b) => {
+      if (sortOrder === 'recent') {
+        return b.dateTime.getTime() - a.dateTime.getTime();
+      } else {
+        return a.dateTime.getTime() - b.dateTime.getTime();
+      }
+    });
 
   return (
     <div className="space-y-6">
@@ -170,7 +185,45 @@ export default function AgendamentosPage() {
       </div>
 
       <Card>
-        <CardContent className="pt-6">
+        <CardHeader>
+          <div className="flex items-center justify-end gap-2">
+             <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="h-8 gap-1">
+                  <Filter className="h-3.5 w-3.5" />
+                  <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                    Filtrar por Status
+                  </span>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel>Status</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuCheckboxItem checked={statusFilter === 'Todos'} onSelect={() => setStatusFilter('Todos')}>Todos</DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem checked={statusFilter === 'Aguardando'} onSelect={() => setStatusFilter('Aguardando')}>Aguardando</DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem checked={statusFilter === 'Em Andamento'} onSelect={() => setStatusFilter('Em Andamento')}>Em Andamento</DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem checked={statusFilter === 'Finalizado'} onSelect={() => setStatusFilter('Finalizado')}>Finalizado</DropdownMenuCheckboxItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="h-8 gap-1">
+                  <Calendar className="h-3.5 w-3.5" />
+                  <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                    Ordenar por Data
+                  </span>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel>Ordenar por</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuCheckboxItem checked={sortOrder === 'recent'} onSelect={() => setSortOrder('recent')}>Mais Recente</DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem checked={sortOrder === 'oldest'} onSelect={() => setSortOrder('oldest')}>Mais Antigo</DropdownMenuCheckboxItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </CardHeader>
+        <CardContent className="pt-0">
           <Table>
             <TableHeader>
               <TableRow>
@@ -187,8 +240,7 @@ export default function AgendamentosPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {appointments
-                .sort((a, b) => b.dateTime.getTime() - a.dateTime.getTime())
+              {filteredAppointments
                 .map((app) => (
                   <TableRow key={app.id}>
                     <TableCell className="font-medium">
