@@ -3,9 +3,6 @@
 import {
   Card,
   CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
 } from '@/components/ui/card';
 import {
   Table,
@@ -41,6 +38,7 @@ export default function ClientesPage() {
   >(undefined);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [_, setForceRender] = useState(0);
+  const [searchTerm, setSearchTerm] = useState('');
 
   const handleEdit = (client: Client) => {
     setClientToEdit(client);
@@ -79,6 +77,12 @@ export default function ClientesPage() {
     setClientToDelete(undefined);
     setForceRender(Math.random());
   };
+  
+  const filteredClients = clients.filter(
+    (client) =>
+      client.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      client.plate.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   return (
     <div className="space-y-6">
@@ -99,6 +103,8 @@ export default function ClientesPage() {
               type="search"
               placeholder="Buscar por nome ou placa..."
               className="pl-8 sm:w-[300px]"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
           <Button className="w-full sm:w-auto" onClick={() => setIsAddDialogOpen(true)}>
@@ -123,7 +129,7 @@ export default function ClientesPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {clients.map((client) => (
+              {filteredClients.map((client) => (
                 <TableRow key={client.id}>
                   <TableCell className="font-medium">{client.name}</TableCell>
                   <TableCell>{client.phone}</TableCell>
