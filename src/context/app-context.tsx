@@ -13,6 +13,12 @@ interface AppContextType {
   setLogoUrl: (url: string | null) => void;
   companyName: string | null;
   setCompanyName: (name: string | null) => void;
+  companyEmail: string | null;
+  setCompanyEmail: (email: string | null) => void;
+  companyPhone: string | null;
+  setCompanyPhone: (phone: string | null) => void;
+  companyLocation: string | null;
+  setCompanyLocation: (location: string | null) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -20,6 +26,10 @@ const AppContext = createContext<AppContextType | undefined>(undefined);
 export function AppProvider({ children }: { children: ReactNode }) {
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [companyName, setCompanyName] = useState<string | null>('Sua Empresa');
+  const [companyEmail, setCompanyEmail] = useState<string | null>(null);
+  const [companyPhone, setCompanyPhone] = useState<string | null>(null);
+  const [companyLocation, setCompanyLocation] = useState<string | null>(null);
+
 
   const value = useMemo(
     () => ({
@@ -27,8 +37,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setLogoUrl,
       companyName,
       setCompanyName,
+      companyEmail,
+      setCompanyEmail,
+      companyPhone,
+      setCompanyPhone,
+      companyLocation,
+      setCompanyLocation,
     }),
-    [logoUrl, companyName]
+    [logoUrl, companyName, companyEmail, companyPhone, companyLocation]
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

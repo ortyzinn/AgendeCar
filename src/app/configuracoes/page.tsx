@@ -15,7 +15,13 @@ import { useAppContext } from '@/context/app-context';
 import type { ChangeEvent } from 'react';
 
 export default function ConfiguracoesPage() {
-  const { logoUrl, setLogoUrl, companyName, setCompanyName } = useAppContext();
+  const { 
+    logoUrl, setLogoUrl, 
+    companyName, setCompanyName,
+    companyEmail, setCompanyEmail,
+    companyPhone, setCompanyPhone,
+    companyLocation, setCompanyLocation
+  } = useAppContext();
 
   const handleLogoChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -30,6 +36,18 @@ export default function ConfiguracoesPage() {
   
   const handleNameChange = (event: ChangeEvent<HTMLInputElement>) => {
     setCompanyName(event.target.value);
+  }
+  
+  const handleEmailChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setCompanyEmail(event.target.value);
+  }
+  
+  const handlePhoneChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setCompanyPhone(event.target.value);
+  }
+
+  const handleLocationChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setCompanyLocation(event.target.value);
   }
 
   return (
@@ -56,6 +74,18 @@ export default function ConfiguracoesPage() {
           <div className="space-y-2">
             <Label htmlFor="logo">Logotipo</Label>
             <Input id="logo" type="file" accept="image/*" onChange={handleLogoChange} />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="company-email">Email</Label>
+            <Input id="company-email" type="email" placeholder="contato@suaempresa.com" value={companyEmail || ''} onChange={handleEmailChange} />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="company-phone">Telefone</Label>
+            <Input id="company-phone" type="tel" placeholder="(XX) XXXXX-XXXX" value={companyPhone || ''} onChange={handlePhoneChange} />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="company-location">Localização</Label>
+            <Input id="company-location" placeholder="Seu endereço completo" value={companyLocation || ''} onChange={handleLocationChange} />
           </div>
         </CardContent>
       </Card>
