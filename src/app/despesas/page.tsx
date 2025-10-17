@@ -16,7 +16,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, PlusCircle, CheckCircle, AlertTriangle, DollarSign, CalendarDays, CreditCard, Clock } from 'lucide-react';
+import { MoreHorizontal, PlusCircle, CheckCircle, AlertTriangle, DollarSign, CreditCard, Clock } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -226,7 +226,7 @@ export default function DespesasPage() {
               <br />
               Vencidas
             </CardTitle>
-            <DollarSign className="h-6 w-6 text-pink-500" />
+            <DollarSign className="h-6 w-6 text-red-500" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
