@@ -12,6 +12,7 @@ export interface Appointment {
   clientName: string;
   services: string[]; // Changed from service: string
   vehicle: string;
+  plate?: string;
   dateTime: Date;
   professional: string;
   status: AppointmentStatus;
@@ -55,7 +56,7 @@ export interface Employee {
   specialty: string;
   phone: string;
   email: string;
-  avatarUrl: string;
+  avatarUrl: any;
   imageHint: string;
   cpf: string;
   age: number;

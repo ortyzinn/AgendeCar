@@ -125,6 +125,7 @@ export function AddAppointmentDialog({
       clientName: values.clientName,
       services: values.services,
       vehicle: values.vehicle,
+      plate: values.plate,
       professional: values.professional,
       status: values.status,
       value: values.value,

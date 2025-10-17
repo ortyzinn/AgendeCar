@@ -17,12 +17,40 @@ yesterday.setDate(yesterday.getDate() - 1);
 const nextWeek = new Date(today);
 nextWeek.setDate(nextWeek.getDate() + 7);
 
+export const clients: Client[] = [
+  {
+    id: 'CLI-001',
+    name: 'João Silva',
+    phone: '(11) 98765-4321',
+    email: 'joao.silva@email.com',
+    vehicle: 'Honda Civic',
+    plate: 'BRA2E19',
+  },
+  {
+    id: 'CLI-002',
+    name: 'Maria Oliveira',
+    phone: '(21) 91234-5678',
+    email: 'maria.oliveira@email.com',
+    vehicle: 'Toyota Corolla',
+    plate: 'RIO2A18',
+  },
+  {
+    id: 'CLI-003',
+    name: 'Pedro Martins',
+    phone: '(31) 99999-8888',
+    email: 'pedro.martins@email.com',
+    vehicle: 'VW Nivus',
+    plate: 'BEL3G45',
+  },
+];
+
 export const appointments: Appointment[] = [
   {
     id: 'APP-001',
     clientName: 'João Silva',
     services: ['Polimento Técnico'],
     vehicle: 'Honda Civic',
+    plate: 'BRA2E19',
     dateTime: new Date(new Date().setHours(9, 0, 0, 0)),
     professional: 'Ana Silva',
     status: 'Em Andamento',
@@ -34,6 +62,7 @@ export const appointments: Appointment[] = [
     clientName: 'Maria Oliveira',
     services: ['Lavagem Detalhada'],
     vehicle: 'Toyota Corolla',
+    plate: 'RIO2A18',
     dateTime: new Date(new Date().setHours(11, 30, 0, 0)),
     professional: 'Carlos Souza',
     status: 'Aguardando',
@@ -45,6 +74,7 @@ export const appointments: Appointment[] = [
     clientName: 'Pedro Martins',
     services: ['Higienização Interna'],
     vehicle: 'VW Nivus',
+    plate: 'BEL3G45',
     dateTime: new Date(new Date().setHours(14, 0, 0, 0)),
     professional: 'Ana Silva',
     status: 'Em Andamento',
@@ -56,6 +86,7 @@ export const appointments: Appointment[] = [
     clientName: 'Lucas Almeida',
     services: ['Vitrificação de Pintura'],
     vehicle: 'BMW 320i',
+    plate: 'SAO4F56',
     dateTime: new Date(new Date().setDate(new Date().getDate() + 1)),
     professional: 'Bruno Lima',
     status: 'Aguardando',
@@ -67,6 +98,7 @@ export const appointments: Appointment[] = [
     clientName: 'Fernanda Lima',
     services: ['Lavagem Simples'],
     vehicle: 'Jeep Compass',
+    plate: 'FLN5G67',
     dateTime: new Date(new Date().setDate(new Date().getDate() - 1)),
     professional: 'Carlos Souza',
     status: 'Finalizado',
@@ -78,6 +110,7 @@ export const appointments: Appointment[] = [
     clientName: 'Rafael Costa',
     services: ['Polimento de Faróis'],
     vehicle: 'Hyundai HB20',
+    plate: 'POA6H78',
     dateTime: new Date(new Date().setDate(new Date().getDate() + 7)),
     professional: 'Mariana Costa',
     status: 'Aguardando',
@@ -88,6 +121,7 @@ export const appointments: Appointment[] = [
     id: 'APP-007',
     clientName: 'André Santos',
     vehicle: 'Nissan Kicks',
+    plate: 'CUR7I89',
     services: ['Polimento Técnico'],
     value: 450,
     dateTime: new Date(new Date().setDate(new Date().getDate() - 5)),
@@ -100,6 +134,7 @@ export const appointments: Appointment[] = [
     clientName: 'Joana Pereira',
     services: ['Remoção de Chuva Ácida'],
     vehicle: 'Fiat Argo',
+    plate: 'MAN8J90',
     dateTime: new Date(new Date().setDate(new Date().getDate() - 2)),
     professional: 'Ana Silva',
     status: 'Finalizado',
@@ -143,32 +178,7 @@ export const completedJobs: CompletedJob[] = appointments
     professional: app.professional,
   }));
 
-export const clients: Client[] = [
-  {
-    id: 'CLI-001',
-    name: 'João Silva',
-    phone: '(11) 98765-4321',
-    email: 'joao.silva@email.com',
-    vehicle: 'Honda Civic',
-    plate: 'BRA2E19',
-  },
-  {
-    id: 'CLI-002',
-    name: 'Maria Oliveira',
-    phone: '(21) 91234-5678',
-    email: 'maria.oliveira@email.com',
-    vehicle: 'Toyota Corolla',
-    plate: 'RIO2A18',
-  },
-  {
-    id: 'CLI-003',
-    name: 'Pedro Martins',
-    phone: '(31) 99999-8888',
-    email: 'pedro.martins@email.com',
-    vehicle: 'VW Nivus',
-    plate: 'BEL3G45',
-  },
-];
+
 
 const employeeImages = Object.fromEntries(
   PlaceHolderImages.filter((p) => p.id.startsWith('employee-')).map((p) => [
