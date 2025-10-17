@@ -58,9 +58,22 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
     },
     ref
   ) => {
+    const commandRef = React.useRef<HTMLDivElement>(null);
     const inputRef = React.useRef<HTMLInputElement>(null);
     const [open, setOpen] = React.useState(false);
     const [inputValue, setInputValue] = React.useState("");
+
+    React.useEffect(() => {
+      const handleClickOutside = (event: MouseEvent) => {
+        if (commandRef.current && !commandRef.current.contains(event.target as Node)) {
+          setOpen(false);
+        }
+      };
+      document.addEventListener("mousedown", handleClickOutside);
+      return () => {
+        document.removeEventListener("mousedown", handleClickOutside);
+      };
+    }, []);
 
     const handleUnselect = (selectedValue: string) => {
       onValueChange(value.filter((v) => v !== selectedValue));
@@ -75,6 +88,7 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
           }
         }
         if (e.key === "Escape") {
+          setOpen(false);
           input.blur();
         }
       }
@@ -87,12 +101,16 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
       <Command
         onKeyDown={handleKeyDown}
         className="overflow-visible bg-transparent"
-        ref={ref as React.Ref<HTMLDivElement> | undefined}
-        onClick={() => {
-          inputRef.current?.focus();
-        }}
+        ref={commandRef}
       >
-        <div className={cn(multiSelectVariants({ variant }), className)} {...props} >
+        <div 
+          className={cn(multiSelectVariants({ variant }), className)} 
+          {...props} 
+          onClick={() => {
+            setOpen(true);
+            inputRef.current?.focus();
+          }}
+        >
           <div className="flex flex-wrap gap-1">
             {selected.map((option) => (
               <Badge
@@ -112,7 +130,10 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
                     e.preventDefault();
                     e.stopPropagation();
                   }}
-                  onClick={() => handleUnselect(option.value)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleUnselect(option.value)
+                  }}
                 >
                   <X className="h-3 w-3 text-muted-foreground hover:text-foreground" />
                 </button>
@@ -125,7 +146,6 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
             value={inputValue}
             onValueChange={setInputValue}
             onFocus={() => setOpen(true)}
-            onBlur={() => setOpen(false)}
             placeholder={placeholder}
             className="flex-1 bg-transparent p-1 outline-none placeholder:text-muted-foreground"
           />
@@ -135,7 +155,9 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
             <div className="absolute top-0 z-10 w-full rounded-md border bg-popover text-popover-foreground shadow-md outline-none animate-in">
               <CommandList>
                 <CommandGroup>
-                  {unselected.map((option) => (
+                  {unselected
+                    .filter(option => option.label.toLowerCase().includes(inputValue.toLowerCase()))
+                    .map((option) => (
                     <CommandItem
                       key={option.value}
                       onMouseDown={(e) => {
@@ -145,6 +167,7 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
                       onSelect={() => {
                         setInputValue("");
                         onValueChange([...value, option.value]);
+                        setOpen(false);
                       }}
                     >
                       {option.label}
