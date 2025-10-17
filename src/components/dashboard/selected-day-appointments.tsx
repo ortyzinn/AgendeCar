@@ -70,7 +70,7 @@ export function SelectedDayAppointments({
                 <p className="text-sm text-muted-foreground">{app.vehicle}</p>
                 <div className="flex flex-wrap gap-1 pt-1">
                   {app.services.map((service) => (
-                    <Badge key={service} variant="secondary" className="font-normal">
+                    <Badge key={service} variant="outline" className="font-normal">
                       {service}
                     </Badge>
                   ))}
