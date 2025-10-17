@@ -144,7 +144,58 @@ export default function DespesasPage() {
 
   return (
     <div className="space-y-6">
-       <Card>
+       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium"><div>Contas<br />Pagas</div></CardTitle>
+            <CheckCircle className="h-6 w-6 text-green-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{paidCount}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium"><div>Contas<br />Vencidas</div></CardTitle>
+            <XCircle className="h-6 w-6 text-red-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{overdueCount}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium"><div>Contas<br />Pendentes</div></CardTitle>
+            <AlertTriangle className="h-6 w-6 text-yellow-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{pendingCount}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium"><div>Despesas<br />da Semana</div></CardTitle>
+            <CalendarDays className="h-6 w-6 text-purple-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">
+              {weeklyExpenses.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium"><div>Despesas<br />do Mês</div></CardTitle>
+            <DollarSign className="h-6 w-6 text-pink-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">
+              {monthlyExpenses.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+      <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <div className="flex items-center gap-4">
             <CreditCard className="h-8 w-8 text-primary" />
@@ -239,58 +290,6 @@ export default function DespesasPage() {
           </Table>
         </CardContent>
       </Card>
-      
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium"><div>Contas<br />Pagas</div></CardTitle>
-            <CheckCircle className="h-6 w-6 text-green-500" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{paidCount}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium"><div>Contas<br />Vencidas</div></CardTitle>
-            <XCircle className="h-6 w-6 text-red-500" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{overdueCount}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium"><div>Contas<br />Pendentes</div></CardTitle>
-            <AlertTriangle className="h-6 w-6 text-yellow-500" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{pendingCount}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium"><div>Despesas<br />da Semana</div></CardTitle>
-            <CalendarDays className="h-6 w-6 text-purple-500" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {weeklyExpenses.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium"><div>Despesas<br />do Mês</div></CardTitle>
-            <DollarSign className="h-6 w-6 text-pink-500" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {monthlyExpenses.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
 
       <AddExpenseDialog
         isOpen={isAddDialogOpen}
