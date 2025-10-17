@@ -38,7 +38,7 @@ export function StatsCards() {
               </p>
             </CardContent>
           </div>
-          <TrendingUp className="h-7 w-7 text-accent" />
+          <TrendingUp className="h-9 w-9 text-accent" />
         </div>
       </Card>
       <Card>
