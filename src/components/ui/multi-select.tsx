@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
-import { X } from "lucide-react";
+import { Check, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
@@ -13,6 +13,7 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { Command as CommandPrimitive } from "cmdk";
+import { Checkbox } from "@/components/ui/checkbox";
 
 const multiSelectVariants = cva(
   "m-0 flex flex-wrap gap-1 p-1 leading-tight",
@@ -52,7 +53,7 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
       variant,
       placeholder = "Selecione...",
       options,
-      value,
+      value = [],
       onValueChange,
       ...props
     },
@@ -75,6 +76,14 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
       };
     }, []);
 
+    const handleToggle = (itemValue: string) => {
+      const newValue = value.includes(itemValue)
+        ? value.filter((v) => v !== itemValue)
+        : [...value, itemValue];
+      onValueChange(newValue);
+      inputRef.current?.focus();
+    };
+
     const handleUnselect = (selectedValue: string) => {
       onValueChange(value.filter((v) => v !== selectedValue));
     };
@@ -84,7 +93,7 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
       if (input) {
         if (e.key === "Delete" || e.key === "Backspace") {
           if (input.value === "" && value.length > 0) {
-            onValueChange(value.filter((_, i) => i !== value.length - 1));
+            handleUnselect(value[value.length - 1]);
           }
         }
         if (e.key === "Escape") {
@@ -94,8 +103,8 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
       }
     };
 
-    const selected = options.filter((option) => value.includes(option.value));
-    const unselected = options.filter((option) => !value.includes(option.value));
+    const selectedOptions = options.filter((option) => value.includes(option.value));
+    const filteredOptions = options.filter(option => option.label.toLowerCase().includes(inputValue.toLowerCase()));
 
     return (
       <Command
@@ -103,16 +112,16 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
         className="overflow-visible bg-transparent"
         ref={commandRef}
       >
-        <div 
-          className={cn(multiSelectVariants({ variant }), className)} 
-          {...props} 
+        <div
+          className={cn(multiSelectVariants({ variant }), className)}
+          {...props}
           onClick={() => {
             setOpen(true);
             inputRef.current?.focus();
           }}
         >
           <div className="flex flex-wrap gap-1">
-            {selected.map((option) => (
+            {selectedOptions.map((option) => (
               <Badge
                 key={option.value}
                 variant="secondary"
@@ -132,7 +141,7 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
                   }}
                   onClick={(e) => {
                     e.stopPropagation();
-                    handleUnselect(option.value)
+                    handleUnselect(option.value);
                   }}
                 >
                   <X className="h-3 w-3 text-muted-foreground hover:text-foreground" />
@@ -146,18 +155,16 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
             value={inputValue}
             onValueChange={setInputValue}
             onFocus={() => setOpen(true)}
-            placeholder={placeholder}
+            placeholder={value.length > 0 ? "" : placeholder}
             className="flex-1 bg-transparent p-1 outline-none placeholder:text-muted-foreground"
           />
         </div>
         <div className="relative mt-2">
-          {open && unselected.length > 0 ? (
+          {open ? (
             <div className="absolute top-0 z-10 w-full rounded-md border bg-popover text-popover-foreground shadow-md outline-none animate-in">
               <CommandList>
                 <CommandGroup>
-                  {unselected
-                    .filter(option => option.label.toLowerCase().includes(inputValue.toLowerCase()))
-                    .map((option) => (
+                  {filteredOptions.map((option) => (
                     <CommandItem
                       key={option.value}
                       onMouseDown={(e) => {
@@ -165,12 +172,21 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
                         e.stopPropagation();
                       }}
                       onSelect={() => {
-                        setInputValue("");
-                        onValueChange([...value, option.value]);
-                        setOpen(false);
+                        handleToggle(option.value);
                       }}
+                      className="flex items-center gap-2"
                     >
-                      {option.label}
+                      <div
+                        className={cn(
+                          "mr-2 flex h-4 w-4 items-center justify-center rounded-sm border border-primary",
+                          value.includes(option.value)
+                            ? "bg-primary text-primary-foreground"
+                            : "opacity-50 [&_svg]:invisible"
+                        )}
+                      >
+                        <Check className={cn("h-4 w-4")} />
+                      </div>
+                      <span>{option.label}</span>
                     </CommandItem>
                   ))}
                 </CommandGroup>
