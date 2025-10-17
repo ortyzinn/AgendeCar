@@ -33,7 +33,7 @@ import type { Expense, ExpenseStatus } from '@/lib/types';
 const formSchema = z.object({
   description: z.string().min(1, 'Descrição é obrigatória.'),
   category: z.string().min(1, 'Categoria é obrigatória.'),
-  date: z.string().min(1, 'Data é obrigatória.'),
+  date: z.string().min(1, 'Data de vencimento é obrigatória.'),
   value: z.coerce.number().min(0.01, 'O valor deve ser maior que zero.'),
   status: z.enum(['Pago', 'Vencido']),
 });
@@ -106,7 +106,7 @@ export function AddExpenseDialog({
               name="date"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Data</FormLabel>
+                  <FormLabel>Data de Vencimento</FormLabel>
                   <FormControl>
                     <Input type="date" {...field} />
                   </FormControl>

@@ -128,7 +128,7 @@ export default function DespesasPage() {
                 <TableHead>Status</TableHead>
                 <TableHead>Descrição</TableHead>
                 <TableHead>Categoria</TableHead>
-                <TableHead>Data</TableHead>
+                <TableHead>Data de Vencimento</TableHead>
                 <TableHead className="text-right">Valor</TableHead>
                 <TableHead>
                   <span className="sr-only">Ações</span>
