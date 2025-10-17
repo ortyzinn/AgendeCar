@@ -33,7 +33,7 @@ import type { Expense, ExpenseStatus } from '@/lib/types';
 import { AddExpenseDialog } from './add-expense-dialog';
 import { EditExpenseDialog } from './edit-expense-dialog';
 import { DeleteConfirmationDialog } from './delete-confirmation-dialog';
-import { isWithinInterval, startOfWeek, endOfWeek, startOfMonth, endOfMonth, subDays } from 'date-fns';
+import { isWithinInterval, startOfWeek, endOfWeek, startOfMonth, endOfMonth, subDays, addDays } from 'date-fns';
 
 const statusVariant: Record<ExpenseStatus, 'success' | 'destructive' | 'warning'> = {
   Pago: 'success',
@@ -132,9 +132,17 @@ export default function DespesasPage() {
       return true;
     }
     const now = new Date();
-    const days = parseInt(dateFilter);
-    const startDate = subDays(now, days);
-    return isWithinInterval(new Date(expense.date), { start: startDate, end: now });
+    const expenseDate = new Date(expense.date);
+    
+    if (dateFilter.startsWith('next_')) {
+      const days = parseInt(dateFilter.split('_')[1]);
+      const endDate = addDays(now, days);
+      return isWithinInterval(expenseDate, { start: now, end: endDate });
+    } else {
+      const days = parseInt(dateFilter);
+      const startDate = subDays(now, days);
+      return isWithinInterval(expenseDate, { start: startDate, end: now });
+    }
   });
 
   const paidCount = filteredExpenses.filter((e) => e.status === 'Pago').length;
@@ -180,6 +188,13 @@ export default function DespesasPage() {
                 <DropdownMenuLabel>Período</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuCheckboxItem checked={dateFilter === 'all'} onSelect={() => setDateFilter('all')}>Tudo</DropdownMenuCheckboxItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuLabel>Próximos</DropdownMenuLabel>
+                <DropdownMenuCheckboxItem checked={dateFilter === 'next_7'} onSelect={() => setDateFilter('next_7')}>Próximos 7 dias</DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem checked={dateFilter === 'next_15'} onSelect={() => setDateFilter('next_15')}>Próximos 15 dias</DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem checked={dateFilter === 'next_30'} onSelect={() => setDateFilter('next_30')}>Próximos 30 dias</DropdownMenuCheckboxItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuLabel>Últimos</DropdownMenuLabel>
                 <DropdownMenuCheckboxItem checked={dateFilter === '7'} onSelect={() => setDateFilter('7')}>Últimos 7 dias</DropdownMenuCheckboxItem>
                 <DropdownMenuCheckboxItem checked={dateFilter === '15'} onSelect={() => setDateFilter('15')}>Últimos 15 dias</DropdownMenuCheckboxItem>
                 <DropdownMenuCheckboxItem checked={dateFilter === '30'} onSelect={() => setDateFilter('30')}>Últimos 30 dias</DropdownMenuCheckboxItem>
@@ -383,4 +398,5 @@ export default function DespesasPage() {
       )}
     </div>
   );
-}
+
+    
