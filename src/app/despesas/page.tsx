@@ -174,7 +174,7 @@ export default function DespesasPage() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium"><div>Despesas da<br />Semana</div></CardTitle>
+            <CardTitle className="text-sm font-medium"><div>Despesas<br />da Semana</div></CardTitle>
             <CalendarDays className="h-6 w-6 text-muted-foreground" />
           </CardHeader>
           <CardContent>
