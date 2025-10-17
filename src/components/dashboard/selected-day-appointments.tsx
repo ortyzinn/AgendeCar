@@ -55,7 +55,7 @@ export function SelectedDayAppointments({
           dayAppointments.map((app) => (
             <div
               key={app.id}
-              className="relative flex items-start gap-4 rounded-md border p-3 pt-4"
+              className="relative grid gap-2 rounded-md border p-3 pt-4"
             >
               <span
                 className={cn(
@@ -63,22 +63,24 @@ export function SelectedDayAppointments({
                   statusColors[app.status]
                 )}
               />
-              <div className="grid flex-1 gap-1">
-                <p className="text-sm font-medium leading-none">
-                  {app.clientName}
-                </p>
-                <p className="text-sm text-muted-foreground">{app.vehicle}</p>
-                <div className="flex flex-wrap gap-1 pt-1">
-                  {app.services.map((service) => (
-                    <Badge key={service} variant="outline" className="font-normal">
-                      {service}
-                    </Badge>
-                  ))}
-                </div>
+              <div className="flex w-full justify-between text-sm">
+                <div className="font-medium">{app.clientName}</div>
+                <div className="font-medium text-right">{app.professional}</div>
               </div>
-              <div className="ml-auto flex flex-col items-end gap-1 text-sm">
-                <p className="font-medium">{app.professional}</p>
-                <p className="text-muted-foreground">{app.estimatedTime}</p>
+               <div className="flex w-full justify-between text-sm text-muted-foreground">
+                <div>{app.vehicle}</div>
+                <div className="text-right">{app.estimatedTime}</div>
+              </div>
+              <div className="flex flex-wrap gap-1 pt-1">
+                {app.services.map((service) => (
+                  <Badge
+                    key={service}
+                    variant="outline"
+                    className="font-normal"
+                  >
+                    {service}
+                  </Badge>
+                ))}
               </div>
             </div>
           ))
