@@ -134,8 +134,8 @@ export default function DespesasPage() {
   const startOfThisMonth = startOfMonth(now);
   const endOfThisMonth = endOfMonth(now);
 
-  const weeklyExpenses = expenses
-    .filter((e) => isWithinInterval(new Date(e.date), { start: startOfThisWeek, end: endOfThisWeek }))
+  const weeklyExpensesPaid = expenses
+    .filter((e) => e.status === 'Pago' && isWithinInterval(new Date(e.date), { start: startOfThisWeek, end: endOfThisWeek }))
     .reduce((sum, e) => sum + e.value, 0);
 
   const monthlyExpenses = expenses
@@ -194,12 +194,12 @@ export default function DespesasPage() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Despesas Pagas<br />da Semana</CardTitle>
+            <CardTitle className="text-sm font-medium">Despesas Pagas da Semana</CardTitle>
             <CalendarDays className="h-6 w-6 text-purple-500" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {weeklyExpenses.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+              {weeklyExpensesPaid.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
             </div>
           </CardContent>
         </Card>
