@@ -25,12 +25,25 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useState } from 'react';
+import { Badge, badgeVariants } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
+
+type ExpenseStatus = 'Pago' | 'Vencido';
+
+const statusVariant: Record<
+  ExpenseStatus,
+  'success' | 'destructive'
+> = {
+  Pago: 'success',
+  Vencido: 'destructive',
+};
+
 
 // Mock data - replace with your actual data fetching
 const expenses = [
-    { id: 'DESP-001', description: 'Compra de cera automotiva', category: 'Produtos', date: '2024-07-28', value: 150.75 },
-    { id: 'DESP-002', description: 'Conta de luz', category: 'Contas Fixas', date: '2024-07-25', value: 320.50 },
-    { id: 'DESP-003', description: 'Manutenção do compressor', category: 'Manutenção', date: '2024-07-22', value: 450.00 },
+    { id: 'DESP-001', status: 'Pago' as ExpenseStatus, description: 'Compra de cera automotiva', category: 'Produtos', date: '2024-07-28', value: 150.75 },
+    { id: 'DESP-002', status: 'Vencido' as ExpenseStatus, description: 'Conta de luz', category: 'Contas Fixas', date: '2024-07-25', value: 320.50 },
+    { id: 'DESP-003', status: 'Pago' as ExpenseStatus, description: 'Manutenção do compressor', category: 'Manutenção', date: '2024-07-22', value: 450.00 },
 ];
 
 export default function DespesasPage() {
@@ -56,6 +69,7 @@ export default function DespesasPage() {
           <Table>
             <TableHeader>
               <TableRow>
+                <TableHead>Status</TableHead>
                 <TableHead>Descrição</TableHead>
                 <TableHead>Categoria</TableHead>
                 <TableHead>Data</TableHead>
@@ -70,6 +84,16 @@ export default function DespesasPage() {
                 .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
                 .map((expense) => (
                   <TableRow key={expense.id}>
+                    <TableCell>
+                       <Badge
+                        className={cn(
+                          badgeVariants({ variant: statusVariant[expense.status] }),
+                          'whitespace-nowrap'
+                        )}
+                      >
+                        {expense.status}
+                      </Badge>
+                    </TableCell>
                     <TableCell className="font-medium">
                       {expense.description}
                     </TableCell>
