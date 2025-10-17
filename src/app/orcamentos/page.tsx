@@ -128,8 +128,12 @@ export default function OrcamentosPage() {
       <EstimatesChart estimates={estimates} />
 
       <Card>
-        <CardHeader>
+        <CardHeader className="flex flex-row items-center justify-between">
            <CardTitle>Todos os Orçamentos</CardTitle>
+           <Button onClick={() => setIsAddDialogOpen(true)} size="sm">
+             <PlusCircle className="mr-2 h-4 w-4" />
+             Novo Orçamento
+           </Button>
         </CardHeader>
         <CardContent className="pt-0">
           <Table>
