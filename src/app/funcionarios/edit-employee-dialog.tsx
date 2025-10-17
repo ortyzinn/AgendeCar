@@ -28,6 +28,9 @@ const formSchema = z.object({
   specialty: z.string().min(1, 'Especialidade é obrigatória.'),
   phone: z.string().min(1, 'Telefone é obrigatório.'),
   email: z.string().email('Email inválido.'),
+  cpf: z.string().min(1, 'CPF é obrigatório.'),
+  age: z.coerce.number().int().positive('Idade deve ser um número positivo.'),
+  birthDate: z.string().min(1, 'Data de nascimento é obrigatória.'),
 });
 
 type EditEmployeeFormValues = z.infer<typeof formSchema>;
@@ -50,6 +53,9 @@ export function EditEmployeeDialog({
       specialty: employee.specialty,
       phone: employee.phone,
       email: employee.email,
+      cpf: employee.cpf,
+      age: employee.age,
+      birthDate: employee.birthDate,
     },
   });
 
@@ -63,7 +69,7 @@ export function EditEmployeeDialog({
 
   return (
     <Dialog open={!!employee} onOpenChange={(isOpen) => !isOpen && onClose()}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Editar Funcionário</DialogTitle>
         </DialogHeader>
@@ -95,32 +101,75 @@ export function EditEmployeeDialog({
                 </FormItem>
               )}
             />
-            <FormField
-              control={form.control}
-              name="phone"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Telefone</FormLabel>
-                  <FormControl>
-                    <Input {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="phone"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Telefone</FormLabel>
+                    <FormControl>
+                      <Input {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+               <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Email</FormLabel>
+                    <FormControl>
+                      <Input type="email" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
              <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Email</FormLabel>
-                  <FormControl>
-                    <Input type="email" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+                control={form.control}
+                name="cpf"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>CPF</FormLabel>
+                    <FormControl>
+                      <Input {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+             <div className="grid grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="age"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Idade</FormLabel>
+                      <FormControl>
+                        <Input type="number" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="birthDate"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Data de Nascimento</FormLabel>
+                      <FormControl>
+                        <Input type="date" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+            </div>
             <DialogFooter>
               <DialogClose asChild>
                 <Button type="button" variant="secondary">

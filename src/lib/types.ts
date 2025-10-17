@@ -57,6 +57,9 @@ export interface Employee {
   email: string;
   avatarUrl: string;
   imageHint: string;
+  cpf: string;
+  age: number;
+  birthDate: string;
 }
 
 export interface Service {

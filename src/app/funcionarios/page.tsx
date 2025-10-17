@@ -137,6 +137,9 @@ export default function FuncionariosPage() {
               <div className="mt-4 flex flex-col items-center gap-1 text-sm text-muted-foreground">
                 <span>{employee.phone}</span>
                 <span>{employee.email}</span>
+                <span className="text-xs">CPF: {employee.cpf}</span>
+                <span className="text-xs">Idade: {employee.age}</span>
+                 <span className="text-xs">Nascimento: {new Date(employee.birthDate).toLocaleDateString('pt-BR', { timeZone: 'UTC'})}</span>
               </div>
             </CardContent>
           </Card>

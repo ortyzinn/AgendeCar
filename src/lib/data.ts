@@ -186,6 +186,9 @@ export const employees: Employee[] = [
     email: 'ana.silva@agendecar.com',
     avatarUrl: employeeImages['employee-1']?.url,
     imageHint: employeeImages['employee-1']?.hint,
+    cpf: '123.456.789-00',
+    age: 28,
+    birthDate: '1996-05-15',
   },
   {
     id: 'FUNC-002',
@@ -195,6 +198,9 @@ export const employees: Employee[] = [
     email: 'carlos.souza@agendecar.com',
     avatarUrl: employeeImages['employee-2']?.url,
     imageHint: employeeImages['employee-2']?.hint,
+    cpf: '987.654.321-11',
+    age: 35,
+    birthDate: '1989-10-20',
   },
   {
     id: 'FUNC-003',
@@ -204,6 +210,9 @@ export const employees: Employee[] = [
     email: 'bruno.lima@agendecar.com',
     avatarUrl: employeeImages['employee-3']?.url,
     imageHint: employeeImages['employee-3']?.hint,
+    cpf: '111.222.333-44',
+    age: 42,
+    birthDate: '1982-01-30',
   },
   {
     id: 'FUNC-004',
@@ -213,6 +222,9 @@ export const employees: Employee[] = [
     email: 'mariana.costa@agendecar.com',
     avatarUrl: employeeImages['employee-4']?.url,
     imageHint: employeeImages['employee-4']?.hint,
+    cpf: '444.555.666-77',
+    age: 25,
+    birthDate: '1999-03-25',
   },
 ];
 
