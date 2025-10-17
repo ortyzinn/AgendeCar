@@ -16,6 +16,7 @@ export interface Appointment {
   professional: string;
   status: AppointmentStatus;
   value: number;
+  estimatedTime?: string;
 }
 
 export interface Estimate {
@@ -26,6 +27,7 @@ export interface Estimate {
   professional: string;
   value: number;
   dateTime: Date;
+  estimatedTime?: string;
 }
 
 export interface CompletedJob {

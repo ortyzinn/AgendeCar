@@ -67,12 +67,7 @@ export function SelectedDayAppointments({
                 <p className="text-sm text-muted-foreground">{app.services.join(', ')}</p>
               </div>
               <div className="ml-auto flex flex-col items-end gap-1">
-                <p className="font-medium">
-                  {app.dateTime.toLocaleTimeString('pt-BR', {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}
-                </p>
+                
                 <Badge
                   className={cn(
                     badgeVariants({ variant: statusColors[app.status] }),

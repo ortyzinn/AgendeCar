@@ -231,7 +231,6 @@ export default function AgendamentosPage() {
                 <TableHead>Serviços</TableHead>
                 <TableHead>Veículo</TableHead>
                 <TableHead>Data</TableHead>
-                <TableHead>Hora</TableHead>
                 <TableHead>Profissional</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>
@@ -251,11 +250,6 @@ export default function AgendamentosPage() {
                     <TableCell>
                       {app.dateTime.toLocaleDateString('pt-BR', {
                         dateStyle: 'short',
-                      })}
-                    </TableCell>
-                    <TableCell>
-                      {app.dateTime.toLocaleTimeString('pt-BR', {
-                        timeStyle: 'short',
                       })}
                     </TableCell>
                     <TableCell>{app.professional}</TableCell>

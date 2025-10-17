@@ -41,7 +41,6 @@ const formSchema = z.object({
   services: z.array(z.string()).min(1, 'Selecione pelo menos um serviço.'),
   vehicle: z.string().min(1, 'Veículo é obrigatório.'),
   date: z.string().min(1, 'Data é obrigatória.'),
-  time: z.string().min(1, 'Hora é obrigatória.'),
   professional: z.string().min(1, 'Profissional é obrigatório.'),
   value: z.coerce.number().min(0, 'O valor deve ser positivo.'),
   estimatedTime: z.string().optional(),
@@ -86,7 +85,6 @@ export function EditEstimateDialog({
       services: estimate.services,
       vehicle: estimate.vehicle,
       date: format(estimate.dateTime, 'yyyy-MM-dd'),
-      time: format(estimate.dateTime, 'HH:mm'),
       professional: estimate.professional,
       value: estimate.value,
       estimatedTime: formatTime(totalMinutes),
@@ -116,7 +114,8 @@ export function EditEstimateDialog({
 
   const onSubmit = (values: EditEstimateFormValues) => {
     const [year, month, day] = values.date.split('-').map(Number);
-    const [hours, minutes] = values.time.split(':').map(Number);
+    const hours = 0;
+    const minutes = 0;
 
     const updatedEstimate: Estimate = {
       ...estimate,
@@ -212,7 +211,7 @@ export function EditEstimateDialog({
                 </FormItem>
               )}
             />
-            <div className="grid grid-cols-2 gap-4">
+            
               <FormField
                 control={form.control}
                 name="date"
@@ -226,20 +225,7 @@ export function EditEstimateDialog({
                   </FormItem>
                 )}
               />
-              <FormField
-                control={form.control}
-                name="time"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Hora</FormLabel>
-                    <FormControl>
-                      <Input type="time" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
+              
             <FormField
               control={form.control}
               name="professional"

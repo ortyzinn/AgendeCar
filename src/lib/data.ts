@@ -27,6 +27,7 @@ export const appointments: Appointment[] = [
     professional: 'Ana Silva',
     status: 'Em Andamento',
     value: 450,
+    estimatedTime: '4 horas',
   },
   {
     id: 'APP-002',
@@ -37,6 +38,7 @@ export const appointments: Appointment[] = [
     professional: 'Carlos Souza',
     status: 'Aguardando',
     value: 120,
+    estimatedTime: '1 hora 30 min',
   },
   {
     id: 'APP-003',
@@ -47,6 +49,7 @@ export const appointments: Appointment[] = [
     professional: 'Ana Silva',
     status: 'Em Andamento',
     value: 250,
+    estimatedTime: '3 horas',
   },
   {
     id: 'APP-004',
@@ -57,6 +60,7 @@ export const appointments: Appointment[] = [
     professional: 'Bruno Lima',
     status: 'Aguardando',
     value: 1200,
+    estimatedTime: '8 horas',
   },
   {
     id: 'APP-005',
@@ -67,6 +71,7 @@ export const appointments: Appointment[] = [
     professional: 'Carlos Souza',
     status: 'Finalizado',
     value: 80,
+    estimatedTime: '1 hora',
   },
   {
     id: 'APP-006',
@@ -77,6 +82,7 @@ export const appointments: Appointment[] = [
     professional: 'Mariana Costa',
     status: 'Aguardando',
     value: 100,
+    estimatedTime: '1 hora',
   },
    {
     id: 'APP-007',
@@ -86,7 +92,8 @@ export const appointments: Appointment[] = [
     value: 450,
     dateTime: new Date(new Date().setDate(new Date().getDate() - 5)),
     professional: 'Ana Silva',
-    status: 'Finalizado'
+    status: 'Finalizado',
+    estimatedTime: '4 horas',
   },
   {
     id: 'APP-008',
@@ -97,6 +104,7 @@ export const appointments: Appointment[] = [
     professional: 'Ana Silva',
     status: 'Finalizado',
     value: 180,
+    estimatedTime: '1 hora 15 min',
   },
 ];
 
@@ -109,6 +117,7 @@ export const estimates: Estimate[] = [
     professional: 'Ana Silva',
     value: 90,
     dateTime: new Date(new Date().setHours(10, 0, 0, 0)),
+    estimatedTime: '45 min',
   },
   {
     id: 'ORC-003',
@@ -118,6 +127,7 @@ export const estimates: Estimate[] = [
     professional: 'Carlos Souza',
     value: 150,
     dateTime: new Date(new Date().setHours(15, 0, 0, 0)),
+    estimatedTime: '1 hora',
   },
 ];
 

@@ -40,7 +40,6 @@ const formSchema = z.object({
   vehicle: z.string().min(1, 'Veículo é obrigatório.'),
   services: z.array(z.string()).min(1, 'Selecione pelo menos um serviço.'),
   date: z.string().min(1, 'Data é obrigatória.'),
-  time: z.string().min(1, 'Hora é obrigatória.'),
   professional: z.string().min(1, 'Profissional é obrigatório.'),
   value: z.coerce.number().min(0, 'O valor deve ser positivo.'),
   estimatedTime: z.string().optional(),
@@ -80,7 +79,6 @@ export function AddEstimateDialog({
       vehicle: '',
       services: [],
       date: '',
-      time: '',
       professional: '',
       value: 0,
       estimatedTime: '0 min',
@@ -111,7 +109,8 @@ export function AddEstimateDialog({
 
   const onSubmit = (values: NewEstimateFormValues) => {
     const [year, month, day] = values.date.split('-').map(Number);
-    const [hours, minutes] = values.time.split(':').map(Number);
+    const hours = 0;
+    const minutes = 0;
 
     const newEstimate: Omit<Estimate, 'id'> = {
       clientName: values.clientName,
@@ -212,7 +211,7 @@ export function AddEstimateDialog({
                 </FormItem>
               )}
             />
-            <div className="grid grid-cols-2 gap-4">
+           
               <FormField
                 control={form.control}
                 name="date"
@@ -226,20 +225,7 @@ export function AddEstimateDialog({
                   </FormItem>
                 )}
               />
-              <FormField
-                control={form.control}
-                name="time"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Hora</FormLabel>
-                    <FormControl>
-                      <Input type="time" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
+              
             <FormField
               control={form.control}
               name="professional"

@@ -133,7 +133,6 @@ export default function OrcamentosPage() {
                 <TableHead>Veículo</TableHead>
                 <TableHead>Serviços</TableHead>
                 <TableHead>Data</TableHead>
-                <TableHead>Hora</TableHead>
                 <TableHead>Profissional</TableHead>
                 <TableHead className="text-right">Valor</TableHead>
                 <TableHead>
@@ -152,11 +151,6 @@ export default function OrcamentosPage() {
                   <TableCell>
                     {est.dateTime.toLocaleDateString('pt-BR', {
                       dateStyle: 'short',
-                    })}
-                  </TableCell>
-                  <TableCell>
-                    {est.dateTime.toLocaleTimeString('pt-BR', {
-                      timeStyle: 'short',
                     })}
                   </TableCell>
                   <TableCell>{est.professional}</TableCell>

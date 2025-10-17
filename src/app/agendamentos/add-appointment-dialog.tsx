@@ -40,7 +40,6 @@ const formSchema = z.object({
   services: z.array(z.string()).min(1, 'Selecione pelo menos um serviço.'),
   vehicle: z.string().min(1, 'Veículo é obrigatório.'),
   date: z.string().min(1, 'Data é obrigatória.'),
-  time: z.string().min(1, 'Hora é obrigatória.'),
   professional: z.string().min(1, 'Profissional é obrigatório.'),
   status: z.enum(['Aguardando', 'Em Andamento', 'Finalizado']),
   value: z.coerce.number().min(0, 'O valor deve ser positivo.'),
@@ -80,7 +79,6 @@ export function AddAppointmentDialog({
       services: [],
       vehicle: '',
       date: '',
-      time: '',
       professional: '',
       status: 'Aguardando',
       value: 0,
@@ -112,7 +110,8 @@ export function AddAppointmentDialog({
 
   const onSubmit = (values: NewAppointmentFormValues) => {
     const [year, month, day] = values.date.split('-').map(Number);
-    const [hours, minutes] = values.time.split(':').map(Number);
+    const hours = 0;
+    const minutes = 0;
 
     const newAppointment: Omit<Appointment, 'id'> = {
       clientName: values.clientName,
@@ -213,7 +212,7 @@ export function AddAppointmentDialog({
                 </FormItem>
               )}
             />
-            <div className="grid grid-cols-2 gap-4">
+            
               <FormField
                 control={form.control}
                 name="date"
@@ -227,20 +226,7 @@ export function AddAppointmentDialog({
                   </FormItem>
                 )}
               />
-              <FormField
-                control={form.control}
-                name="time"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Hora</FormLabel>
-                    <FormControl>
-                      <Input type="time" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
+              
              <div className="grid grid-cols-2 gap-4">
               <FormField
                 control={form.control}
