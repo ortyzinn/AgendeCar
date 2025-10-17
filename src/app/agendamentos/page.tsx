@@ -110,10 +110,6 @@ export default function AgendamentosPage() {
     setForceRender(Math.random()); // force re-render
   };
   
-  const currentAppointments = appointments.filter(
-    (app) => app.status !== 'Finalizado'
-  );
-  
   const finishedCount = appointments.filter(
     (app) => app.status === 'Finalizado'
   ).length;
@@ -191,7 +187,7 @@ export default function AgendamentosPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {currentAppointments
+              {appointments
                 .sort((a, b) => b.dateTime.getTime() - a.dateTime.getTime())
                 .map((app) => (
                   <TableRow key={app.id}>
