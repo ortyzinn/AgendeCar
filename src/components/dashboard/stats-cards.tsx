@@ -19,23 +19,27 @@ export function StatsCards() {
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">
-            Lucro Estimado (Mês)
-          </CardTitle>
-          <TrendingUp className="h-6 w-6 text-accent" />
-        </CardHeader>
-        <CardContent>
-          <div className="text-2xl font-bold">
-            {totalRevenue.toLocaleString('pt-BR', {
-              style: 'currency',
-              currency: 'BRL',
-            })}
+        <div className="flex h-full items-center justify-between p-6">
+          <div>
+            <CardHeader className="p-0 pb-2">
+              <CardTitle className="text-sm font-medium">
+                Lucro Estimado (Mês)
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-0">
+              <div className="text-2xl font-bold">
+                {totalRevenue.toLocaleString('pt-BR', {
+                  style: 'currency',
+                  currency: 'BRL',
+                })}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Baseado nos serviços concluídos
+              </p>
+            </CardContent>
           </div>
-          <p className="text-xs text-muted-foreground">
-            Baseado nos serviços concluídos
-          </p>
-        </CardContent>
+          <TrendingUp className="h-6 w-6 text-accent" />
+        </div>
       </Card>
       <Card>
         <div className="flex h-full items-center justify-between p-6">
