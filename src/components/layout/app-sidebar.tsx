@@ -27,13 +27,13 @@ import Image from 'next/image';
 
 const menuItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/despesas', label: 'Despesas', icon: CreditCard },
   { href: '/agendamentos', label: 'Agendamentos', icon: Calendar },
   { href: '/orcamentos', label: 'Orçamentos', icon: FileText },
   { href: '/servicos', label: 'Serviços', icon: Wrench },
   { href: '/servicos-concluidos', label: 'Concluídos', icon: CheckCircle },
   { href: '/clientes', label: 'Clientes', icon: Users },
   { href: '/funcionarios', label: 'Funcionários', icon: Briefcase },
-  { href: '/despesas', label: 'Despesas', icon: CreditCard },
   { href: '/configuracoes', label: 'Configurações', icon: Settings },
 ];
 
