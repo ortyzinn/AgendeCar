@@ -231,6 +231,7 @@ export default function AgendamentosPage() {
                 <TableHead>Serviços</TableHead>
                 <TableHead>Veículo</TableHead>
                 <TableHead>Data</TableHead>
+                <TableHead>Tempo Estimado</TableHead>
                 <TableHead>Profissional</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>
@@ -252,6 +253,7 @@ export default function AgendamentosPage() {
                         dateStyle: 'short',
                       })}
                     </TableCell>
+                    <TableCell>{app.estimatedTime}</TableCell>
                     <TableCell>{app.professional}</TableCell>
                     <TableCell>
                       <Badge

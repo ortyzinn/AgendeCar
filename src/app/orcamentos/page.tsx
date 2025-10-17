@@ -94,6 +94,7 @@ export default function OrcamentosPage() {
       professional: estimate.professional,
       status: 'Aguardando' as const,
       value: estimate.value,
+      estimatedTime: estimate.estimatedTime,
     };
     appointments.unshift(newAppointment);
 
@@ -133,6 +134,7 @@ export default function OrcamentosPage() {
                 <TableHead>Veículo</TableHead>
                 <TableHead>Serviços</TableHead>
                 <TableHead>Data</TableHead>
+                <TableHead>Tempo Estimado</TableHead>
                 <TableHead>Profissional</TableHead>
                 <TableHead className="text-right">Valor</TableHead>
                 <TableHead>
@@ -153,6 +155,7 @@ export default function OrcamentosPage() {
                       dateStyle: 'short',
                     })}
                   </TableCell>
+                  <TableCell>{est.estimatedTime}</TableCell>
                   <TableCell>{est.professional}</TableCell>
                   <TableCell className="text-right">
                     {est.value.toLocaleString('pt-BR', {
