@@ -211,7 +211,7 @@ export default function DespesasPage() {
               <br />
               Pagas
             </CardTitle>
-            <CalendarDays className="h-6 w-6 text-purple-500" />
+            <DollarSign className="h-6 w-6 text-green-500" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
