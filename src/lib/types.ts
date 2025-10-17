@@ -5,6 +5,8 @@ export type AppointmentStatus =
 
 export type EstimateStatus = 'Em análise' | 'Aprovado' | 'Recusado';
 
+export type ExpenseStatus = 'Pago' | 'Vencido';
+
 export interface Appointment {
   id: string;
   clientName: string;
@@ -61,4 +63,13 @@ export interface Service {
   professional: string;
   value: number;
   averageTime: string;
+}
+
+export interface Expense {
+    id: string;
+    status: ExpenseStatus;
+    description: string;
+    category: string;
+    date: string;
+    value: number;
 }

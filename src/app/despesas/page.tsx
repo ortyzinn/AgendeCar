@@ -27,28 +27,84 @@ import {
 import { useState } from 'react';
 import { Badge, badgeVariants } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import type { Expense, ExpenseStatus } from '@/lib/types';
+import { AddExpenseDialog } from './add-expense-dialog';
+import { EditExpenseDialog } from './edit-expense-dialog';
+import { DeleteConfirmationDialog } from './delete-confirmation-dialog';
 
-type ExpenseStatus = 'Pago' | 'Vencido';
-
-const statusVariant: Record<
-  ExpenseStatus,
-  'success' | 'destructive'
-> = {
+const statusVariant: Record<ExpenseStatus, 'success' | 'destructive'> = {
   Pago: 'success',
   Vencido: 'destructive',
 };
 
-
 // Mock data - replace with your actual data fetching
-const expenses = [
-    { id: 'DESP-001', status: 'Pago' as ExpenseStatus, description: 'Compra de cera automotiva', category: 'Produtos', date: '2024-07-28', value: 150.75 },
-    { id: 'DESP-002', status: 'Vencido' as ExpenseStatus, description: 'Conta de luz', category: 'Contas Fixas', date: '2024-07-25', value: 320.50 },
-    { id: 'DESP-003', status: 'Pago' as ExpenseStatus, description: 'Manutenção do compressor', category: 'Manutenção', date: '2024-07-22', value: 450.00 },
+const initialExpenses: Expense[] = [
+  {
+    id: 'DESP-001',
+    status: 'Pago',
+    description: 'Compra de cera automotiva',
+    category: 'Produtos',
+    date: '2024-07-28',
+    value: 150.75,
+  },
+  {
+    id: 'DESP-002',
+    status: 'Vencido',
+    description: 'Conta de luz',
+    category: 'Contas Fixas',
+    date: '2024-07-25',
+    value: 320.5,
+  },
+  {
+    id: 'DESP-003',
+    status: 'Pago',
+    description: 'Manutenção do compressor',
+    category: 'Manutenção',
+    date: '2024-07-22',
+    value: 450.0,
+  },
 ];
 
 export default function DespesasPage() {
-    const [_, setForceRender] = useState(0);
+  const [expenses, setExpenses] = useState<Expense[]>(initialExpenses);
+  const [expenseToEdit, setExpenseToEdit] = useState<Expense | undefined>(
+    undefined
+  );
+  const [expenseToDelete, setExpenseToDelete] = useState<Expense | undefined>(
+    undefined
+  );
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
 
+  const handleEdit = (expense: Expense) => {
+    setExpenseToEdit(expense);
+  };
+
+  const handleCloseEdit = () => {
+    setExpenseToEdit(undefined);
+  };
+
+  const handleSaveEdit = (updatedExpense: Expense) => {
+    setExpenses((prev) =>
+      prev.map((e) => (e.id === updatedExpense.id ? updatedExpense : e))
+    );
+    handleCloseEdit();
+  };
+
+  const handleSaveNew = (newExpense: Omit<Expense, 'id'>) => {
+    const newId = `DESP-${String(expenses.length + 1).padStart(3, '0')}`;
+    setExpenses((prev) => [{ id: newId, ...newExpense }, ...prev]);
+    setIsAddDialogOpen(false);
+  };
+
+  const handleDelete = (expense: Expense) => {
+    setExpenseToDelete(expense);
+  };
+
+  const handleConfirmDelete = () => {
+    if (!expenseToDelete) return;
+    setExpenses((prev) => prev.filter((e) => e.id !== expenseToDelete.id));
+    setExpenseToDelete(undefined);
+  };
 
   return (
     <>
@@ -60,7 +116,7 @@ export default function DespesasPage() {
               Gerencie todas as suas despesas aqui.
             </CardDescription>
           </div>
-          <Button onClick={() => alert('Abrir dialog de nova despesa')}>
+          <Button onClick={() => setIsAddDialogOpen(true)}>
             <PlusCircle className="mr-2 h-4 w-4" />
             Nova Despesa
           </Button>
@@ -81,11 +137,14 @@ export default function DespesasPage() {
             </TableHeader>
             <TableBody>
               {expenses
-                .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+                .sort(
+                  (a, b) =>
+                    new Date(b.date).getTime() - new Date(a.date).getTime()
+                )
                 .map((expense) => (
                   <TableRow key={expense.id}>
                     <TableCell>
-                       <Badge
+                      <Badge
                         className={cn(
                           badgeVariants({ variant: statusVariant[expense.status] }),
                           'whitespace-nowrap'
@@ -98,11 +157,13 @@ export default function DespesasPage() {
                       {expense.description}
                     </TableCell>
                     <TableCell>{expense.category}</TableCell>
-                     <TableCell>
-                      {new Date(expense.date).toLocaleDateString('pt-BR', {timeZone: 'UTC'})}
+                    <TableCell>
+                      {new Date(expense.date).toLocaleDateString('pt-BR', {
+                        timeZone: 'UTC',
+                      })}
                     </TableCell>
                     <TableCell className="text-right">
-                       {expense.value.toLocaleString('pt-BR', {
+                      {expense.value.toLocaleString('pt-BR', {
                         style: 'currency',
                         currency: 'BRL',
                       })}
@@ -121,10 +182,13 @@ export default function DespesasPage() {
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuLabel>Ações</DropdownMenuLabel>
-                          <DropdownMenuItem onSelect={() => alert(`Editar ${expense.id}`)}>
+                          <DropdownMenuItem onSelect={() => handleEdit(expense)}>
                             Editar
                           </DropdownMenuItem>
-                          <DropdownMenuItem onSelect={() => alert(`Excluir ${expense.id}`)} className="text-destructive">
+                          <DropdownMenuItem
+                            onSelect={() => handleDelete(expense)}
+                            className="text-destructive"
+                          >
                             Excluir
                           </DropdownMenuItem>
                         </DropdownMenuContent>
@@ -136,6 +200,29 @@ export default function DespesasPage() {
           </Table>
         </CardContent>
       </Card>
+
+      <AddExpenseDialog
+        isOpen={isAddDialogOpen}
+        onSave={handleSaveNew}
+        onClose={() => setIsAddDialogOpen(false)}
+      />
+
+      {expenseToEdit && (
+        <EditExpenseDialog
+          expense={expenseToEdit}
+          onSave={handleSaveEdit}
+          onClose={handleCloseEdit}
+        />
+      )}
+
+      {expenseToDelete && (
+        <DeleteConfirmationDialog
+          isOpen={!!expenseToDelete}
+          onConfirm={handleConfirmDelete}
+          onCancel={() => setExpenseToDelete(undefined)}
+          itemName={expenseToDelete.description}
+        />
+      )}
     </>
   );
 }
