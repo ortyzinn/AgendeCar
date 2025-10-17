@@ -64,11 +64,11 @@ export default function AgendamentosPage() {
     Appointment | undefined
   >(undefined);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
-  
-  const [_, setForceRender] = useState(0);
-  const [statusFilter, setStatusFilter] = useState<AppointmentStatus | 'Todos'>('Todos');
-  const [sortOrder, setSortOrder] = useState<'recent' | 'oldest'>('recent');
 
+  const [_, setForceRender] = useState(0);
+  const [statusFilter, setStatusFilter] =
+    useState<AppointmentStatus | 'Todos'>('Todos');
+  const [sortOrder, setSortOrder] = useState<'recent' | 'oldest'>('recent');
 
   const handleEdit = (appointment: Appointment) => {
     setAppointmentToEdit(appointment);
@@ -77,8 +77,11 @@ export default function AgendamentosPage() {
   const handleCloseEdit = () => {
     setAppointmentToEdit(undefined);
   };
-  
-  const handleStatusChange = (appointment: Appointment, status: AppointmentStatus) => {
+
+  const handleStatusChange = (
+    appointment: Appointment,
+    status: AppointmentStatus
+  ) => {
     const index = appointments.findIndex((a) => a.id === appointment.id);
     if (index !== -1) {
       appointments[index].status = status;
@@ -92,29 +95,38 @@ export default function AgendamentosPage() {
       appointments[index] = updatedAppointment;
     }
     handleCloseEdit();
-    setForceRender(Math.random()); 
+    setForceRender(Math.random());
   };
 
-  const handleSaveNew = (newAppointment: Omit<Appointment, 'id'>) => {
-    const newId = `APP-${String(appointments.length + completedJobs.length + 1).padStart(3, '0')}`;
+  const handleSaveNew = (
+    newAppointment: Omit<Appointment, 'id'>,
+    clientData: { email?: string; phone?: string }
+  ) => {
+    const newId = `APP-${String(
+      appointments.length + completedJobs.length + 1
+    ).padStart(3, '0')}`;
     appointments.unshift({ id: newId, ...newAppointment });
 
     // Check if it's a new client, and if so, add to the clients list.
-    const clientExists = clients.some(c => c.name === newAppointment.clientName && c.vehicle === newAppointment.vehicle);
+    const clientExists = clients.some(
+      (c) =>
+        c.name === newAppointment.clientName &&
+        c.vehicle === newAppointment.vehicle
+    );
     if (!clientExists) {
-        const newClient: Client = {
-            id: `CLI-${String(clients.length + 1).padStart(3, '0')}`,
-            name: newAppointment.clientName,
-            phone: '', // Assuming phone/email is not captured in appointment form for new clients
-            email: '',
-            vehicle: newAppointment.vehicle,
-            plate: newAppointment.plate || '',
-        };
-        clients.unshift(newClient);
+      const newClient: Client = {
+        id: `CLI-${String(clients.length + 1).padStart(3, '0')}`,
+        name: newAppointment.clientName,
+        phone: clientData.phone || '',
+        email: clientData.email || '',
+        vehicle: newAppointment.vehicle,
+        plate: newAppointment.plate || '',
+      };
+      clients.unshift(newClient);
     }
-    
+
     setIsAddDialogOpen(false);
-    setForceRender(Math.random()); 
+    setForceRender(Math.random());
   };
 
   const handleDelete = (appointment: Appointment) => {
@@ -123,14 +135,16 @@ export default function AgendamentosPage() {
 
   const handleConfirmDelete = () => {
     if (!appointmentToDelete) return;
-    const index = appointments.findIndex((a) => a.id === appointmentToDelete.id);
+    const index = appointments.findIndex(
+      (a) => a.id === appointmentToDelete.id
+    );
     if (index !== -1) {
       appointments.splice(index, 1);
     }
     setAppointmentToDelete(undefined);
-    setForceRender(Math.random()); 
+    setForceRender(Math.random());
   };
-  
+
   const finishedCount = appointments.filter(
     (app) => app.status === 'Finalizado'
   ).length;
@@ -142,7 +156,7 @@ export default function AgendamentosPage() {
   ).length;
 
   const filteredAppointments = appointments
-    .filter(app => statusFilter === 'Todos' || app.status === statusFilter)
+    .filter((app) => statusFilter === 'Todos' || app.status === statusFilter)
     .sort((a, b) => {
       if (sortOrder === 'recent') {
         return b.dateTime.getTime() - a.dateTime.getTime();
@@ -154,7 +168,7 @@ export default function AgendamentosPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-row items-center justify-between">
-        <div className='flex items-center gap-4'>
+        <div className="flex items-center gap-4">
           <Calendar className="h-8 w-8 text-primary drop-shadow-[0_0_0.3rem_hsl(var(--primary))]" />
           <div>
             <h1 className="text-3xl font-bold tracking-tight">Agendamentos</h1>
@@ -169,10 +183,12 @@ export default function AgendamentosPage() {
         </Button>
       </div>
 
-       <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-3">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Serviços Finalizados</CardTitle>
+            <CardTitle className="text-sm font-medium">
+              Serviços Finalizados
+            </CardTitle>
             <CircleCheckBig className="h-6 w-6 text-green-500" />
           </CardHeader>
           <CardContent>
@@ -181,7 +197,9 @@ export default function AgendamentosPage() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Serviços em Andamento</CardTitle>
+            <CardTitle className="text-sm font-medium">
+              Serviços em Andamento
+            </CardTitle>
             <Wrench className="h-6 w-6 text-yellow-500" />
           </CardHeader>
           <CardContent>
@@ -190,7 +208,9 @@ export default function AgendamentosPage() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Serviços na Espera</CardTitle>
+            <CardTitle className="text-sm font-medium">
+              Serviços na Espera
+            </CardTitle>
             <Clock className="h-6 w-6 text-red-500" />
           </CardHeader>
           <CardContent>
@@ -202,7 +222,7 @@ export default function AgendamentosPage() {
       <Card>
         <CardHeader>
           <div className="flex items-center justify-end gap-2">
-             <DropdownMenu>
+            <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="sm" className="h-8 gap-1">
                   <Filter className="h-3.5 w-3.5" />
@@ -214,10 +234,30 @@ export default function AgendamentosPage() {
               <DropdownMenuContent align="end">
                 <DropdownMenuLabel>Status</DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuCheckboxItem checked={statusFilter === 'Todos'} onSelect={() => setStatusFilter('Todos')}>Todos</DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem checked={statusFilter === 'Aguardando'} onSelect={() => setStatusFilter('Aguardando')}>Aguardando</DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem checked={statusFilter === 'Em Andamento'} onSelect={() => setStatusFilter('Em Andamento')}>Em Andamento</DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem checked={statusFilter === 'Finalizado'} onSelect={() => setStatusFilter('Finalizado')}>Finalizado</DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem
+                  checked={statusFilter === 'Todos'}
+                  onSelect={() => setStatusFilter('Todos')}
+                >
+                  Todos
+                </DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem
+                  checked={statusFilter === 'Aguardando'}
+                  onSelect={() => setStatusFilter('Aguardando')}
+                >
+                  Aguardando
+                </DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem
+                  checked={statusFilter === 'Em Andamento'}
+                  onSelect={() => setStatusFilter('Em Andamento')}
+                >
+                  Em Andamento
+                </DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem
+                  checked={statusFilter === 'Finalizado'}
+                  onSelect={() => setStatusFilter('Finalizado')}
+                >
+                  Finalizado
+                </DropdownMenuCheckboxItem>
               </DropdownMenuContent>
             </DropdownMenu>
             <DropdownMenu>
@@ -232,8 +272,18 @@ export default function AgendamentosPage() {
               <DropdownMenuContent align="end">
                 <DropdownMenuLabel>Ordenar por</DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuCheckboxItem checked={sortOrder === 'recent'} onSelect={() => setSortOrder('recent')}>Mais Recente</DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem checked={sortOrder === 'oldest'} onSelect={() => setSortOrder('oldest')}>Mais Antigo</DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem
+                  checked={sortOrder === 'recent'}
+                  onSelect={() => setSortOrder('recent')}
+                >
+                  Mais Recente
+                </DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem
+                  checked={sortOrder === 'oldest'}
+                  onSelect={() => setSortOrder('oldest')}
+                >
+                  Mais Antigo
+                </DropdownMenuCheckboxItem>
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
@@ -256,76 +306,90 @@ export default function AgendamentosPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredAppointments
-                .map((app) => (
-                  <TableRow key={app.id}>
-                    <TableCell className="font-medium">
-                      {app.clientName}
-                    </TableCell>
-                    <TableCell>{app.services.join(', ')}</TableCell>
-                    <TableCell>{app.vehicle}</TableCell>
-                    <TableCell>{app.plate}</TableCell>
-                    <TableCell>
-                      {app.dateTime.toLocaleString('pt-BR', {
-                        dateStyle: 'short',
-                        timeStyle: 'short',
-                      })}
-                    </TableCell>
-                    <TableCell>{app.estimatedTime}</TableCell>
-                    <TableCell>{app.professional}</TableCell>
-                    <TableCell>
-                      <Badge
-                        className={cn(
-                          badgeVariants({ variant: statusVariant[app.status] }),
-                          'whitespace-nowrap'
-                        )}
-                      >
-                        {app.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button
-                            aria-haspopup="true"
-                            size="icon"
-                            variant="ghost"
-                          >
-                            <MoreHorizontal className="h-4 w-4" />
-                            <span className="sr-only">Toggle menu</span>
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuLabel>Ações</DropdownMenuLabel>
-                          <DropdownMenuItem onSelect={() => handleEdit(app)}>
-                            Editar
-                          </DropdownMenuItem>
-                           <DropdownMenuSub>
-                            <DropdownMenuSubTrigger>
-                              Alterar Status
-                            </DropdownMenuSubTrigger>
-                            <DropdownMenuPortal>
-                              <DropdownMenuSubContent>
-                                <DropdownMenuItem onSelect={() => handleStatusChange(app, 'Aguardando')}>
-                                  Aguardando
-                                </DropdownMenuItem>
-                                <DropdownMenuItem onSelect={() => handleStatusChange(app, 'Em Andamento')}>
-                                  Em Andamento
-                                </DropdownMenuItem>
-                                <DropdownMenuItem onSelect={() => handleStatusChange(app, 'Finalizado')}>
-                                  Finalizado
-                                </DropdownMenuItem>
-                              </DropdownMenuSubContent>
-                            </DropdownMenuPortal>
-                          </DropdownMenuSub>
-                          <DropdownMenuItem onSelect={() => handleDelete(app)} className="text-destructive">
-                            Excluir
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
-                  </TableRow>
-                ))}
+              {filteredAppointments.map((app) => (
+                <TableRow key={app.id}>
+                  <TableCell className="font-medium">
+                    {app.clientName}
+                  </TableCell>
+                  <TableCell>{app.services.join(', ')}</TableCell>
+                  <TableCell>{app.vehicle}</TableCell>
+                  <TableCell>{app.plate}</TableCell>
+                  <TableCell>
+                    {app.dateTime.toLocaleString('pt-BR', {
+                      dateStyle: 'short',
+                      timeStyle: 'short',
+                    })}
+                  </TableCell>
+                  <TableCell>{app.estimatedTime}</TableCell>
+                  <TableCell>{app.professional}</TableCell>
+                  <TableCell>
+                    <Badge
+                      className={cn(
+                        badgeVariants({ variant: statusVariant[app.status] }),
+                        'whitespace-nowrap'
+                      )}
+                    >
+                      {app.status}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button
+                          aria-haspopup="true"
+                          size="icon"
+                          variant="ghost"
+                        >
+                          <MoreHorizontal className="h-4 w-4" />
+                          <span className="sr-only">Toggle menu</span>
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuLabel>Ações</DropdownMenuLabel>
+                        <DropdownMenuItem onSelect={() => handleEdit(app)}>
+                          Editar
+                        </DropdownMenuItem>
+                        <DropdownMenuSub>
+                          <DropdownMenuSubTrigger>
+                            Alterar Status
+                          </DropdownMenuSubTrigger>
+                          <DropdownMenuPortal>
+                            <DropdownMenuSubContent>
+                              <DropdownMenuItem
+                                onSelect={() =>
+                                  handleStatusChange(app, 'Aguardando')
+                                }
+                              >
+                                Aguardando
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onSelect={() =>
+                                  handleStatusChange(app, 'Em Andamento')
+                                }
+                              >
+                                Em Andamento
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onSelect={() =>
+                                  handleStatusChange(app, 'Finalizado')
+                                }
+                              >
+                                Finalizado
+                              </DropdownMenuItem>
+                            </DropdownMenuSubContent>
+                          </DropdownMenuPortal>
+                        </DropdownMenuSub>
+                        <DropdownMenuItem
+                          onSelect={() => handleDelete(app)}
+                          className="text-destructive"
+                        >
+                          Excluir
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </TableCell>
+                </TableRow>
+              ))}
             </TableBody>
           </Table>
         </CardContent>
@@ -337,12 +401,12 @@ export default function AgendamentosPage() {
           onClose={handleCloseEdit}
         />
       )}
-       <AddAppointmentDialog
+      <AddAppointmentDialog
         isOpen={isAddDialogOpen}
         onSave={handleSaveNew}
         onClose={() => setIsAddDialogOpen(false)}
       />
-       {appointmentToDelete && (
+      {appointmentToDelete && (
         <DeleteConfirmationDialog
           isOpen={!!appointmentToDelete}
           onConfirm={handleConfirmDelete}

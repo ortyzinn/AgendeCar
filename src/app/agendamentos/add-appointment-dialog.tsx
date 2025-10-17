@@ -70,7 +70,10 @@ type NewAppointmentFormValues = z.infer<typeof formSchema>;
 
 interface AddAppointmentDialogProps {
   isOpen: boolean;
-  onSave: (newAppointment: Omit<Appointment, 'id'>) => void;
+  onSave: (
+    newAppointment: Omit<Appointment, 'id'>,
+    clientData: { email?: string; phone?: string }
+  ) => void;
   onClose: () => void;
   initialClient?: Client | null;
 }
@@ -101,8 +104,8 @@ export function AddAppointmentDialog({
     resolver: zodResolver(formSchema),
     defaultValues: {
       clientName: initialClient?.name ?? '',
-      email: '',
-      phone: '',
+      email: initialClient?.email ?? '',
+      phone: initialClient?.phone ?? '',
       plate: initialClient?.plate ?? '',
       services: [],
       vehicle: initialClient?.vehicle ?? '',
@@ -115,17 +118,35 @@ export function AddAppointmentDialog({
       clientId: initialClient?.id ?? undefined,
     },
   });
-  
+
   useEffect(() => {
     if (initialClient) {
       form.setValue('clientId', initialClient.id);
       form.setValue('clientName', initialClient.name);
       form.setValue('vehicle', initialClient.vehicle);
       form.setValue('plate', initialClient.plate);
+      form.setValue('email', initialClient.email);
+      form.setValue('phone', initialClient.phone);
       setIsNewClient(false);
+    } else {
+        form.reset({
+            clientName: '',
+            email: '',
+            phone: '',
+            plate: '',
+            services: [],
+            vehicle: '',
+            date: '',
+            time: '09:00',
+            professional: '',
+            status: 'Aguardando',
+            value: 0,
+            estimatedTime: '0 min',
+            clientId: undefined,
+        });
+        setIsNewClient(true);
     }
-  }, [initialClient, form]);
-
+  }, [initialClient, form, isOpen]);
 
   const selectedServices = useWatch({
     control: form.control,
@@ -163,20 +184,23 @@ export function AddAppointmentDialog({
       dateTime: new Date(year, month - 1, day, hours, minutes),
       estimatedTime: values.estimatedTime,
     };
-    onSave(newAppointment);
+    onSave(newAppointment, { email: values.email, phone: values.phone });
     form.reset();
     setStep(1);
     setIsNewClient(true);
   };
 
   const handleNext = async () => {
-    const isValid = await form.trigger([
+    const fieldsToValidate: (keyof NewAppointmentFormValues)[] = [
       'clientName',
       'vehicle',
-      'email',
-      'phone',
       'plate',
-    ]);
+    ];
+    if (isNewClient) {
+      fieldsToValidate.push('email', 'phone');
+    }
+    const isValid = await form.trigger(fieldsToValidate);
+
     if (isValid) {
       setStep(2);
     }
@@ -194,6 +218,19 @@ export function AddAppointmentDialog({
       setIsNewClient(true);
     }, 200);
   };
+  
+   const handleClientSelect = (clientId: string) => {
+    const client = clients.find((c) => c.id === clientId);
+    if (client) {
+      form.setValue('clientId', client.id);
+      form.setValue('clientName', client.name);
+      form.setValue('vehicle', client.vehicle);
+      form.setValue('plate', client.plate);
+      form.setValue('email', client.email);
+      form.setValue('phone', client.phone);
+    }
+  };
+
 
   return (
     <Dialog open={isOpen} onOpenChange={(isOpen) => !isOpen && handleClose()}>
@@ -209,7 +246,22 @@ export function AddAppointmentDialog({
                   <Checkbox
                     id="new-client-checkbox"
                     checked={isNewClient}
-                    onCheckedChange={(checked) => setIsNewClient(!!checked)}
+                    onCheckedChange={(checked) => {
+                      const isChecked = !!checked;
+                      setIsNewClient(isChecked);
+                      if (!isChecked) {
+                        // Reset client fields when switching to existing client
+                         form.reset({
+                           ...form.getValues(),
+                           clientId: undefined,
+                           clientName: '',
+                           vehicle: '',
+                           plate: '',
+                           email: '',
+                           phone: '',
+                         });
+                      }
+                    }}
                   />
                   <label
                     htmlFor="new-client-checkbox"
@@ -235,6 +287,34 @@ export function AddAppointmentDialog({
                       </FormItem>
                     )}
                   />
+                   <div className="grid grid-cols-2 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="phone"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Telefone</FormLabel>
+                          <FormControl>
+                            <Input {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="email"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Email</FormLabel>
+                          <FormControl>
+                            <Input {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
                   <div className="grid grid-cols-2 gap-4">
                     <FormField
                       control={form.control}
@@ -265,6 +345,7 @@ export function AddAppointmentDialog({
                   </div>
                 </>
               ) : (
+                <>
                 <FormField
                   control={form.control}
                   name="clientId"
@@ -295,21 +376,15 @@ export function AddAppointmentDialog({
                           <Command>
                             <CommandInput placeholder="Buscar cliente..." />
                             <CommandList>
-                              <CommandEmpty>Nenhum cliente encontrado.</CommandEmpty>
+                              <CommandEmpty>
+                                Nenhum cliente encontrado.
+                              </CommandEmpty>
                               <CommandGroup>
                                 {clients.map((client) => (
                                   <CommandItem
                                     value={client.name}
                                     key={client.id}
-                                    onSelect={() => {
-                                      form.setValue('clientId', client.id);
-                                      form.setValue(
-                                        'clientName',
-                                        client.name
-                                      );
-                                      form.setValue('vehicle', client.vehicle);
-                                      form.setValue('plate', client.plate);
-                                    }}
+                                    onSelect={() => handleClientSelect(client.id)}
                                   >
                                     <Check
                                       className={cn(
@@ -331,35 +406,36 @@ export function AddAppointmentDialog({
                     </FormItem>
                   )}
                 />
+                 <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="vehicle"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Veículo</FormLabel>
+                        <FormControl>
+                          <Input {...field} disabled />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="plate"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Placa do Veículo</FormLabel>
+                        <FormControl>
+                          <Input {...field} disabled />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                 </div>
+                </>
               )}
-
-              <FormField
-                control={form.control}
-                name="vehicle"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Veículo</FormLabel>
-                    <FormControl>
-                      <Input {...field} disabled={!isNewClient} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="plate"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Placa do Veículo</FormLabel>
-                    <FormControl>
-                      <Input {...field} disabled={!isNewClient} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
             </div>
 
             <div className={cn(step !== 2 && 'hidden', 'space-y-4')}>

@@ -76,11 +76,15 @@ export default function ClientesPage() {
     setForceRender(Math.random());
   };
   
-  const handleSaveNewAppointment = (newAppointment: Omit<Appointment, 'id'>) => {
-    const newId = `APP-${String(appointments.length + completedJobs.length + 1).padStart(3, '0')}`;
+  const handleSaveNewAppointment = (
+    newAppointment: Omit<Appointment, 'id'>
+  ) => {
+    const newId = `APP-${String(
+      appointments.length + completedJobs.length + 1
+    ).padStart(3, '0')}`;
     appointments.unshift({ id: newId, ...newAppointment });
     setIsAppointmentDialogOpen(false);
-    setForceRender(Math.random());
+    // You might want to refresh other parts of your app here
   };
 
 
@@ -219,7 +223,9 @@ export default function ClientesPage() {
       {isAppointmentDialogOpen && (
         <AddAppointmentDialog
           isOpen={isAppointmentDialogOpen}
-          onSave={handleSaveNewAppointment}
+          onSave={(newAppointment, clientData) =>
+            handleSaveNewAppointment(newAppointment)
+          }
           onClose={() => setIsAppointmentDialogOpen(false)}
           initialClient={selectedClientForAppointment}
         />
