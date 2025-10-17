@@ -3,9 +3,6 @@
 import {
   Card,
   CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
 } from '@/components/ui/card';
 import {
   Table,
@@ -17,7 +14,7 @@ import {
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { FileDown, Filter, CheckCircle } from 'lucide-react';
-import { appointments } from '@/lib/data';
+import { appointments, employees } from '@/lib/data';
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -31,6 +28,7 @@ import 'jspdf-autotable';
 import type { CompletedJob } from '@/lib/types';
 import { useAppContext } from '@/context/app-context';
 import { format } from 'date-fns';
+import { useState } from 'react';
 
 interface jsPDFWithAutoTable extends jsPDF {
   autoTable: (options: any) => jsPDF;
@@ -38,8 +36,11 @@ interface jsPDFWithAutoTable extends jsPDF {
 
 export default function ServicosConcluidosPage() {
   const { logoUrl, companyName } = useAppContext();
+  const [professionalFilter, setProfessionalFilter] = useState<string>('Todos');
 
-  const completedJobs = appointments
+  const allProfessionals = ['Todos', ...Array.from(new Set(employees.map(e => e.name)))];
+
+  const completedJobs: CompletedJob[] = appointments
     .filter((app) => app.status === 'Finalizado')
     .map((app) => ({
       id: app.id.replace('APP', 'JOB'),
@@ -51,12 +52,16 @@ export default function ServicosConcluidosPage() {
       professional: app.professional,
     }));
 
+  const filteredJobs = completedJobs.filter(job => 
+    professionalFilter === 'Todos' || job.professional === professionalFilter
+  );
+
   const generatePdf = () => {
     const doc = new jsPDF() as jsPDFWithAutoTable;
     const tableColumn = ["Cliente", "Serviço", "Profissional", "Data de Entrega", "Valor"];
     const tableRows: (string | number)[][] = [];
 
-    completedJobs.forEach(job => {
+    filteredJobs.forEach(job => {
       const jobData = [
         job.clientName,
         job.service,
@@ -67,7 +72,7 @@ export default function ServicosConcluidosPage() {
       tableRows.push(jobData);
     });
     
-    const totalValue = completedJobs.reduce((sum, job) => sum + job.value, 0);
+    const totalValue = filteredJobs.reduce((sum, job) => sum + job.value, 0);
 
     const addHeader = () => {
       if (logoUrl) {
@@ -78,12 +83,14 @@ export default function ServicosConcluidosPage() {
           img.onload = () => {
             const canvas = document.createElement('canvas');
             const ctx = canvas.getContext('2d');
-            canvas.width = img.width;
-            canvas.height = img.height;
-            ctx?.drawImage(img, 0, 0);
-            const dataUrl = canvas.toDataURL('image/png');
-             doc.addImage(dataUrl, 'PNG', 14, 12, 30, 15);
-             addContent();
+            if (ctx) {
+              canvas.width = img.width;
+              canvas.height = img.height;
+              ctx.drawImage(img, 0, 0);
+              const dataUrl = canvas.toDataURL('image/png');
+              doc.addImage(dataUrl, 'PNG', 14, 12, 30, 15);
+            }
+            addContent();
           }
           img.onerror = () => {
             console.error("Failed to load image for PDF.");
@@ -144,16 +151,22 @@ export default function ServicosConcluidosPage() {
               <Button variant="outline" size="sm" className="h-8 gap-1">
                 <Filter className="h-3.5 w-3.5" />
                 <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-                  Filtrar
+                  Filtrar por Profissional
                 </span>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuLabel>Filtrar por</DropdownMenuLabel>
+              <DropdownMenuLabel>Profissional</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuCheckboxItem checked>Mês</DropdownMenuCheckboxItem>
-              <DropdownMenuCheckboxItem>Tipo de Serviço</DropdownMenuCheckboxItem>
-              <DropdownMenuCheckboxItem>Profissional</DropdownMenuCheckboxItem>
+              {allProfessionals.map(prof => (
+                <DropdownMenuCheckboxItem 
+                  key={prof}
+                  checked={professionalFilter === prof} 
+                  onSelect={() => setProfessionalFilter(prof)}
+                >
+                  {prof}
+                </DropdownMenuCheckboxItem>
+              ))}
             </DropdownMenuContent>
           </DropdownMenu>
           <Button size="sm" variant="outline" className="h-8 gap-1" onClick={generatePdf}>
@@ -177,7 +190,7 @@ export default function ServicosConcluidosPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {completedJobs
+            {filteredJobs
               .sort((a, b) => b.deliveryDate.getTime() - a.deliveryDate.getTime())
               .map((job) => (
                 <TableRow key={job.id}>
@@ -185,7 +198,7 @@ export default function ServicosConcluidosPage() {
                   <TableCell>{job.service}</TableCell>
                   <TableCell>{job.professional}</TableCell>
                   <TableCell>
-                    {job.deliveryDate.toLocaleDateString('pt-BR')}
+                    {job.deliveryDate.toLocaleDateString('pt-BR', { timeZone: 'UTC' })}
                   </TableCell>
                   <TableCell className="text-right">
                     {job.value.toLocaleString('pt-BR', {
