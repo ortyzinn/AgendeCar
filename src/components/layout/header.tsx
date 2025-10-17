@@ -22,10 +22,10 @@ export function AppHeader() {
   const { logoUrl } = useAppContext();
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-4 bg-background px-4 lg:h-[60px] lg:px-6">
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background px-4 lg:h-[60px] lg:px-6">
       <SidebarTrigger className="shrink-0 md:hidden" />
-      <div className="relative w-full flex-1">
-        
+      <div className="w-full flex-1">
+        {/* Espaço reservado para possível busca ou título da página */}
       </div>
       <div className="flex items-center gap-2">
         <ThemeToggle />
