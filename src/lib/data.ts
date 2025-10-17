@@ -21,7 +21,7 @@ export const appointments: Appointment[] = [
   {
     id: 'APP-001',
     clientName: 'João Silva',
-    service: 'Polimento Técnico',
+    services: ['Polimento Técnico'],
     vehicle: 'Honda Civic',
     dateTime: new Date(new Date().setHours(9, 0, 0, 0)),
     professional: 'Ana Silva',
@@ -31,7 +31,7 @@ export const appointments: Appointment[] = [
   {
     id: 'APP-002',
     clientName: 'Maria Oliveira',
-    service: 'Lavagem Detalhada',
+    services: ['Lavagem Detalhada'],
     vehicle: 'Toyota Corolla',
     dateTime: new Date(new Date().setHours(11, 30, 0, 0)),
     professional: 'Carlos Souza',
@@ -41,7 +41,7 @@ export const appointments: Appointment[] = [
   {
     id: 'APP-003',
     clientName: 'Pedro Martins',
-    service: 'Higienização Interna',
+    services: ['Higienização Interna'],
     vehicle: 'VW Nivus',
     dateTime: new Date(new Date().setHours(14, 0, 0, 0)),
     professional: 'Ana Silva',
@@ -51,7 +51,7 @@ export const appointments: Appointment[] = [
   {
     id: 'APP-004',
     clientName: 'Lucas Almeida',
-    service: 'Vitrificação de Pintura',
+    services: ['Vitrificação de Pintura'],
     vehicle: 'BMW 320i',
     dateTime: new Date(new Date().setDate(new Date().getDate() + 1)),
     professional: 'Bruno Lima',
@@ -61,7 +61,7 @@ export const appointments: Appointment[] = [
   {
     id: 'APP-005',
     clientName: 'Fernanda Lima',
-    service: 'Lavagem Simples',
+    services: ['Lavagem Simples'],
     vehicle: 'Jeep Compass',
     dateTime: new Date(new Date().setDate(new Date().getDate() - 1)),
     professional: 'Carlos Souza',
@@ -71,7 +71,7 @@ export const appointments: Appointment[] = [
   {
     id: 'APP-006',
     clientName: 'Rafael Costa',
-    service: 'Polimento de Faróis',
+    services: ['Polimento de Faróis'],
     vehicle: 'Hyundai HB20',
     dateTime: new Date(new Date().setDate(new Date().getDate() + 7)),
     professional: 'Mariana Costa',
@@ -82,7 +82,7 @@ export const appointments: Appointment[] = [
     id: 'APP-007',
     clientName: 'André Santos',
     vehicle: 'Nissan Kicks',
-    service: 'Polimento Técnico',
+    services: ['Polimento Técnico'],
     value: 450,
     dateTime: new Date(new Date().setDate(new Date().getDate() - 5)),
     professional: 'Ana Silva',
@@ -91,7 +91,7 @@ export const appointments: Appointment[] = [
   {
     id: 'APP-008',
     clientName: 'Joana Pereira',
-    service: 'Remoção de Chuva Ácida',
+    services: ['Remoção de Chuva Ácida'],
     vehicle: 'Fiat Argo',
     dateTime: new Date(new Date().setDate(new Date().getDate() - 2)),
     professional: 'Ana Silva',
@@ -105,7 +105,7 @@ export const estimates: Estimate[] = [
     id: 'ORC-002',
     clientName: 'Roberto Dias',
     vehicle: 'Chevrolet Onix',
-    service: 'Cristalização de Vidros',
+    services: ['Cristalização de Vidros'],
     professional: 'Ana Silva',
     value: 90,
     dateTime: new Date(new Date().setHours(10, 0, 0, 0)),
@@ -114,7 +114,7 @@ export const estimates: Estimate[] = [
     id: 'ORC-003',
     clientName: 'Carla Andrade',
     vehicle: 'Ford Ka',
-    service: 'Higienização do Ar Condicionado',
+    services: ['Higienização do Ar Condicionado'],
     professional: 'Carlos Souza',
     value: 150,
     dateTime: new Date(new Date().setHours(15, 0, 0, 0)),
@@ -127,7 +127,7 @@ export const completedJobs: CompletedJob[] = appointments
     id: app.id.replace('APP', 'JOB'),
     clientName: app.clientName,
     vehicle: app.vehicle,
-    service: app.service,
+    service: app.services.join(', '),
     value: app.value,
     deliveryDate: app.dateTime,
     professional: app.professional,
@@ -249,4 +249,25 @@ export const services: Service[] = [
     value: 100,
     averageTime: '1 hora',
   },
+  {
+    id: 'SERV-007',
+    name: 'Cristalização de Vidros',
+    professional: 'Ana Silva',
+    value: 90,
+    averageTime: '45 min'
+  },
+  {
+    id: 'SERV-008',
+    name: 'Higienização do Ar Condicionado',
+    professional: 'Carlos Souza',
+    value: 150,
+    averageTime: '1 hora'
+  },
+  {
+    id: 'SERV-009',
+    name: 'Remoção de Chuva Ácida',
+    professional: 'Ana Silva',
+    value: 180,
+    averageTime: '1 hora 15 min'
+  }
 ];

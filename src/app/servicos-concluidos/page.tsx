@@ -34,7 +34,7 @@ export default function ServicosConcluidosPage() {
       id: app.id.replace('APP', 'JOB'),
       clientName: app.clientName,
       vehicle: app.vehicle,
-      service: app.service,
+      service: app.services.join(', '),
       value: app.value,
       deliveryDate: app.dateTime,
       professional: app.professional,

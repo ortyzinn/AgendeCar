@@ -64,7 +64,7 @@ export function SelectedDayAppointments({
                 <p className="text-sm font-medium leading-none">
                   {app.clientName}
                 </p>
-                <p className="text-sm text-muted-foreground">{app.service}</p>
+                <p className="text-sm text-muted-foreground">{app.services.join(', ')}</p>
               </div>
               <div className="ml-auto flex flex-col items-end gap-1">
                 <p className="font-medium">

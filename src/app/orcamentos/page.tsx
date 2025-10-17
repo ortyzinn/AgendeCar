@@ -87,7 +87,7 @@ export default function OrcamentosPage() {
         appointments.length + completedJobs.length + 1
       ).padStart(3, '0')}`,
       clientName: estimate.clientName,
-      service: estimate.service,
+      services: estimate.services,
       vehicle: estimate.vehicle,
       dateTime: estimate.dateTime, // Use dateTime from estimate
       professional: estimate.professional, // Use professional from estimate
@@ -130,7 +130,7 @@ export default function OrcamentosPage() {
               <TableRow>
                 <TableHead>Cliente</TableHead>
                 <TableHead>Veículo</TableHead>
-                <TableHead>Serviço</TableHead>
+                <TableHead>Serviços</TableHead>
                 <TableHead>Data</TableHead>
                 <TableHead>Hora</TableHead>
                 <TableHead>Profissional</TableHead>
@@ -147,7 +147,7 @@ export default function OrcamentosPage() {
                     {est.clientName}
                   </TableCell>
                   <TableCell>{est.vehicle}</TableCell>
-                  <TableCell>{est.service}</TableCell>
+                  <TableCell>{est.services.join(', ')}</TableCell>
                   <TableCell>
                     {est.dateTime.toLocaleDateString('pt-BR', {
                       dateStyle: 'short',
@@ -220,7 +220,7 @@ export default function OrcamentosPage() {
           isOpen={!!estimateToDelete}
           onConfirm={handleConfirmDelete}
           onCancel={() => setEstimateToDelete(undefined)}
-          itemName={estimateToDelete.service}
+          itemName={estimateToDelete.services.join(', ')}
         />
       )}
     </>

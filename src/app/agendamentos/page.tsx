@@ -135,7 +135,7 @@ export default function AgendamentosPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>Cliente</TableHead>
-                <TableHead>Serviço</TableHead>
+                <TableHead>Serviços</TableHead>
                 <TableHead>Veículo</TableHead>
                 <TableHead>Data</TableHead>
                 <TableHead>Hora</TableHead>
@@ -154,7 +154,7 @@ export default function AgendamentosPage() {
                     <TableCell className="font-medium">
                       {app.clientName}
                     </TableCell>
-                    <TableCell>{app.service}</TableCell>
+                    <TableCell>{app.services.join(', ')}</TableCell>
                     <TableCell>{app.vehicle}</TableCell>
                     <TableCell>
                       {app.dateTime.toLocaleDateString('pt-BR', {
@@ -241,7 +241,7 @@ export default function AgendamentosPage() {
           isOpen={!!appointmentToDelete}
           onConfirm={handleConfirmDelete}
           onCancel={() => setAppointmentToDelete(undefined)}
-          itemName={appointmentToDelete.service}
+          itemName={appointmentToDelete.services.join(', ')}
         />
       )}
     </>

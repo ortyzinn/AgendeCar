@@ -25,16 +25,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import type { Estimate } from '@/lib/types';
 import { format } from 'date-fns';
-import { employees } from '@/lib/data';
+import { employees, services } from '@/lib/data';
+import { Checkbox } from '@/components/ui/checkbox';
+import { useEffect } from 'react';
 
 const formSchema = z.object({
   clientName: z.string().min(1, 'Nome do cliente é obrigatório.'),
-  service: z.string().min(1, 'Serviço é obrigatório.'),
+  services: z.array(z.string()).min(1, 'Selecione pelo menos um serviço.'),
   vehicle: z.string().min(1, 'Veículo é obrigatório.'),
   date: z.string().min(1, 'Data é obrigatória.'),
   time: z.string().min(1, 'Hora é obrigatória.'),
@@ -59,7 +61,7 @@ export function EditEstimateDialog({
     resolver: zodResolver(formSchema),
     defaultValues: {
       clientName: estimate.clientName,
-      service: estimate.service,
+      services: estimate.services,
       vehicle: estimate.vehicle,
       date: format(estimate.dateTime, 'yyyy-MM-dd'),
       time: format(estimate.dateTime, 'HH:mm'),
@@ -67,6 +69,21 @@ export function EditEstimateDialog({
       value: estimate.value,
     },
   });
+
+  const selectedServices = useWatch({
+    control: form.control,
+    name: 'services',
+  });
+
+  useEffect(() => {
+    if (selectedServices) {
+      const totalValue = selectedServices.reduce((acc, serviceName) => {
+        const service = services.find((s) => s.name === serviceName);
+        return acc + (service?.value || 0);
+      }, 0);
+      form.setValue('value', totalValue);
+    }
+  }, [selectedServices, form]);
 
   const onSubmit = (values: EditEstimateFormValues) => {
     const [year, month, day] = values.date.split('-').map(Number);
@@ -116,13 +133,48 @@ export function EditEstimateDialog({
             />
             <FormField
               control={form.control}
-              name="service"
-              render={({ field }) => (
+              name="services"
+              render={() => (
                 <FormItem>
-                  <FormLabel>Serviço</FormLabel>
-                  <FormControl>
-                    <Input {...field} />
-                  </FormControl>
+                  <FormLabel>Serviços</FormLabel>
+                  <div className="space-y-2">
+                    {services.map((service) => (
+                      <FormField
+                        key={service.id}
+                        control={form.control}
+                        name="services"
+                        render={({ field }) => {
+                          return (
+                            <FormItem
+                              key={service.id}
+                              className="flex flex-row items-start space-x-3 space-y-0"
+                            >
+                              <FormControl>
+                                <Checkbox
+                                  checked={field.value?.includes(service.name)}
+                                  onCheckedChange={(checked) => {
+                                    return checked
+                                      ? field.onChange([
+                                          ...field.value,
+                                          service.name,
+                                        ])
+                                      : field.onChange(
+                                          field.value?.filter(
+                                            (value) => value !== service.name
+                                          )
+                                        );
+                                  }}
+                                />
+                              </FormControl>
+                              <FormLabel className="font-normal">
+                                {service.name}
+                              </FormLabel>
+                            </FormItem>
+                          );
+                        }}
+                      />
+                    ))}
+                  </div>
                   <FormMessage />
                 </FormItem>
               )}
@@ -189,7 +241,7 @@ export function EditEstimateDialog({
                 <FormItem>
                   <FormLabel>Valor</FormLabel>
                   <FormControl>
-                    <Input type="number" step="0.01" {...field} />
+                    <Input type="number" step="0.01" {...field} readOnly className="bg-muted"/>
                   </FormControl>
                   <FormMessage />
                 </FormItem>

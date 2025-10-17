@@ -8,7 +8,7 @@ export type EstimateStatus = 'Em análise' | 'Aprovado' | 'Recusado';
 export interface Appointment {
   id: string;
   clientName: string;
-  service: string;
+  services: string[]; // Changed from service: string
   vehicle: string;
   dateTime: Date;
   professional: string;
@@ -20,7 +20,7 @@ export interface Estimate {
   id: string;
   clientName: string;
   vehicle: string;
-  service: string;
+  services: string[]; // Changed from service: string
   professional: string;
   value: number;
   dateTime: Date;
