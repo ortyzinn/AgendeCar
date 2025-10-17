@@ -54,7 +54,7 @@ export function SelectedDayAppointments({
           dayAppointments.map((app) => (
             <div
               key={app.id}
-              className="relative flex items-center gap-4 rounded-md border p-3"
+              className="relative flex items-start gap-4 rounded-md border p-3"
             >
               <span
                 className={cn(
@@ -67,6 +67,7 @@ export function SelectedDayAppointments({
                   {app.clientName}
                 </p>
                 <p className="text-sm text-muted-foreground">{app.vehicle}</p>
+                <p className="text-sm text-muted-foreground font-medium pt-1">{app.services.join(', ')}</p>
               </div>
               <div className="ml-auto flex flex-col items-end gap-1 text-sm">
                 <p className="font-medium">{app.professional}</p>
