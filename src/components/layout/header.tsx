@@ -21,7 +21,7 @@ export function AppHeader() {
   const { logoUrl } = useAppContext();
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background px-4 lg:h-[60px] lg:px-6">
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-4 bg-background px-4 lg:h-[60px] lg:px-6">
       <SidebarTrigger className="shrink-0 md:hidden" />
       <div className="flex-1 flex justify-center items-center">
         {logoUrl && (
