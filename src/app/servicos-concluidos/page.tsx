@@ -115,7 +115,7 @@ export default function ServicosConcluidosPage() {
         headStyles: { fillColor: [38, 113, 224] },
         foot: [[
             { content: 'Total', colSpan: 4, styles: { halign: 'right', fontStyle: 'bold' } },
-            { content: totalValue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }), styles: { fontStyle: 'bold' } }
+            { content: totalValue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }), styles: { fontStyle: 'bold', textColor: [0, 0, 0] } }
         ]],
         footStyles: { fillColor: [240, 248, 255], textColor: [0, 0, 0] }
       });
@@ -127,15 +127,15 @@ export default function ServicosConcluidosPage() {
   };
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
+    <div className="space-y-6">
+      <div className="flex flex-row items-center justify-between">
         <div className="flex items-center gap-4">
           <CheckCircle className="h-8 w-8 text-primary drop-shadow-[0_0_0.3rem_hsl(var(--primary))]" />
           <div>
-            <CardTitle>Serviços Concluídos</CardTitle>
-            <CardDescription>
+            <h1 className="text-3xl font-bold tracking-tight">Serviços Concluídos</h1>
+            <p className="text-muted-foreground">
               Histórico de todos os serviços finalizados.
-            </CardDescription>
+            </p>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -163,8 +163,9 @@ export default function ServicosConcluidosPage() {
             </span>
           </Button>
         </div>
-      </CardHeader>
-      <CardContent>
+      </div>
+      <Card>
+      <CardContent className="pt-6">
         <Table>
           <TableHeader>
             <TableRow>
@@ -198,5 +199,6 @@ export default function ServicosConcluidosPage() {
         </Table>
       </CardContent>
     </Card>
+    </div>
   );
 }
