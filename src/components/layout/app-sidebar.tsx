@@ -51,7 +51,7 @@ export function AppSidebar() {
   return (
     <>
       <SidebarHeader>
-        <Link href="/" className="flex flex-col items-center gap-2 text-center">
+        <Link href="/" className="flex flex-col items-start gap-2">
           <div className="flex items-center gap-2">
             <div className="flex size-8 items-center justify-center rounded-lg bg-primary-foreground">
               <Car className="size-5 text-primary" />
@@ -63,7 +63,7 @@ export function AppSidebar() {
             )}
           </div>
           {state === 'expanded' && companyName && (
-            <p className="text-xs font-medium text-sidebar-foreground/80">{companyName}</p>
+            <p className="pl-1 text-xs font-medium text-sidebar-foreground/80">{companyName}</p>
           )}
         </Link>
       </SidebarHeader>
