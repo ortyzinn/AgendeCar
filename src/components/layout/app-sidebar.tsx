@@ -50,8 +50,8 @@ export function AppSidebar() {
     <>
       <SidebarHeader>
         <Link href="/" className="flex items-center gap-2">
-          <div className="flex h-14 w-14 items-center justify-center rounded-lg bg-primary-foreground">
-            <Car className="h-12 w-12 text-primary" />
+          <div className="flex h-14 w-14 items-center justify-center rounded-lg bg-sidebar-accent">
+            <Car className="h-12 w-12 text-sidebar-primary" />
           </div>
           {state === 'expanded' && (
             <div className="flex flex-col">
