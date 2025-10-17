@@ -176,7 +176,7 @@ export default function DespesasPage() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Despesas<br />Vencidas</CardTitle>
+            <CardTitle className="text-sm font-medium">Contas<br />Vencidas</CardTitle>
             <AlertTriangle className="h-6 w-6 text-red-500" />
           </CardHeader>
           <CardContent>
@@ -194,7 +194,7 @@ export default function DespesasPage() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Despesas<br />Pagas</CardTitle>
+            <CardTitle className="text-sm font-medium">Despesas<br/>Pagas</CardTitle>
             <CalendarDays className="h-6 w-6 text-purple-500" />
           </CardHeader>
           <CardContent>
