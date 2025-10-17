@@ -138,17 +138,31 @@ export default function OrcamentosPage() {
         </Button>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Orçamentos no Mês</CardTitle>
-            <CalendarCheck className="h-6 w-6 text-indigo-500" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{monthlyEstimatesCount}</div>
-          </CardContent>
-        </Card>
-      </div>
+       <Card>
+        <CardHeader>
+          <CardTitle className="text-lg font-medium">Resumo Mensal</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Métrica</TableHead>
+                <TableHead className="text-right">Valor</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow>
+                <TableCell className="font-medium flex items-center gap-2">
+                  <CalendarCheck className="h-5 w-5 text-indigo-500" />
+                  Orçamentos no Mês
+                </TableCell>
+                <TableCell className="text-right text-lg font-bold">{monthlyEstimatesCount}</TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+
 
       <Card>
         <CardContent className="pt-6">
