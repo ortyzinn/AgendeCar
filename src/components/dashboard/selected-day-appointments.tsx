@@ -68,8 +68,12 @@ export function SelectedDayAppointments({
                 <div className="font-medium text-right">{app.professional}</div>
               </div>
               <div className="flex w-full justify-between text-sm text-muted-foreground">
-                <div>{app.vehicle}</div>
-                <div className="text-right">{app.plate}</div>
+                <div>
+                  {app.vehicle} {app.plate && `• ${app.plate}`}
+                </div>
+                <div className="text-right">
+                   {format(app.dateTime, 'HH:mm')}
+                </div>
               </div>
               <div className="flex flex-wrap gap-1 pt-1">
                 {app.services.map((service) => (
