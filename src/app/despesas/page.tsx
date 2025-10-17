@@ -144,6 +144,22 @@ export default function DespesasPage() {
 
   return (
     <div className="space-y-6">
+       <div className="flex flex-row items-center justify-between">
+        <div className="flex items-center gap-4">
+            <CreditCard className="h-8 w-8 text-primary" />
+            <div>
+              <h1 className="text-3xl font-bold tracking-tight">Despesas / Gastos</h1>
+              <p className="text-muted-foreground">
+                Gerencie todas as suas despesas aqui.
+              </p>
+            </div>
+          </div>
+          <Button onClick={() => setIsAddDialogOpen(true)}>
+            <PlusCircle className="mr-2 h-4 w-4" />
+            Nova Despesa
+          </Button>
+      </div>
+
        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -196,22 +212,7 @@ export default function DespesasPage() {
         </Card>
       </div>
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <div className="flex items-center gap-4">
-            <CreditCard className="h-8 w-8 text-primary" />
-            <div>
-              <CardTitle>Despesas / Gastos</CardTitle>
-              <CardDescription>
-                Gerencie todas as suas despesas aqui.
-              </CardDescription>
-            </div>
-          </div>
-          <Button onClick={() => setIsAddDialogOpen(true)}>
-            <PlusCircle className="mr-2 h-4 w-4" />
-            Nova Despesa
-          </Button>
-        </CardHeader>
-        <CardContent>
+        <CardContent className="pt-6">
           <Table>
             <TableHeader>
               <TableRow>
