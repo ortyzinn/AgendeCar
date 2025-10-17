@@ -54,7 +54,7 @@ export function StatsCards() {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium">Serviços Concluídos</CardTitle>
-          <CheckCircle className="h-4 w-4 text-muted-foreground" />
+          <CheckCircle className="h-5 w-5 text-green-500" />
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold">+{completedServices}</div>
