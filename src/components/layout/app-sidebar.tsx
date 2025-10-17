@@ -18,6 +18,7 @@ import {
   Settings,
   Users,
   Wrench,
+  CreditCard,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -32,6 +33,7 @@ const menuItems = [
   { href: '/servicos-concluidos', label: 'Concluídos', icon: CheckCircle },
   { href: '/clientes', label: 'Clientes', icon: Users },
   { href: '/funcionarios', label: 'Funcionários', icon: Briefcase },
+  { href: '/despesas', label: 'Despesas', icon: CreditCard },
   { href: '/configuracoes', label: 'Configurações', icon: Settings },
 ];
 
@@ -48,8 +50,8 @@ export function AppSidebar() {
     <>
       <SidebarHeader>
         <Link href="/" className="flex items-center gap-2">
-          <div className="flex size-12 items-center justify-center rounded-lg bg-primary-foreground">
-            <Car className="size-9 text-primary" />
+          <div className="flex h-14 w-14 items-center justify-center rounded-lg bg-primary-foreground">
+            <Car className="h-12 w-12 text-primary" />
           </div>
           {state === 'expanded' && (
             <div className="flex flex-col">
