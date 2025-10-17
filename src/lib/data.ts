@@ -174,6 +174,7 @@ export const completedJobs: CompletedJob[] = appointments
     id: app.id.replace('APP', 'JOB'),
     clientName: app.clientName,
     vehicle: app.vehicle,
+    plate: app.plate,
     service: app.services.join(', '),
     value: app.value,
     deliveryDate: app.dateTime,

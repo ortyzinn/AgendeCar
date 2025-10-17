@@ -49,6 +49,7 @@ export default function ServicosConcluidosPage() {
       id: app.id.replace('APP', 'JOB'),
       clientName: app.clientName,
       vehicle: app.vehicle,
+      plate: app.plate,
       service: app.services.join(', '),
       value: app.value,
       deliveryDate: app.dateTime,
@@ -72,12 +73,14 @@ export default function ServicosConcluidosPage() {
 
   const generatePdf = () => {
     const doc = new jsPDF() as jsPDFWithAutoTable;
-    const tableColumn = ["Cliente", "Serviço", "Profissional", "Data de Entrega", "Valor"];
+    const tableColumn = ["Cliente", "Veículo", "Placa", "Serviço", "Profissional", "Data de Entrega", "Valor"];
     const tableRows: (string | number)[][] = [];
 
     filteredJobs.forEach(job => {
       const jobData = [
         job.clientName,
+        job.vehicle,
+        job.plate || '',
         job.service,
         job.professional,
         format(job.deliveryDate, 'dd/MM/yyyy'),
@@ -135,7 +138,7 @@ export default function ServicosConcluidosPage() {
         theme: 'striped',
         headStyles: { fillColor: [38, 113, 224] },
         foot: [[
-            { content: 'Total', colSpan: 4, styles: { halign: 'right', fontStyle: 'bold' } },
+            { content: 'Total', colSpan: 6, styles: { halign: 'right', fontStyle: 'bold' } },
             { content: totalValue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }), styles: { fontStyle: 'bold', textColor: [0, 0, 0] } }
         ]],
         footStyles: { fillColor: [240, 248, 255], textColor: [0, 0, 0] }
@@ -241,6 +244,8 @@ export default function ServicosConcluidosPage() {
           <TableHeader>
             <TableRow>
               <TableHead>Cliente</TableHead>
+              <TableHead>Veículo</TableHead>
+              <TableHead>Placa</TableHead>
               <TableHead>Serviço</TableHead>
               <TableHead>Profissional</TableHead>
               <TableHead>Data de Entrega</TableHead>
@@ -253,6 +258,8 @@ export default function ServicosConcluidosPage() {
               .map((job) => (
                 <TableRow key={job.id}>
                   <TableCell className="font-medium">{job.clientName}</TableCell>
+                  <TableCell>{job.vehicle}</TableCell>
+                  <TableCell>{job.plate}</TableCell>
                   <TableCell>{job.service}</TableCell>
                   <TableCell>{job.professional}</TableCell>
                   <TableCell>

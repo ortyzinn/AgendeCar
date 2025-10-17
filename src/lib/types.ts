@@ -36,6 +36,7 @@ export interface CompletedJob {
   id: string;
   clientName: string;
   vehicle: string;
+  plate?: string;
   service: string;
   value: number;
   deliveryDate: Date;
