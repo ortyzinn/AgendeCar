@@ -142,6 +142,10 @@ export default function DespesasPage() {
     .filter((e) => isWithinInterval(new Date(e.date), { start: startOfThisMonth, end: endOfThisMonth }))
     .reduce((sum, e) => sum + e.value, 0);
 
+  const monthlyExpensesPaid = expenses
+    .filter((e) => e.status === 'Pago' && isWithinInterval(new Date(e.date), { start: startOfThisMonth, end: endOfThisMonth }))
+    .reduce((sum, e) => sum + e.value, 0);
+
   return (
     <div className="space-y-6">
        <div className="flex flex-row items-center justify-between">
@@ -160,7 +164,7 @@ export default function DespesasPage() {
           </Button>
       </div>
 
-       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Contas<br />Pagas</CardTitle>
@@ -207,6 +211,17 @@ export default function DespesasPage() {
           <CardContent>
             <div className="text-2xl font-bold">
               {monthlyExpenses.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Despesas do<br />Mês Pagas</CardTitle>
+            <DollarSign className="h-6 w-6 text-green-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">
+              {monthlyExpensesPaid.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
             </div>
           </CardContent>
         </Card>
