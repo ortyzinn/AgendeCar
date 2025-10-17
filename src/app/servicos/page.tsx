@@ -87,7 +87,7 @@ export default function ServicosPage() {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <div className="flex items-center gap-4">
-            <Wrench className="h-8 w-8 text-primary" />
+            <Wrench className="h-8 w-8 text-primary drop-shadow-[0_0_0.3rem_hsl(var(--primary))]" />
             <div>
               <CardTitle>Serviços</CardTitle>
               <CardDescription>

@@ -78,7 +78,7 @@ export default function FuncionariosPage() {
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <Briefcase className="h-8 w-8 text-primary" />
+          <Briefcase className="h-8 w-8 text-primary drop-shadow-[0_0_0.3rem_hsl(var(--primary))]" />
           <div>
             <h1 className="text-3xl font-bold tracking-tight">Funcionários</h1>
             <p className="text-muted-foreground">

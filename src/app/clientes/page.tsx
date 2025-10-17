@@ -85,7 +85,7 @@ export default function ClientesPage() {
       <Card>
         <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className='flex items-center gap-4'>
-            <Users className="h-8 w-8 text-primary" />
+            <Users className="h-8 w-8 text-primary drop-shadow-[0_0_0.3rem_hsl(var(--primary))]" />
             <div>
               <CardTitle>Clientes</CardTitle>
               <CardDescription>

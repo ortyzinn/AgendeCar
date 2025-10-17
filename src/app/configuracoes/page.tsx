@@ -54,7 +54,7 @@ export default function ConfiguracoesPage() {
   return (
     <div className="space-y-6">
       <div className='flex items-center gap-4'>
-        <Settings className="h-8 w-8 text-primary" />
+        <Settings className="h-8 w-8 text-primary drop-shadow-[0_0_0.3rem_hsl(var(--primary))]" />
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Configurações</h1>
           <p className="text-muted-foreground">
