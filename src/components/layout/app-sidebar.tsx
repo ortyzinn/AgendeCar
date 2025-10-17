@@ -38,7 +38,7 @@ const menuItems = [
 export function AppSidebar() {
   const pathname = usePathname();
   const { state } = useSidebar();
-  const { companyName, logoUrl } = useAppContext();
+  const { companyName } = useAppContext();
 
   const isActive = (href: string) => {
     return href === '/' ? pathname === '/' : pathname.startsWith(href);
@@ -48,18 +48,8 @@ export function AppSidebar() {
     <>
       <SidebarHeader>
         <Link href="/" className="flex items-center gap-2">
-           <div className="flex size-12 items-center justify-center rounded-lg bg-primary-foreground">
-            {logoUrl ? (
-               <Image
-                src={logoUrl}
-                alt="Logotipo da Empresa"
-                width={48}
-                height={48}
-                className="size-12 rounded-lg object-contain"
-              />
-            ) : (
-              <Car className="size-9 text-primary" />
-            )}
+          <div className="flex size-12 items-center justify-center rounded-lg bg-primary-foreground">
+            <Car className="size-9 text-primary" />
           </div>
           {state === 'expanded' && (
             <div className="flex flex-col">
