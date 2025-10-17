@@ -16,13 +16,15 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, PlusCircle, CheckCircle, AlertTriangle, DollarSign, CreditCard, Clock } from 'lucide-react';
+import { MoreHorizontal, PlusCircle, CheckCircle, AlertTriangle, DollarSign, CreditCard, Clock, Calendar } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
+  DropdownMenuCheckboxItem,
+  DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { useState } from 'react';
 import { Badge, badgeVariants } from '@/components/ui/badge';
@@ -31,7 +33,7 @@ import type { Expense, ExpenseStatus } from '@/lib/types';
 import { AddExpenseDialog } from './add-expense-dialog';
 import { EditExpenseDialog } from './edit-expense-dialog';
 import { DeleteConfirmationDialog } from './delete-confirmation-dialog';
-import { isWithinInterval, startOfWeek, endOfWeek, startOfMonth, endOfMonth } from 'date-fns';
+import { isWithinInterval, startOfWeek, endOfWeek, startOfMonth, endOfMonth, subDays } from 'date-fns';
 
 const statusVariant: Record<ExpenseStatus, 'success' | 'destructive' | 'warning'> = {
   Pago: 'success',
@@ -92,6 +94,7 @@ export default function DespesasPage() {
     undefined
   );
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [dateFilter, setDateFilter] = useState<string>('all');
 
   const handleEdit = (expense: Expense) => {
     setExpenseToEdit(expense);
@@ -123,32 +126,37 @@ export default function DespesasPage() {
     setExpenses((prev) => prev.filter((e) => e.id !== expenseToDelete.id));
     setExpenseToDelete(undefined);
   };
+  
+  const filteredExpenses = expenses.filter(expense => {
+    if (dateFilter === 'all') {
+      return true;
+    }
+    const now = new Date();
+    const days = parseInt(dateFilter);
+    const startDate = subDays(now, days);
+    return isWithinInterval(new Date(expense.date), { start: startDate, end: now });
+  });
 
-  const paidCount = expenses.filter((e) => e.status === 'Pago').length;
-  const overdueCount = expenses.filter((e) => e.status === 'Vencido').length;
-  const pendingCount = expenses.filter((e) => e.status === 'Pendente').length;
+  const paidCount = filteredExpenses.filter((e) => e.status === 'Pago').length;
+  const overdueCount = filteredExpenses.filter((e) => e.status === 'Vencido').length;
+  const pendingCount = filteredExpenses.filter((e) => e.status === 'Pendente').length;
 
-  const now = new Date();
-  const startOfThisWeek = startOfWeek(now);
-  const endOfThisWeek = endOfWeek(now);
-  const startOfThisMonth = startOfMonth(now);
-  const endOfThisMonth = endOfMonth(now);
-
-  const weeklyExpensesPaid = expenses
-    .filter((e) => e.status === 'Pago' && isWithinInterval(new Date(e.date), { start: startOfThisWeek, end: endOfThisWeek }))
+  const expensesPaidValue = filteredExpenses
+    .filter((e) => e.status === 'Pago')
     .reduce((sum, e) => sum + e.value, 0);
 
-  const monthlyExpenses = expenses
-    .filter((e) => isWithinInterval(new Date(e.date), { start: startOfThisMonth, end: endOfThisMonth }))
+  const expensesOverdueValue = filteredExpenses
+    .filter((e) => e.status === 'Vencido')
     .reduce((sum, e) => sum + e.value, 0);
 
-  const monthlyExpensesPaid = expenses
-    .filter((e) => e.status === 'Pago' && isWithinInterval(new Date(e.date), { start: startOfThisMonth, end: endOfThisMonth }))
+  const expensesPendingValue = filteredExpenses
+    .filter((e) => e.status === 'Pendente')
     .reduce((sum, e) => sum + e.value, 0);
+
 
   return (
     <div className="space-y-6">
-       <div className="flex flex-row items-center justify-between">
+       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4">
             <CreditCard className="h-8 w-8 text-primary drop-shadow-[0_0_0.3rem_hsl(var(--primary))]" />
             <div>
@@ -158,10 +166,30 @@ export default function DespesasPage() {
               </p>
             </div>
           </div>
-          <Button onClick={() => setIsAddDialogOpen(true)}>
-            <PlusCircle className="mr-2 h-4 w-4" />
-            Nova Despesa
-          </Button>
+          <div className="flex items-center gap-2">
+             <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="h-8 gap-1">
+                  <Calendar className="h-3.5 w-3.5" />
+                  <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                    Filtrar por Data
+                  </span>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel>Período</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuCheckboxItem checked={dateFilter === 'all'} onSelect={() => setDateFilter('all')}>Tudo</DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem checked={dateFilter === '7'} onSelect={() => setDateFilter('7')}>Últimos 7 dias</DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem checked={dateFilter === '15'} onSelect={() => setDateFilter('15')}>Últimos 15 dias</DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem checked={dateFilter === '30'} onSelect={() => setDateFilter('30')}>Últimos 30 dias</DropdownMenuCheckboxItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <Button onClick={() => setIsAddDialogOpen(true)}>
+              <PlusCircle className="mr-2 h-4 w-4" />
+              Nova Despesa
+            </Button>
+          </div>
       </div>
 
        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -194,8 +222,8 @@ export default function DespesasPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
-              Contas
-<br />
+             Contas
+              <br />
               Pendentes
             </CardTitle>
             <Clock className="h-6 w-6 text-yellow-500" />
@@ -207,15 +235,15 @@ export default function DespesasPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
-              Despesas
+             Despesas
               <br />
-              Pagas
+             Pagas
             </CardTitle>
             <DollarSign className="h-6 w-6 text-green-500" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {weeklyExpensesPaid.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+              {expensesPaidValue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
             </div>
           </CardContent>
         </Card>
@@ -230,7 +258,7 @@ export default function DespesasPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {monthlyExpenses.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+              {expensesOverdueValue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
             </div>
           </CardContent>
         </Card>
@@ -245,7 +273,7 @@ export default function DespesasPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {monthlyExpensesPaid.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+              {expensesPendingValue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
             </div>
           </CardContent>
         </Card>
@@ -266,7 +294,7 @@ export default function DespesasPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {expenses
+              {filteredExpenses
                 .sort(
                   (a, b) =>
                     new Date(b.date).getTime() - new Date(a.date).getTime()
