@@ -38,12 +38,13 @@ import { cn } from '@/lib/utils';
 
 const formSchema = z.object({
   clientName: z.string().min(1, 'Nome do cliente é obrigatório.'),
-  email: z.string().email('Email inválido.').optional(),
+  email: z.string().email('Email inválido.').optional().or(z.literal('')),
   phone: z.string().optional(),
   plate: z.string().optional(),
   vehicle: z.string().min(1, 'Veículo é obrigatório.'),
   services: z.array(z.string()).min(1, 'Selecione pelo menos um serviço.'),
   date: z.string().min(1, 'Data é obrigatória.'),
+  time: z.string().min(1, 'Hora é obrigatória.'),
   professional: z.string().min(1, 'Profissional é obrigatório.'),
   status: z.enum(['Aguardando', 'Em Andamento', 'Finalizado']),
   value: z.coerce.number().min(0, 'O valor deve ser positivo.'),
@@ -88,6 +89,7 @@ export function AddAppointmentDialog({
       services: [],
       vehicle: '',
       date: '',
+      time: '09:00',
       professional: '',
       status: 'Aguardando',
       value: 0,
@@ -118,8 +120,7 @@ export function AddAppointmentDialog({
 
   const onSubmit = (values: NewAppointmentFormValues) => {
     const [year, month, day] = values.date.split('-').map(Number);
-    const hours = 0;
-    const minutes = 0;
+    const [hours, minutes] = values.time.split(':').map(Number);
 
     const newAppointment: Omit<Appointment, 'id'> = {
       clientName: values.clientName,
@@ -296,20 +297,34 @@ export function AddAppointmentDialog({
                   </FormItem>
                 )}
               />
-
-              <FormField
-                control={form.control}
-                name="date"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Data</FormLabel>
-                    <FormControl>
-                      <Input type="date" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              <div className="grid grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="date"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Data</FormLabel>
+                      <FormControl>
+                        <Input type="date" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="time"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Hora</FormLabel>
+                      <FormControl>
+                        <Input type="time" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <FormField

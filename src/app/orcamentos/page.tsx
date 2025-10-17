@@ -142,7 +142,7 @@ export default function OrcamentosPage() {
                 <TableHead>Cliente</TableHead>
                 <TableHead>Veículo</TableHead>
                 <TableHead>Serviços</TableHead>
-                <TableHead>Data</TableHead>
+                <TableHead>Data e Hora</TableHead>
                 <TableHead>Tempo Estimado</TableHead>
                 <TableHead>Profissional</TableHead>
                 <TableHead className="text-right">Valor</TableHead>
@@ -160,8 +160,9 @@ export default function OrcamentosPage() {
                   <TableCell>{est.vehicle}</TableCell>
                   <TableCell>{est.services.join(', ')}</TableCell>
                   <TableCell>
-                    {est.dateTime.toLocaleDateString('pt-BR', {
+                    {est.dateTime.toLocaleString('pt-BR', {
                       dateStyle: 'short',
+                      timeStyle: 'short',
                     })}
                   </TableCell>
                   <TableCell>{est.estimatedTime}</TableCell>
