@@ -33,7 +33,6 @@ import { EditEstimateDialog } from './edit-estimate-dialog';
 import { DeleteConfirmationDialog } from './delete-confirmation-dialog';
 import { useToast } from '@/hooks/use-toast';
 
-
 export default function OrcamentosPage() {
   const [estimateToEdit, setEstimateToEdit] = useState<Estimate | undefined>(
     undefined
@@ -91,8 +90,8 @@ export default function OrcamentosPage() {
       clientName: estimate.clientName,
       services: estimate.services,
       vehicle: estimate.vehicle,
-      dateTime: estimate.dateTime, 
-      professional: estimate.professional, 
+      dateTime: estimate.dateTime,
+      professional: estimate.professional,
       status: 'Aguardando' as const,
       value: estimate.value,
     };
@@ -100,32 +99,33 @@ export default function OrcamentosPage() {
 
     // Don't remove the estimate, just notify the user.
     setForceRender(Math.random());
-    
+
     toast({
-      title: "Orçamento Aprovado!",
-      description: "Um novo agendamento foi criado com base neste orçamento.",
+      title: 'Orçamento Aprovado!',
+      description: 'Um novo agendamento foi criado com base neste orçamento.',
     });
   };
 
   return (
-    <>
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <div className="flex items-center gap-4">
-            <FileText className="h-8 w-8 text-primary drop-shadow-[0_0_0.3rem_hsl(var(--primary))]" />
-            <div>
-              <CardTitle>Orçamentos</CardTitle>
-              <CardDescription>
-                Crie, edite e aprove seus orçamentos.
-              </CardDescription>
-            </div>
+    <div className="space-y-6">
+      <div className="flex flex-row items-center justify-between">
+        <div className="flex items-center gap-4">
+          <FileText className="h-8 w-8 text-primary drop-shadow-[0_0_0.3rem_hsl(var(--primary))]" />
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">Orçamentos</h1>
+            <p className="text-muted-foreground">
+              Crie, edite e aprove seus orçamentos.
+            </p>
           </div>
-          <Button onClick={() => setIsAddDialogOpen(true)}>
-            <PlusCircle className="mr-2 h-4 w-4" />
-            Novo Orçamento
-          </Button>
-        </CardHeader>
-        <CardContent>
+        </div>
+        <Button onClick={() => setIsAddDialogOpen(true)}>
+          <PlusCircle className="mr-2 h-4 w-4" />
+          Novo Orçamento
+        </Button>
+      </div>
+
+      <Card>
+        <CardContent className="pt-6">
           <Table>
             <TableHeader>
               <TableRow>
@@ -224,6 +224,6 @@ export default function OrcamentosPage() {
           itemName={estimateToDelete.services.join(', ')}
         />
       )}
-    </>
+    </div>
   );
 }
