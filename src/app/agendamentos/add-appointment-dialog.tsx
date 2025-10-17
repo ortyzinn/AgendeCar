@@ -33,6 +33,7 @@ import { employees, services } from '@/lib/data';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useEffect } from 'react';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { formatTime } from '@/lib/utils';
 
 const formSchema = z.object({
   clientName: z.string().min(1, 'Nome do cliente é obrigatório.'),
@@ -43,6 +44,7 @@ const formSchema = z.object({
   professional: z.string().min(1, 'Profissional é obrigatório.'),
   status: z.enum(['Aguardando', 'Em Andamento', 'Finalizado']),
   value: z.coerce.number().min(0, 'O valor deve ser positivo.'),
+  estimatedTime: z.string().optional(),
 });
 
 type NewAppointmentFormValues = z.infer<typeof formSchema>;
@@ -52,6 +54,19 @@ interface AddAppointmentDialogProps {
   onSave: (newAppointment: Omit<Appointment, 'id'>) => void;
   onClose: () => void;
 }
+
+const parseTime = (timeString: string): number => {
+  let totalMinutes = 0;
+  const hoursMatch = timeString.match(/(\d+)\s*hora/);
+  const minutesMatch = timeString.match(/(\d+)\s*min/);
+  if (hoursMatch) {
+    totalMinutes += parseInt(hoursMatch[1], 10) * 60;
+  }
+  if (minutesMatch) {
+    totalMinutes += parseInt(minutesMatch[1], 10);
+  }
+  return totalMinutes;
+};
 
 export function AddAppointmentDialog({
   isOpen,
@@ -69,6 +84,7 @@ export function AddAppointmentDialog({
       professional: '',
       status: 'Aguardando',
       value: 0,
+      estimatedTime: '0 min',
     },
   });
 
@@ -84,8 +100,15 @@ export function AddAppointmentDialog({
         return acc + (service?.value || 0);
       }, 0);
       form.setValue('value', totalValue);
+      
+      const totalMinutes = selectedServices.reduce((acc, serviceName) => {
+        const service = services.find((s) => s.name === serviceName);
+        return acc + (service ? parseTime(service.averageTime) : 0);
+      }, 0);
+      form.setValue('estimatedTime', formatTime(totalMinutes));
+
     }
-  }, [selectedServices, form, services]);
+  }, [selectedServices, form]);
 
   const onSubmit = (values: NewAppointmentFormValues) => {
     const [year, month, day] = values.date.split('-').map(Number);
@@ -152,7 +175,7 @@ export function AddAppointmentDialog({
                                     onCheckedChange={(checked) => {
                                       return checked
                                         ? field.onChange([
-                                            ...field.value,
+                                            ...(field.value || []),
                                             service.name,
                                           ])
                                         : field.onChange(
@@ -218,24 +241,39 @@ export function AddAppointmentDialog({
                 )}
               />
             </div>
-            <FormField
-              control={form.control}
-              name="value"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Valor</FormLabel>
-                  <FormControl>
-                    <Input
-                      type="number"
-                      {...field}
-                      readOnly
-                      className="bg-muted"
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+             <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="value"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Valor</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        {...field}
+                        readOnly
+                        className="bg-muted"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+               <FormField
+                control={form.control}
+                name="estimatedTime"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Tempo Estimado</FormLabel>
+                    <FormControl>
+                      <Input {...field} readOnly className="bg-muted" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
             <FormField
               control={form.control}
               name="professional"

@@ -34,6 +34,7 @@ import { employees, services } from '@/lib/data';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useEffect } from 'react';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { formatTime } from '@/lib/utils';
 
 const formSchema = z.object({
   clientName: z.string().min(1, 'Nome do cliente é obrigatório.'),
@@ -43,6 +44,7 @@ const formSchema = z.object({
   time: z.string().min(1, 'Hora é obrigatória.'),
   professional: z.string().min(1, 'Profissional é obrigatório.'),
   value: z.coerce.number().min(0, 'O valor deve ser positivo.'),
+  estimatedTime: z.string().optional(),
 });
 
 type EditEstimateFormValues = z.infer<typeof formSchema>;
@@ -53,11 +55,30 @@ interface EditEstimateDialogProps {
   onClose: () => void;
 }
 
+const parseTime = (timeString: string): number => {
+  let totalMinutes = 0;
+  const hoursMatch = timeString.match(/(\d+)\s*hora/);
+  const minutesMatch = timeString.match(/(\d+)\s*min/);
+  if (hoursMatch) {
+    totalMinutes += parseInt(hoursMatch[1], 10) * 60;
+  }
+  if (minutesMatch) {
+    totalMinutes += parseInt(minutesMatch[1], 10);
+  }
+  return totalMinutes;
+};
+
 export function EditEstimateDialog({
   estimate,
   onSave,
   onClose,
 }: EditEstimateDialogProps) {
+  
+  const totalMinutes = estimate.services.reduce((acc, serviceName) => {
+    const service = services.find((s) => s.name === serviceName);
+    return acc + (service ? parseTime(service.averageTime) : 0);
+  }, 0);
+
   const form = useForm<EditEstimateFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -68,6 +89,7 @@ export function EditEstimateDialog({
       time: format(estimate.dateTime, 'HH:mm'),
       professional: estimate.professional,
       value: estimate.value,
+      estimatedTime: formatTime(totalMinutes),
     },
   });
 
@@ -83,8 +105,14 @@ export function EditEstimateDialog({
         return acc + (service?.value || 0);
       }, 0);
       form.setValue('value', totalValue);
+      
+      const totalMinutes = selectedServices.reduce((acc, serviceName) => {
+        const service = services.find((s) => s.name === serviceName);
+        return acc + (service ? parseTime(service.averageTime) : 0);
+      }, 0);
+      form.setValue('estimatedTime', formatTime(totalMinutes));
     }
-  }, [selectedServices, form, services]);
+  }, [selectedServices, form]);
 
   const onSubmit = (values: EditEstimateFormValues) => {
     const [year, month, day] = values.date.split('-').map(Number);
@@ -159,7 +187,7 @@ export function EditEstimateDialog({
                                     onCheckedChange={(checked) => {
                                       return checked
                                         ? field.onChange([
-                                            ...field.value,
+                                            ...(field.value || []),
                                             service.name,
                                           ])
                                         : field.onChange(
@@ -239,25 +267,44 @@ export function EditEstimateDialog({
                 </FormItem>
               )}
             />
-            <FormField
-              control={form.control}
-              name="value"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Valor</FormLabel>
-                  <FormControl>
-                    <Input
-                      type="number"
-                      step="0.01"
-                      {...field}
-                      readOnly
-                      className="bg-muted"
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="grid grid-cols-2 gap-4">
+                <FormField
+                control={form.control}
+                name="value"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Valor</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        step="0.01"
+                        {...field}
+                        readOnly
+                        className="bg-muted"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+               <FormField
+                control={form.control}
+                name="estimatedTime"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Tempo Estimado</FormLabel>
+                    <FormControl>
+                      <Input
+                        {...field}
+                        readOnly
+                        className="bg-muted"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
             <DialogFooter>
               <DialogClose asChild>
                 <Button type="button" variant="secondary">
