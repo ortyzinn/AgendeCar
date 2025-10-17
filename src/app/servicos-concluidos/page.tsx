@@ -13,8 +13,8 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { FileDown, Filter, CheckCircle } from 'lucide-react';
-import { appointments, employees } from '@/lib/data';
+import { FileDown, Filter, CheckCircle, Calendar } from 'lucide-react';
+import { appointments, employees, services } from '@/lib/data';
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -27,7 +27,7 @@ import jsPDF from 'jspdf';
 import 'jspdf-autotable';
 import type { CompletedJob } from '@/lib/types';
 import { useAppContext } from '@/context/app-context';
-import { format } from 'date-fns';
+import { format, subDays } from 'date-fns';
 import { useState } from 'react';
 
 interface jsPDFWithAutoTable extends jsPDF {
@@ -37,8 +37,11 @@ interface jsPDFWithAutoTable extends jsPDF {
 export default function ServicosConcluidosPage() {
   const { logoUrl, companyName } = useAppContext();
   const [professionalFilter, setProfessionalFilter] = useState<string>('Todos');
+  const [serviceFilter, setServiceFilter] = useState<string>('Todos');
+  const [dateFilter, setDateFilter] = useState<string>('all');
 
   const allProfessionals = ['Todos', ...Array.from(new Set(employees.map(e => e.name)))];
+  const allServices = ['Todos', ...Array.from(new Set(services.map(s => s.name)))];
 
   const completedJobs: CompletedJob[] = appointments
     .filter((app) => app.status === 'Finalizado')
@@ -52,9 +55,20 @@ export default function ServicosConcluidosPage() {
       professional: app.professional,
     }));
 
-  const filteredJobs = completedJobs.filter(job => 
-    professionalFilter === 'Todos' || job.professional === professionalFilter
-  );
+  const filteredJobs = completedJobs.filter(job => {
+    const professionalMatch = professionalFilter === 'Todos' || job.professional === professionalFilter;
+    const serviceMatch = serviceFilter === 'Todos' || job.service.includes(serviceFilter);
+    
+    let dateMatch = true;
+    if (dateFilter !== 'all') {
+      const now = new Date();
+      const days = parseInt(dateFilter);
+      const startDate = subDays(now, days);
+      dateMatch = job.deliveryDate >= startDate;
+    }
+    
+    return professionalMatch && serviceMatch && dateMatch;
+  });
 
   const generatePdf = () => {
     const doc = new jsPDF() as jsPDFWithAutoTable;
@@ -169,6 +183,50 @@ export default function ServicosConcluidosPage() {
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
+          
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="sm" className="h-8 gap-1">
+                <Filter className="h-3.5 w-3.5" />
+                <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                  Filtrar por Serviço
+                </span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuLabel>Serviço</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              {allServices.map(serv => (
+                <DropdownMenuCheckboxItem 
+                  key={serv}
+                  checked={serviceFilter === serv} 
+                  onSelect={() => setServiceFilter(serv)}
+                >
+                  {serv}
+                </DropdownMenuCheckboxItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="sm" className="h-8 gap-1">
+                <Calendar className="h-3.5 w-3.5" />
+                <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                  Filtrar por Data
+                </span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuLabel>Período</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuCheckboxItem checked={dateFilter === 'all'} onSelect={() => setDateFilter('all')}>Tudo</DropdownMenuCheckboxItem>
+              <DropdownMenuCheckboxItem checked={dateFilter === '7'} onSelect={() => setDateFilter('7')}>Últimos 7 dias</DropdownMenuCheckboxItem>
+              <DropdownMenuCheckboxItem checked={dateFilter === '15'} onSelect={() => setDateFilter('15')}>Últimos 15 dias</DropdownMenuCheckboxItem>
+              <DropdownMenuCheckboxItem checked={dateFilter === '30'} onSelect={() => setDateFilter('30')}>Últimos 30 dias</DropdownMenuCheckboxItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
           <Button size="sm" variant="outline" className="h-8 gap-1" onClick={generatePdf}>
             <FileDown className="h-3.5 w-3.5" />
             <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
