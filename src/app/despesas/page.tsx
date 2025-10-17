@@ -167,7 +167,7 @@ export default function DespesasPage() {
        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Contas<br />Pagas</CardTitle>
+            <CardTitle className="text-sm font-medium">Despesas<br />Pendente</CardTitle>
             <CheckCircle className="h-6 w-6 text-green-500" />
           </CardHeader>
           <CardContent>
