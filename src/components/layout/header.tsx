@@ -12,6 +12,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import Link from 'next/link';
 
 export function AppHeader() {
   const userAvatar = PlaceHolderImages.find((img) => img.id === 'user-avatar');
@@ -42,7 +43,9 @@ export function AppHeader() {
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>Minha Conta</DropdownMenuLabel>
           <DropdownMenuSeparator />
-          <DropdownMenuItem>Perfil</DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link href="/configuracoes">Perfil</Link>
+          </DropdownMenuItem>
           <DropdownMenuItem>Faturamento</DropdownMenuItem>
           <DropdownMenuItem>Suporte</DropdownMenuItem>
           <DropdownMenuSeparator />
