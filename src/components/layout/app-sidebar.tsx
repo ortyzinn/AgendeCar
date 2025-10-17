@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useAppContext } from '@/context/app-context';
 
 const menuItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
@@ -41,6 +42,7 @@ const bottomMenuItems = [
 export function AppSidebar() {
   const pathname = usePathname();
   const { state } = useSidebar();
+  const { companyName } = useAppContext();
 
   const isActive = (href: string) => {
     return href === '/' ? pathname === '/' : pathname.startsWith(href);
@@ -49,14 +51,19 @@ export function AppSidebar() {
   return (
     <>
       <SidebarHeader>
-        <Link href="/" className="flex items-center gap-2">
-          <div className="flex size-8 items-center justify-center rounded-lg bg-primary-foreground">
-            <Car className="size-5 text-primary" />
+        <Link href="/" className="flex flex-col items-center gap-2 text-center">
+          <div className="flex items-center gap-2">
+            <div className="flex size-8 items-center justify-center rounded-lg bg-primary-foreground">
+              <Car className="size-5 text-primary" />
+            </div>
+            {state === 'expanded' && (
+              <h1 className="text-xl font-bold text-sidebar-foreground">
+                AgendeCar
+              </h1>
+            )}
           </div>
-          {state === 'expanded' && (
-            <h1 className="text-xl font-bold text-sidebar-foreground">
-              AgendeCar
-            </h1>
+          {state === 'expanded' && companyName && (
+            <p className="text-xs font-medium text-sidebar-foreground/80">{companyName}</p>
           )}
         </Link>
       </SidebarHeader>

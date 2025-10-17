@@ -15,7 +15,7 @@ import { useAppContext } from '@/context/app-context';
 import type { ChangeEvent } from 'react';
 
 export default function ConfiguracoesPage() {
-  const { setLogoUrl } = useAppContext();
+  const { logoUrl, setLogoUrl, companyName, setCompanyName } = useAppContext();
 
   const handleLogoChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -27,6 +27,10 @@ export default function ConfiguracoesPage() {
       reader.readAsDataURL(file);
     }
   };
+  
+  const handleNameChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setCompanyName(event.target.value);
+  }
 
   return (
     <div className="space-y-6">
@@ -47,7 +51,7 @@ export default function ConfiguracoesPage() {
         <CardContent className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="company-name">Nome da Empresa</Label>
-            <Input id="company-name" placeholder="Sua Empresa de Estética" />
+            <Input id="company-name" placeholder="Sua Empresa de Estética" value={companyName || ''} onChange={handleNameChange} />
           </div>
           <div className="space-y-2">
             <Label htmlFor="logo">Logotipo</Label>
