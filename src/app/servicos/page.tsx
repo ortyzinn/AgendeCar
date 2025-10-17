@@ -30,6 +30,10 @@ import {
 import { EditServiceDialog } from './edit-service-dialog';
 import { DeleteConfirmationDialog } from './delete-confirmation-dialog';
 
+// This is a placeholder for a real "add" dialog.
+// In a real app, you would create a new component for this.
+import { EditServiceDialog as AddServiceDialog } from './edit-service-dialog';
+
 export default function ServicosPage() {
   const [serviceToEdit, setServiceToEdit] = useState<Service | undefined>(
     undefined
@@ -54,6 +58,13 @@ export default function ServicosPage() {
       services[index] = updatedService;
     }
     handleCloseEdit();
+    setForceRender(Math.random());
+  };
+  
+  const handleSaveNew = (newService: Omit<Service, 'id'>) => {
+    const newId = `SERV-${String(services.length + 1).padStart(3, '0')}`;
+    services.unshift({ id: newId, ...newService });
+    setIsAddDialogOpen(false);
     setForceRender(Math.random());
   };
 
@@ -148,6 +159,14 @@ export default function ServicosPage() {
           service={serviceToEdit}
           onSave={handleSaveEdit}
           onClose={handleCloseEdit}
+        />
+      )}
+      {/* For simplicity, re-using Edit dialog for Add. In a real app, you'd make a dedicated Add Dialog */}
+      {isAddDialogOpen && (
+        <EditServiceDialog
+          service={{ id: '', name: '', professional: '', value: 0, averageTime: ''}}
+          onSave={(newService) => handleSaveNew(newService)}
+          onClose={() => setIsAddDialogOpen(false)}
         />
       )}
       {serviceToDelete && (
