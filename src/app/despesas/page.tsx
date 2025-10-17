@@ -147,7 +147,7 @@ export default function DespesasPage() {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Contas Pagas</CardTitle>
+            <CardTitle className="text-sm font-medium"><div>Contas<br />Pagas</div></CardTitle>
             <CheckCircle className="h-6 w-6 text-muted-foreground text-green-500" />
           </CardHeader>
           <CardContent>
@@ -156,7 +156,7 @@ export default function DespesasPage() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Contas Vencidas</CardTitle>
+            <CardTitle className="text-sm font-medium"><div>Contas<br />Vencidas</div></CardTitle>
             <XCircle className="h-6 w-6 text-muted-foreground text-red-500" />
           </CardHeader>
           <CardContent>
@@ -165,7 +165,7 @@ export default function DespesasPage() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Contas Pendentes</CardTitle>
+            <CardTitle className="text-sm font-medium"><div>Contas<br />Pendentes</div></CardTitle>
             <AlertTriangle className="h-6 w-6 text-muted-foreground text-yellow-500" />
           </CardHeader>
           <CardContent>
@@ -174,7 +174,7 @@ export default function DespesasPage() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Despesas da Semana</CardTitle>
+            <CardTitle className="text-sm font-medium"><div>Despesas da<br />Semana</div></CardTitle>
             <CalendarDays className="h-6 w-6 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -185,7 +185,7 @@ export default function DespesasPage() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Despesas do Mês</CardTitle>
+            <CardTitle className="text-sm font-medium"><div>Despesas do<br />Mês</div></CardTitle>
             <DollarSign className="h-6 w-6 text-muted-foreground" />
           </CardHeader>
           <CardContent>
