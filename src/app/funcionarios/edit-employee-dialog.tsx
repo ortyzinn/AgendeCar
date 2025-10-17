@@ -31,6 +31,7 @@ const formSchema = z.object({
   cpf: z.string().min(1, 'CPF é obrigatório.'),
   age: z.coerce.number().int().positive('Idade deve ser um número positivo.'),
   birthDate: z.string().min(1, 'Data de nascimento é obrigatória.'),
+  avatarUrl: z.string().url('URL da foto inválida').optional().or(z.literal('')),
 });
 
 type EditEmployeeFormValues = z.infer<typeof formSchema>;
@@ -56,6 +57,7 @@ export function EditEmployeeDialog({
       cpf: employee.cpf,
       age: employee.age,
       birthDate: employee.birthDate,
+      avatarUrl: employee.avatarUrl,
     },
   });
 
@@ -63,6 +65,7 @@ export function EditEmployeeDialog({
     const updatedEmployee: Employee = {
       ...employee,
       ...values,
+      avatarUrl: values.avatarUrl || `https://picsum.photos/seed/${values.name}/100/100`,
     };
     onSave(updatedEmployee);
   };
@@ -83,6 +86,19 @@ export function EditEmployeeDialog({
                   <FormLabel>Nome</FormLabel>
                   <FormControl>
                     <Input {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="avatarUrl"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>URL da Foto</FormLabel>
+                  <FormControl>
+                    <Input {...field} placeholder="https://exemplo.com/foto.png"/>
                   </FormControl>
                   <FormMessage />
                 </FormItem>

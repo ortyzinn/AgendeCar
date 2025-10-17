@@ -32,6 +32,7 @@ const formSchema = z.object({
   cpf: z.string().min(1, 'CPF é obrigatório.'),
   age: z.coerce.number().int().positive('Idade deve ser um número positivo.'),
   birthDate: z.string().min(1, 'Data de nascimento é obrigatória.'),
+  avatarUrl: z.string().url('URL da foto inválida').optional().or(z.literal('')),
 });
 
 type NewEmployeeFormValues = z.infer<typeof formSchema>;
@@ -57,6 +58,7 @@ export function AddEmployeeDialog({
       cpf: '',
       age: 0,
       birthDate: '',
+      avatarUrl: '',
     },
   });
 
@@ -65,7 +67,7 @@ export function AddEmployeeDialog({
     // In a real app, you might want to allow image uploads.
     const newEmployee: Omit<Employee, 'id'> = {
       ...values,
-      avatarUrl: `https://picsum.photos/seed/${values.name}/100/100`,
+      avatarUrl: values.avatarUrl || `https://picsum.photos/seed/${values.name}/100/100`,
       imageHint: 'person portrait'
     };
 
@@ -89,6 +91,19 @@ export function AddEmployeeDialog({
                   <FormLabel>Nome</FormLabel>
                   <FormControl>
                     <Input {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="avatarUrl"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>URL da Foto</FormLabel>
+                  <FormControl>
+                    <Input {...field} placeholder="https://exemplo.com/foto.png" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
