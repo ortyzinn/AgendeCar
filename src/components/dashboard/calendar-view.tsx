@@ -24,19 +24,12 @@ export function CalendarView({ date, setDate }: CalendarViewProps) {
     (day) => new Date(day)
   );
 
-  const fullDays = Object.entries(appointmentsByDay)
-    .filter(([, count]) => count >= 4) // Assuming 4+ appointments is a "full" day
-    .map(([day]) => new Date(day));
-
   const modifiers = {
     hasAppointments: daysWithAppointments,
-    full: fullDays,
   };
 
   const modifiersClassNames = {
-    hasAppointments:
-      '',
-    full: '',
+    hasAppointments: '',
     today: 'text-primary font-bold rounded-md',
   };
 
@@ -52,15 +45,12 @@ export function CalendarView({ date, setDate }: CalendarViewProps) {
           DayContent: ({ date }) => {
             const dayStr = date.toISOString().split('T')[0];
             const count = appointmentsByDay[dayStr];
-            const isFull = fullDays.some((d) => isSameDay(d, date));
             return (
               <div className="relative h-full w-full">
                 {date.getDate()}
                 {count > 0 && (
                   <span
-                    className={`absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full text-xs ${
-                      isFull ? 'bg-destructive' : 'bg-primary'
-                    } text-primary-foreground`}
+                    className={`absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground`}
                   >
                     {count}
                   </span>
