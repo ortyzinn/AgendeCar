@@ -72,7 +72,7 @@ export function StatsCards() {
               <p className="text-xs text-muted-foreground">Neste mês</p>
             </CardContent>
           </div>
-          <CheckCircle className="h-5 w-5 text-green-500" />
+          <CheckCircle className="h-7 w-7 text-green-500" />
         </div>
       </Card>
     </div>
