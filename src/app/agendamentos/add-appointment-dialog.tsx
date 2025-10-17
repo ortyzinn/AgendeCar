@@ -121,6 +121,7 @@ export function AddAppointmentDialog({
       status: values.status,
       value: values.value,
       dateTime: new Date(year, month - 1, day, hours, minutes),
+      estimatedTime: values.estimatedTime,
     };
     onSave(newAppointment);
     form.reset();

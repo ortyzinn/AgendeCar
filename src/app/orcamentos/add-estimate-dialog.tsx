@@ -119,6 +119,7 @@ export function AddEstimateDialog({
       value: values.value,
       professional: values.professional,
       dateTime: new Date(year, month - 1, day, hours, minutes),
+      estimatedTime: values.estimatedTime,
     };
 
     onSave(newEstimate);
