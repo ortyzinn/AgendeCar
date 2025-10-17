@@ -50,7 +50,7 @@ export function SelectedDayAppointments({
           </CardDescription>
         </div>
       </CardHeader>
-      <CardContent className="flex-1 grid gap-4">
+      <CardContent className="flex-1 flex flex-col gap-4">
         {dayAppointments.length > 0 ? (
           dayAppointments.map((app) => (
             <div
@@ -67,7 +67,7 @@ export function SelectedDayAppointments({
                 <div className="font-medium">{app.clientName}</div>
                 <div className="font-medium text-right">{app.professional}</div>
               </div>
-               <div className="flex w-full justify-between text-sm text-muted-foreground">
+              <div className="flex w-full justify-between text-sm text-muted-foreground">
                 <div>{app.vehicle}</div>
                 <div className="text-right">{app.plate}</div>
               </div>
