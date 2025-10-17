@@ -17,7 +17,7 @@ import {
 } from '@/components/ui/table';
 import { Badge, badgeVariants } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, PlusCircle, Calendar } from 'lucide-react';
+import { MoreHorizontal, PlusCircle, Calendar, Wrench, CircleCheckBig, Clock } from 'lucide-react';
 import { appointments, completedJobs } from '@/lib/data';
 import type { Appointment, AppointmentStatus } from '@/lib/types';
 import { cn } from '@/lib/utils';
@@ -113,6 +113,16 @@ export default function AgendamentosPage() {
   const currentAppointments = appointments.filter(
     (app) => app.status !== 'Finalizado'
   );
+  
+  const finishedCount = appointments.filter(
+    (app) => app.status === 'Finalizado'
+  ).length;
+  const inProgressCount = appointments.filter(
+    (app) => app.status === 'Em Andamento'
+  ).length;
+  const waitingCount = appointments.filter(
+    (app) => app.status === 'Aguardando'
+  ).length;
 
 
   return (
@@ -131,6 +141,36 @@ export default function AgendamentosPage() {
           <PlusCircle className="mr-2 h-4 w-4" />
           Novo Agendamento
         </Button>
+      </div>
+
+       <div className="grid gap-4 md:grid-cols-3">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Serviços Finalizados</CardTitle>
+            <CircleCheckBig className="h-6 w-6 text-green-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{finishedCount}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Serviços em Andamento</CardTitle>
+            <Wrench className="h-6 w-6 text-yellow-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{inProgressCount}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Serviços na Espera</CardTitle>
+            <Clock className="h-6 w-6 text-red-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{waitingCount}</div>
+          </CardContent>
+        </Card>
       </div>
 
       <Card>
