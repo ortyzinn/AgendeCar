@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -38,7 +39,7 @@ const statusVariant: Record<ExpenseStatus, 'success' | 'destructive' | 'warning'
   Pendente: 'warning',
 };
 
-// Mock data - replace with your actual data fetching
+// Mock data - moved outside the component to prevent re-initialization on every render
 const initialExpenses: Expense[] = [
   {
     id: 'DESP-001',
