@@ -7,6 +7,7 @@ import type {
   Client,
   Employee,
   Service,
+  Expense,
 } from './types';
 import { PlaceHolderImages } from './placeholder-images';
 
@@ -303,4 +304,47 @@ export const services: Service[] = [
     value: 180,
     averageTime: '1 hora 15 min'
   }
+];
+
+export const expenses: Expense[] = [
+  {
+    id: 'BILL-001',
+    status: 'Pago',
+    description: 'Compra de cera automotiva',
+    category: 'Produtos',
+    date: '2024-07-28',
+    value: 150.75,
+  },
+  {
+    id: 'BILL-002',
+    status: 'Vencido',
+    description: 'Conta de luz',
+    category: 'Contas Fixas',
+    date: '2024-07-25',
+    value: 320.5,
+  },
+  {
+    id: 'BILL-003',
+    status: 'Pago',
+    description: 'Manutenção do compressor',
+    category: 'Manutenção',
+    date: new Date().toISOString().split('T')[0],
+    value: 450.0,
+  },
+  {
+    id: 'BILL-004',
+    status: 'Pendente',
+    description: 'Aluguel',
+    category: 'Contas Fixas',
+    date: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 5).toISOString().split('T')[0],
+    value: 1500,
+  },
+  {
+    id: 'BILL-005',
+    status: 'Pendente',
+    description: 'Internet',
+    category: 'Contas Fixas',
+    date: new Date(new Date().getFullYear(), new Date().getMonth(), 28).toISOString().split('T')[0],
+    value: 99.90,
+  },
 ];

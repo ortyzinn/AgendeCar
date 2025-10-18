@@ -1,7 +1,7 @@
 'use client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { TrendingUp, CircleCheckBig, Clock } from 'lucide-react';
-import { appointments, estimates } from '@/lib/data';
+import { TrendingUp, CircleCheckBig, Clock, DollarSign } from 'lucide-react';
+import { appointments, expenses } from '@/lib/data';
 
 export function StatsCards() {
   const totalRevenue = appointments
@@ -16,8 +16,23 @@ export function StatsCards() {
     (a) => a.status === 'Finalizado'
   ).length;
 
+  const currentMonth = new Date().getMonth();
+  const currentYear = new Date().getFullYear();
+
+  const totalExpenses = expenses
+    .filter((expense) => {
+      const expenseDate = new Date(expense.date);
+      return (
+        expense.status === 'Pago' &&
+        expenseDate.getMonth() === currentMonth &&
+        expenseDate.getFullYear() === currentYear
+      );
+    })
+    .reduce((sum, a) => sum + a.value, 0);
+
+
   return (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
       <Card>
         <div className="flex h-full items-center justify-between p-6">
           <div>
@@ -39,6 +54,29 @@ export function StatsCards() {
             </CardContent>
           </div>
           <TrendingUp className="h-9 w-9 text-accent" />
+        </div>
+      </Card>
+      <Card>
+        <div className="flex h-full items-center justify-between p-6">
+          <div>
+            <CardHeader className="p-0 pb-2">
+              <CardTitle className="text-sm font-medium">
+                Despesas (Mês)
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-0">
+              <div className="text-2xl font-bold">
+                {totalExpenses.toLocaleString('pt-BR', {
+                  style: 'currency',
+                  currency: 'BRL',
+                })}
+              </div>
+               <p className="text-xs text-muted-foreground">
+                Total de despesas pagas no mês
+              </p>
+            </CardContent>
+          </div>
+          <DollarSign className="h-7 w-7 text-red-500" />
         </div>
       </Card>
       <Card>

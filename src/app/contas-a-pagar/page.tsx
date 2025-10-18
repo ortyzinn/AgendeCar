@@ -37,6 +37,7 @@ import { DateRange } from 'react-day-picker';
 import { format, isWithinInterval, addDays, subDays, startOfDay, endOfDay } from 'date-fns';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
+import { expenses as initialBills } from '@/lib/data';
 
 
 const statusVariant: Record<ExpenseStatus, 'success' | 'destructive' | 'warning'> = {
@@ -44,50 +45,6 @@ const statusVariant: Record<ExpenseStatus, 'success' | 'destructive' | 'warning'
   Vencido: 'destructive',
   Pendente: 'warning',
 };
-
-// Mock data - moved outside the component to prevent re-initialization on every render
-const initialBills: Expense[] = [
-  {
-    id: 'BILL-001',
-    status: 'Pago',
-    description: 'Compra de cera automotiva',
-    category: 'Produtos',
-    date: '2024-07-28',
-    value: 150.75,
-  },
-  {
-    id: 'BILL-002',
-    status: 'Vencido',
-    description: 'Conta de luz',
-    category: 'Contas Fixas',
-    date: '2024-07-25',
-    value: 320.5,
-  },
-  {
-    id: 'BILL-003',
-    status: 'Pago',
-    description: 'Manutenção do compressor',
-    category: 'Manutenção',
-    date: '2024-07-22',
-    value: 450.0,
-  },
-  {
-    id: 'BILL-004',
-    status: 'Pendente',
-    description: 'Aluguel',
-    category: 'Contas Fixas',
-    date: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 5).toISOString().split('T')[0],
-    value: 1500,
-  },
-  {
-    id: 'BILL-005',
-    status: 'Pendente',
-    description: 'Internet',
-    category: 'Contas Fixas',
-    date: new Date(new Date().getFullYear(), new Date().getMonth(), 28).toISOString().split('T')[0],
-    value: 99.90,
-  },
-];
 
 export default function ContasAPagarPage() {
   const [bills, setBills] = useState<Expense[]>(initialBills);
