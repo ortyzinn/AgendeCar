@@ -28,7 +28,7 @@ import Image from 'next/image';
 
 const menuItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/contas-a-pagar', label: 'Contas a Pagar', icon: CreditCard },
+  { href: '/contas-a-pagar', label: 'Despesas', icon: CreditCard },
   { href: '/agendamentos', label: 'Agendamentos', icon: Calendar },
   { href: '/orcamentos', label: 'Orçamentos', icon: FileText },
   { href: '/servicos', label: 'Serviços', icon: Wrench },
