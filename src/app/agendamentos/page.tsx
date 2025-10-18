@@ -352,10 +352,10 @@ export default function AgendamentosPage() {
                   <TableHead>Data e Hora</TableHead>
                   <TableHead>Tempo Estimado</TableHead>
                   <TableHead>Profissional</TableHead>
+                  <TableHead className="w-12 text-center">Status</TableHead>
                   <TableHead>
                     <span className="sr-only">Ações</span>
                   </TableHead>
-                  <TableHead className="w-12 text-center">Status</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -375,6 +375,16 @@ export default function AgendamentosPage() {
                     </TableCell>
                     <TableCell>{app.estimatedTime}</TableCell>
                     <TableCell>{app.professional}</TableCell>
+                    <TableCell className="text-center">
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                           <div className={cn('mx-auto h-3 w-3 rounded-full', statusIndicator[app.status])} />
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>{app.status}</p>
+                        </TooltipContent>
+                      </Tooltip>
+                    </TableCell>
                     <TableCell className="text-right">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
@@ -437,16 +447,6 @@ export default function AgendamentosPage() {
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </TableCell>
-                    <TableCell className="text-center">
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                           <div className={cn('mx-auto h-3 w-3 rounded-full', statusIndicator[app.status])} />
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          <p>{app.status}</p>
-                        </TooltipContent>
-                      </Tooltip>
-                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -477,3 +477,5 @@ export default function AgendamentosPage() {
     </div>
   );
 }
+
+    
