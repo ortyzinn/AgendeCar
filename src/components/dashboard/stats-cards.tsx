@@ -108,7 +108,7 @@ export function StatsCards() {
             <CardContent className="p-0">
               <div className="text-2xl font-bold">+{completedServices}</div>
               <p className="text-xs text-muted-foreground">
-                Veículos já Finalizados (Este Mês)
+                Veículos já Finalizados <br /> (Este Mês)
               </p>
             </CardContent>
           </div>
