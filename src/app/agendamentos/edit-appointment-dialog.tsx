@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -329,9 +330,24 @@ export function EditAppointmentDialog({
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="Aguardando">Aguardando</SelectItem>
-                      <SelectItem value="Em Andamento">Em Andamento</SelectItem>
-                      <SelectItem value="Finalizado">Finalizado</SelectItem>
+                      <SelectItem value="Aguardando">
+                        <div className="flex items-center gap-2">
+                          <div className="h-2 w-2 rounded-full bg-red-500" />
+                          Aguardando
+                        </div>
+                      </SelectItem>
+                      <SelectItem value="Em Andamento">
+                        <div className="flex items-center gap-2">
+                          <div className="h-2 w-2 rounded-full bg-yellow-500" />
+                          Em Andamento
+                        </div>
+                      </SelectItem>
+                      <SelectItem value="Finalizado">
+                        <div className="flex items-center gap-2">
+                          <div className="h-2 w-2 rounded-full bg-green-500" />
+                          Finalizado
+                        </div>
+                      </SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -352,3 +368,5 @@ export function EditAppointmentDialog({
     </Dialog>
   );
 }
+
+    
