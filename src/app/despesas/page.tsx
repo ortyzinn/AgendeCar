@@ -16,7 +16,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, PlusCircle, CheckCircle, AlertTriangle, DollarSign, CreditCard, Clock, Calendar } from 'lucide-react';
+import { MoreHorizontal, PlusCircle, CheckCircle, AlertTriangle, DollarSign, CreditCard, Clock, Calendar, Filter } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -33,7 +33,12 @@ import type { Expense, ExpenseStatus } from '@/lib/types';
 import { AddExpenseDialog } from './add-expense-dialog';
 import { EditExpenseDialog } from './edit-expense-dialog';
 import { DeleteConfirmationDialog } from './delete-confirmation-dialog';
-import { isWithinInterval, startOfWeek, endOfWeek, startOfMonth, endOfMonth, subDays, addDays } from 'date-fns';
+import { isWithinInterval, subDays, format, startOfDay, endOfDay } from 'date-fns';
+import { DateRange } from 'react-day-picker';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar as CalendarIcon } from 'lucide-react';
+import { Calendar as CalendarComponent } from '@/components/ui/calendar';
+
 
 const statusVariant: Record<ExpenseStatus, 'success' | 'destructive' | 'warning'> = {
   Pago: 'success',
@@ -95,6 +100,7 @@ export default function DespesasPage() {
   );
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [dateFilter, setDateFilter] = useState<string>('all');
+  const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
 
   const handleEdit = (expense: Expense) => {
     setExpenseToEdit(expense);
@@ -128,15 +134,24 @@ export default function DespesasPage() {
   };
   
   const filteredExpenses = expenses.filter(expense => {
+    const expenseDate = new Date(expense.date + 'T00:00:00'); // Ensure date is parsed correctly
+    
+    // Date Range filter from calendar
+    if (dateRange && dateRange.from) {
+      const from = startOfDay(dateRange.from);
+      const to = dateRange.to ? endOfDay(dateRange.to) : endOfDay(dateRange.from);
+      return isWithinInterval(expenseDate, { start: from, end: to });
+    }
+    
+    // Old dropdown filter
     if (dateFilter === 'all') {
       return true;
     }
     const now = new Date();
-    const expenseDate = new Date(expense.date);
     
     if (dateFilter.startsWith('next_')) {
       const days = parseInt(dateFilter.split('_')[1]);
-      const endDate = addDays(now, days);
+      const endDate = subDays(new Date(), -days); // Correctly calculate future date
       return isWithinInterval(expenseDate, { start: now, end: endDate });
     } else {
       const days = parseInt(dateFilter);
@@ -144,6 +159,7 @@ export default function DespesasPage() {
       return isWithinInterval(expenseDate, { start: startDate, end: now });
     }
   });
+
 
   const paidCount = filteredExpenses.filter((e) => e.status === 'Pago').length;
   const overdueCount = filteredExpenses.filter((e) => e.status === 'Vencido').length;
@@ -178,28 +194,66 @@ export default function DespesasPage() {
              <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="sm" className="h-8 gap-1">
-                  <Calendar className="h-3.5 w-3.5" />
+                  <Filter className="h-3.5 w-3.5" />
                   <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-                    Filtrar por Data
+                    Filtrar por Período
                   </span>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuLabel>Período</DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuCheckboxItem checked={dateFilter === 'all'} onSelect={() => setDateFilter('all')}>Tudo</DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem checked={dateFilter === 'all' && !dateRange} onSelect={() => {setDateFilter('all'); setDateRange(undefined)}}>Tudo</DropdownMenuCheckboxItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuLabel>Próximos</DropdownMenuLabel>
-                <DropdownMenuCheckboxItem checked={dateFilter === 'next_7'} onSelect={() => setDateFilter('next_7')}>Próximos 7 dias</DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem checked={dateFilter === 'next_15'} onSelect={() => setDateFilter('next_15')}>Próximos 15 dias</DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem checked={dateFilter === 'next_30'} onSelect={() => setDateFilter('next_30')}>Próximos 30 dias</DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem checked={dateFilter === 'next_7'} onSelect={() => {setDateFilter('next_7'); setDateRange(undefined)}}>Próximos 7 dias</DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem checked={dateFilter === 'next_15'} onSelect={() => {setDateFilter('next_15'); setDateRange(undefined)}}>Próximos 15 dias</DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem checked={dateFilter === 'next_30'} onSelect={() => {setDateFilter('next_30'); setDateRange(undefined)}}>Próximos 30 dias</DropdownMenuCheckboxItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuLabel>Últimos</DropdownMenuLabel>
-                <DropdownMenuCheckboxItem checked={dateFilter === '7'} onSelect={() => setDateFilter('7')}>Últimos 7 dias</DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem checked={dateFilter === '15'} onSelect={() => setDateFilter('15')}>Últimos 15 dias</DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem checked={dateFilter === '30'} onSelect={() => setDateFilter('30')}>Últimos 30 dias</DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem checked={dateFilter === '7'} onSelect={() => {setDateFilter('7'); setDateRange(undefined)}}>Últimos 7 dias</DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem checked={dateFilter === '15'} onSelect={() => {setDateFilter('15'); setDateRange(undefined)}}>Últimos 15 dias</DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem checked={dateFilter === '30'} onSelect={() => {setDateFilter('30'); setDateRange(undefined)}}>Últimos 30 dias</DropdownMenuCheckboxItem>
               </DropdownMenuContent>
             </DropdownMenu>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  id="date"
+                  variant={'outline'}
+                  size="sm"
+                  className={cn(
+                    'h-8 w-[240px] justify-start text-left font-normal',
+                    !dateRange && 'text-muted-foreground'
+                  )}
+                  onClick={() => setDateFilter('all')}
+                >
+                  <CalendarIcon className="mr-2 h-3.5 w-3.5" />
+                  {dateRange?.from ? (
+                    dateRange.to ? (
+                      <>
+                        {format(dateRange.from, 'LLL dd, y')} -{' '}
+                        {format(dateRange.to, 'LLL dd, y')}
+                      </>
+                    ) : (
+                      format(dateRange.from, 'LLL dd, y')
+                    )
+                  ) : (
+                    <span>Selecione um período</span>
+                  )}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="end">
+                <CalendarComponent
+                  initialFocus
+                  mode="range"
+                  defaultMonth={dateRange?.from}
+                  selected={dateRange}
+                  onSelect={setDateRange}
+                  numberOfMonths={2}
+                />
+              </PopoverContent>
+            </Popover>
             <Button onClick={() => setIsAddDialogOpen(true)}>
               <PlusCircle className="mr-2 h-4 w-4" />
               Nova Despesa
@@ -224,7 +278,7 @@ export default function DespesasPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
-              Contas
+              Despesas
               <br />
               Vencidas
             </CardTitle>
@@ -399,4 +453,5 @@ export default function DespesasPage() {
     </div>
   );
 
+    
     
