@@ -300,7 +300,7 @@ export default function ClientesPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Wrench className="h-5 w-5" />
+            <Wrench className="h-7 w-7 text-primary drop-shadow-[0_0_0.3rem_hsl(var(--primary))]" />
             Serviços de Clientes
           </CardTitle>
         </CardHeader>
