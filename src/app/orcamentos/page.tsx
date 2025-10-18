@@ -36,6 +36,7 @@ import { format, isWithinInterval } from 'date-fns';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 
 
 export default function OrcamentosPage() {
@@ -120,6 +121,14 @@ export default function OrcamentosPage() {
       const to = dateRange.to || dateRange.from; // If only one day is selected, use it for both start and end
       return isWithinInterval(est.dateTime, { start: dateRange.from, end: to });
     });
+
+  const getInitials = (name: string) => {
+    const names = name.split(' ');
+    if (names.length > 1) {
+      return `${names[0][0]}${names[names.length - 1][0]}`.toUpperCase();
+    }
+    return name.substring(0, 2).toUpperCase();
+  };
 
   return (
     <div className="space-y-6">
@@ -209,7 +218,14 @@ export default function OrcamentosPage() {
               {filteredEstimates.map((est) => (
                 <TableRow key={est.id}>
                   <TableCell className="font-medium">
-                    {est.clientName}
+                    <div className="flex items-center gap-3">
+                      <Avatar className="h-9 w-9">
+                        <AvatarFallback className="bg-primary text-primary-foreground">
+                          {getInitials(est.clientName)}
+                        </AvatarFallback>
+                      </Avatar>
+                      <span>{est.clientName}</span>
+                    </div>
                   </TableCell>
                   <TableCell>{est.vehicle}</TableCell>
                   <TableCell>{est.plate}</TableCell>
