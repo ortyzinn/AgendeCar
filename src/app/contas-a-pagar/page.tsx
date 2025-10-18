@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -15,13 +16,15 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, PlusCircle, CheckCircle, AlertTriangle, DollarSign, CreditCard, Clock, Calendar as CalendarIcon } from 'lucide-react';
+import { MoreHorizontal, PlusCircle, CheckCircle, AlertTriangle, DollarSign, CreditCard, Clock, Calendar as CalendarIcon, Filter } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
+  DropdownMenuCheckboxItem,
+  DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { useState } from 'react';
 import { Badge, badgeVariants } from '@/components/ui/badge';
@@ -31,7 +34,7 @@ import { AddBillDialog } from './add-bill-dialog';
 import { EditBillDialog } from './edit-bill-dialog';
 import { DeleteConfirmationDialog } from './delete-confirmation-dialog';
 import { DateRange } from 'react-day-picker';
-import { format, isWithinInterval } from 'date-fns';
+import { format, isWithinInterval, addDays, subDays, startOfDay, endOfDay } from 'date-fns';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 
@@ -96,6 +99,7 @@ export default function ContasAPagarPage() {
   );
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
+  const [periodFilter, setPeriodFilter] = useState('all');
 
   const handleEdit = (bill: Expense) => {
     setBillToEdit(bill);
@@ -128,11 +132,56 @@ export default function ContasAPagarPage() {
     setBillToDelete(undefined);
   };
 
+  const handlePeriodFilterChange = (period: string) => {
+    setPeriodFilter(period);
+    const now = new Date();
+    let from: Date | undefined;
+    let to: Date | undefined;
+
+    switch (period) {
+      case 'last7':
+        from = startOfDay(subDays(now, 6));
+        to = endOfDay(now);
+        break;
+      case 'last15':
+        from = startOfDay(subDays(now, 14));
+        to = endOfDay(now);
+        break;
+      case 'last30':
+        from = startOfDay(subDays(now, 29));
+        to = endOfDay(now);
+        break;
+      case 'next7':
+        from = startOfDay(now);
+        to = endOfDay(addDays(now, 6));
+        break;
+      case 'next15':
+        from = startOfDay(now);
+        to = endOfDay(addDays(now, 14));
+        break;
+      case 'next30':
+        from = startOfDay(now);
+        to = endOfDay(addDays(now, 29));
+        break;
+      default:
+        from = undefined;
+        to = undefined;
+        break;
+    }
+    setDateRange({ from, to });
+  };
+
   const filteredBills = bills.filter((bill) => {
-    if (!dateRange || !dateRange.from) return true;
+    if (!dateRange || (!dateRange.from && !dateRange.to)) return true;
     const billDate = new Date(bill.date + 'T00:00:00'); // Adjust for timezone
-    const to = dateRange.to || dateRange.from;
-    return isWithinInterval(billDate, { start: dateRange.from, end: to });
+    const { from, to } = dateRange;
+    if (from && to) {
+      return isWithinInterval(billDate, { start: startOfDay(from), end: endOfDay(to) });
+    }
+    if (from) {
+      return isWithinInterval(billDate, { start: startOfDay(from), end: endOfDay(from) });
+    }
+    return true;
   });
   
   const paidCount = filteredBills.filter((e) => e.status === 'Pago').length;
@@ -197,11 +246,74 @@ export default function ContasAPagarPage() {
                   mode="range"
                   defaultMonth={dateRange?.from}
                   selected={dateRange}
-                  onSelect={setDateRange}
+                  onSelect={(range) => {
+                    setDateRange(range);
+                    setPeriodFilter('custom');
+                  }}
                   numberOfMonths={2}
                 />
               </PopoverContent>
             </Popover>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="h-8 gap-1">
+                  <Filter className="h-3.5 w-3.5" />
+                  <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                    Filtrar por Período
+                  </span>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel>Período</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuCheckboxItem
+                  checked={periodFilter === 'all'}
+                  onSelect={() => handlePeriodFilterChange('all')}
+                >
+                  Qualquer data
+                </DropdownMenuCheckboxItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuLabel>Últimos...</DropdownMenuLabel>
+                <DropdownMenuCheckboxItem
+                  checked={periodFilter === 'last7'}
+                  onSelect={() => handlePeriodFilterChange('last7')}
+                >
+                  7 dias
+                </DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem
+                  checked={periodFilter === 'last15'}
+                  onSelect={() => handlePeriodFilterChange('last15')}
+                >
+                  15 dias
+                </DropdownMenuCheckboxItem>
+                 <DropdownMenuCheckboxItem
+                  checked={periodFilter === 'last30'}
+                  onSelect={() => handlePeriodFilterChange('last30')}
+                >
+                  30 dias
+                </DropdownMenuCheckboxItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuLabel>Próximos...</DropdownMenuLabel>
+                 <DropdownMenuCheckboxItem
+                  checked={periodFilter === 'next7'}
+                  onSelect={() => handlePeriodFilterChange('next7')}
+                >
+                  7 dias
+                </DropdownMenuCheckboxItem>
+                 <DropdownMenuCheckboxItem
+                  checked={periodFilter === 'next15'}
+                  onSelect={() => handlePeriodFilterChange('next15')}
+                >
+                  15 dias
+                </DropdownMenuCheckboxItem>
+                 <DropdownMenuCheckboxItem
+                  checked={periodFilter === 'next30'}
+                  onSelect={() => handlePeriodFilterChange('next30')}
+                >
+                  30 dias
+                </DropdownMenuCheckboxItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
             <Button onClick={() => setIsAddDialogOpen(true)} size="sm">
               <PlusCircle className="mr-2 h-4 w-4" />
               Nova Conta
@@ -401,3 +513,5 @@ export default function ContasAPagarPage() {
     </div>
   );
 }
+
+    
