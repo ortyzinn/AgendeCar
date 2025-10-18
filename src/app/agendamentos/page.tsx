@@ -28,7 +28,7 @@ import {
 } from 'lucide-react';
 import { appointments, completedJobs, clients } from '@/lib/data';
 import type { Appointment, AppointmentStatus, Client } from '@/lib/types';
-import { cn } from '@/lib/utils';
+import { cn, checkAvailability, parseTime } from '@/lib/utils';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -46,6 +46,8 @@ import { useState } from 'react';
 import { EditAppointmentDialog } from './edit-appointment-dialog';
 import { AddAppointmentDialog } from './add-appointment-dialog';
 import { DeleteConfirmationDialog } from './delete-confirmation-dialog';
+import { addMinutes } from 'date-fns';
+import { useToast } from '@/hooks/use-toast';
 
 const statusVariant: Record<
   AppointmentStatus,
@@ -69,6 +71,7 @@ export default function AgendamentosPage() {
   const [statusFilter, setStatusFilter] =
     useState<AppointmentStatus | 'Todos'>('Todos');
   const [sortOrder, setSortOrder] = useState<'recent' | 'oldest'>('recent');
+  const { toast } = useToast();
 
   const handleEdit = (appointment: Appointment) => {
     setAppointmentToEdit(appointment);
@@ -90,6 +93,25 @@ export default function AgendamentosPage() {
   };
 
   const handleSaveEdit = (updatedAppointment: Appointment) => {
+    const duration = parseTime(updatedAppointment.estimatedTime || '0 min');
+    const appointmentEnd = addMinutes(updatedAppointment.dateTime, duration);
+
+    const isAvailable = checkAvailability(
+      updatedAppointment.professional,
+      updatedAppointment.dateTime,
+      appointmentEnd,
+      updatedAppointment.id
+    );
+
+    if (!isAvailable) {
+      toast({
+        variant: 'destructive',
+        title: 'Horário Indisponível',
+        description: `O profissional ${updatedAppointment.professional} já possui um agendamento neste horário.`,
+      });
+      return;
+    }
+    
     const index = appointments.findIndex((a) => a.id === updatedAppointment.id);
     if (index !== -1) {
       appointments[index] = updatedAppointment;
@@ -102,6 +124,24 @@ export default function AgendamentosPage() {
     newAppointment: Omit<Appointment, 'id'>,
     clientData: { email?: string; phone?: string }
   ) => {
+     const duration = parseTime(newAppointment.estimatedTime || '0 min');
+    const appointmentEnd = addMinutes(newAppointment.dateTime, duration);
+
+    const isAvailable = checkAvailability(
+      newAppointment.professional,
+      newAppointment.dateTime,
+      appointmentEnd
+    );
+
+    if (!isAvailable) {
+      toast({
+        variant: 'destructive',
+        title: 'Horário Indisponível',
+        description: `O profissional ${newAppointment.professional} já possui um agendamento neste horário.`,
+      });
+      return;
+    }
+
     const newId = `APP-${String(
       appointments.length + completedJobs.length + 1
     ).padStart(3, '0')}`;

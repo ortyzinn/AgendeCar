@@ -33,7 +33,7 @@ import { employees, services, clients } from '@/lib/data';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useEffect, useState } from 'react';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { formatTime } from '@/lib/utils';
+import { formatTime, parseTime } from '@/lib/utils';
 import { cn } from '@/lib/utils';
 import {
   Popover,
@@ -49,7 +49,7 @@ import {
   CommandItem,
   CommandList,
 } from '@/components/ui/command';
-import { isAfter, set } from 'date-fns';
+import { isAfter } from 'date-fns';
 
 const formSchema = z
   .object({
@@ -69,10 +69,16 @@ const formSchema = z
   })
   .refine(
     (data) => {
-      const [year, month, day] = data.date.split('-').map(Number);
-      const [hours, minutes] = data.time.split(':').map(Number);
-      const selectedDateTime = new Date(year, month - 1, day, hours, minutes);
-      return isAfter(selectedDateTime, new Date());
+      // This validation is now primarily for immediate user feedback.
+      // The more robust availability check is handled on the page level.
+      try {
+        const [year, month, day] = data.date.split('-').map(Number);
+        const [hours, minutes] = data.time.split(':').map(Number);
+        const selectedDateTime = new Date(year, month - 1, day, hours, minutes);
+        return isAfter(selectedDateTime, new Date());
+      } catch {
+        return false;
+      }
     },
     {
       message: 'A data e hora do agendamento devem ser no futuro.',
@@ -91,19 +97,6 @@ interface AddAppointmentDialogProps {
   onClose: () => void;
   initialClient?: Client | null;
 }
-
-const parseTime = (timeString: string): number => {
-  let totalMinutes = 0;
-  const hoursMatch = timeString.match(/(\d+)\s*hora/);
-  const minutesMatch = timeString.match(/(\d+)\s*min/);
-  if (hoursMatch) {
-    totalMinutes += parseInt(hoursMatch[1], 10) * 60;
-  }
-  if (minutesMatch) {
-    totalMinutes += parseInt(minutesMatch[1], 10);
-  }
-  return totalMinutes;
-};
 
 export function AddAppointmentDialog({
   isOpen,
