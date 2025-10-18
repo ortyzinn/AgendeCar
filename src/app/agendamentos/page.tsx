@@ -52,15 +52,14 @@ import { useToast } from '@/hooks/use-toast';
 import { DateRange } from 'react-day-picker';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
-const statusVariant: Record<
-  AppointmentStatus,
-  'default' | 'secondary' | 'outline' | 'destructive' | 'success' | 'warning'
-> = {
-  Aguardando: 'destructive',
-  'Em Andamento': 'warning',
-  Finalizado: 'success',
+const statusIndicator: Record<AppointmentStatus, string> = {
+  Aguardando: 'bg-red-500',
+  'Em Andamento': 'bg-yellow-500',
+  Finalizado: 'bg-green-500',
 };
+
 
 export default function AgendamentosPage() {
   const [appointmentToEdit, setAppointmentToEdit] = useState<
@@ -342,109 +341,111 @@ export default function AgendamentosPage() {
           </div>
         </CardHeader>
         <CardContent className="pt-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Cliente</TableHead>
-                <TableHead>Serviços</TableHead>
-                <TableHead>Veículo</TableHead>
-                <TableHead>Placa</TableHead>
-                <TableHead>Data e Hora</TableHead>
-                <TableHead>Tempo Estimado</TableHead>
-                <TableHead>Profissional</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>
-                  <span className="sr-only">Ações</span>
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredAppointments.map((app) => (
-                <TableRow key={app.id}>
-                  <TableCell className="font-medium">
-                    {app.clientName}
-                  </TableCell>
-                  <TableCell>{app.services.join(', ')}</TableCell>
-                  <TableCell>{app.vehicle}</TableCell>
-                  <TableCell>{app.plate}</TableCell>
-                  <TableCell>
-                    {app.dateTime.toLocaleString('pt-BR', {
-                      dateStyle: 'short',
-                      timeStyle: 'short',
-                    })}
-                  </TableCell>
-                  <TableCell>{app.estimatedTime}</TableCell>
-                  <TableCell>{app.professional}</TableCell>
-                  <TableCell>
-                    <Badge
-                      className={cn(
-                        badgeVariants({ variant: statusVariant[app.status] }),
-                        'whitespace-nowrap'
-                      )}
-                    >
-                      {app.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button
-                          aria-haspopup="true"
-                          size="icon"
-                          variant="ghost"
-                        >
-                          <MoreHorizontal className="h-4 w-4" />
-                          <span className="sr-only">Toggle menu</span>
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuLabel>Ações</DropdownMenuLabel>
-                        <DropdownMenuItem onSelect={() => handleEdit(app)}>
-                          Editar
-                        </DropdownMenuItem>
-                        <DropdownMenuSub>
-                          <DropdownMenuSubTrigger>
-                            Alterar Status
-                          </DropdownMenuSubTrigger>
-                          <DropdownMenuPortal>
-                            <DropdownMenuSubContent>
-                              <DropdownMenuItem
-                                onSelect={() =>
-                                  handleStatusChange(app, 'Aguardando')
-                                }
-                              >
-                                Aguardando
-                              </DropdownMenuItem>
-                              <DropdownMenuItem
-                                onSelect={() =>
-                                  handleStatusChange(app, 'Em Andamento')
-                                }
-                              >
-                                Em Andamento
-                              </DropdownMenuItem>
-                              <DropdownMenuItem
-                                onSelect={() =>
-                                  handleStatusChange(app, 'Finalizado')
-                                }
-                              >
-                                Finalizado
-                              </DropdownMenuItem>
-                            </DropdownMenuSubContent>
-                          </DropdownMenuPortal>
-                        </DropdownMenuSub>
-                        <DropdownMenuItem
-                          onSelect={() => handleDelete(app)}
-                          className="text-destructive"
-                        >
-                          Excluir
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
+          <TooltipProvider>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className='w-12'>Indicação</TableHead>
+                  <TableHead>Cliente</TableHead>
+                  <TableHead>Serviços</TableHead>
+                  <TableHead>Veículo</TableHead>
+                  <TableHead>Placa</TableHead>
+                  <TableHead>Data e Hora</TableHead>
+                  <TableHead>Tempo Estimado</TableHead>
+                  <TableHead>Profissional</TableHead>
+                  <TableHead>
+                    <span className="sr-only">Ações</span>
+                  </TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {filteredAppointments.map((app) => (
+                  <TableRow key={app.id}>
+                    <TableCell>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <div className={cn('h-3 w-3 rounded-full', statusIndicator[app.status])} />
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>{app.status}</p>
+                        </TooltipContent>
+                      </Tooltip>
+                    </TableCell>
+                    <TableCell className="font-medium">
+                      {app.clientName}
+                    </TableCell>
+                    <TableCell>{app.services.join(', ')}</TableCell>
+                    <TableCell>{app.vehicle}</TableCell>
+                    <TableCell>{app.plate}</TableCell>
+                    <TableCell>
+                      {app.dateTime.toLocaleString('pt-BR', {
+                        dateStyle: 'short',
+                        timeStyle: 'short',
+                      })}
+                    </TableCell>
+                    <TableCell>{app.estimatedTime}</TableCell>
+                    <TableCell>{app.professional}</TableCell>
+                    <TableCell className="text-right">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            aria-haspopup="true"
+                            size="icon"
+                            variant="ghost"
+                          >
+                            <MoreHorizontal className="h-4 w-4" />
+                            <span className="sr-only">Toggle menu</span>
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuLabel>Ações</DropdownMenuLabel>
+                          <DropdownMenuItem onSelect={() => handleEdit(app)}>
+                            Editar
+                          </DropdownMenuItem>
+                          <DropdownMenuSub>
+                            <DropdownMenuSubTrigger>
+                              Alterar Status
+                            </DropdownMenuSubTrigger>
+                            <DropdownMenuPortal>
+                              <DropdownMenuSubContent>
+                                <DropdownMenuItem
+                                  onSelect={() =>
+                                    handleStatusChange(app, 'Aguardando')
+                                  }
+                                >
+                                  Aguardando
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  onSelect={() =>
+                                    handleStatusChange(app, 'Em Andamento')
+                                  }
+                                >
+                                  Em Andamento
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  onSelect={() =>
+                                    handleStatusChange(app, 'Finalizado')
+                                  }
+                                >
+                                  Finalizado
+                                </DropdownMenuItem>
+                              </DropdownMenuSubContent>
+                            </DropdownMenuPortal>
+                          </DropdownMenuSub>
+                          <DropdownMenuItem
+                            onSelect={() => handleDelete(app)}
+                            className="text-destructive"
+                          >
+                            Excluir
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TooltipProvider>
         </CardContent>
       </Card>
       {appointmentToEdit && (
@@ -470,3 +471,5 @@ export default function AgendamentosPage() {
     </div>
   );
 }
+
+    
