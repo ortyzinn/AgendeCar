@@ -274,9 +274,10 @@ export function AddAppointmentDialog({
                     onCheckedChange={(checked) => {
                       const isChecked = !!checked;
                       setIsNewClient(isChecked);
-                      // Reset fields when toggling
+                      // Preserve other form values, only clear client-specific ones
+                      const currentValues = form.getValues();
                       form.reset({
-                        ...form.getValues(), // Keep services, date, etc.
+                        ...currentValues,
                         clientId: undefined,
                         clientName: '',
                         vehicle: '',
