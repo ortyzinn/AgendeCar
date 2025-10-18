@@ -1,3 +1,4 @@
+
 export type AppointmentStatus =
   | 'Aguardando'
   | 'Em Andamento'
@@ -43,13 +44,17 @@ export interface CompletedJob {
   professional: string;
 }
 
+export interface Vehicle {
+  model: string;
+  plate: string;
+}
+
 export interface Client {
   id: string;
   name: string;
   phone: string;
   email: string;
-  vehicle: string;
-  plate: string;
+  vehicles: Vehicle[];
 }
 
 export interface Employee {

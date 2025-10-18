@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -27,7 +28,7 @@ import {
   Filter,
 } from 'lucide-react';
 import { appointments, completedJobs, clients } from '@/lib/data';
-import type { Appointment, AppointmentStatus, Client } from '@/lib/types';
+import type { Appointment, AppointmentStatus, Client, Vehicle } from '@/lib/types';
 import { cn, checkAvailability, parseTime } from '@/lib/utils';
 import {
   DropdownMenu,
@@ -150,8 +151,7 @@ export default function AgendamentosPage() {
     // Check if it's a new client, and if so, add to the clients list.
     const clientExists = clients.some(
       (c) =>
-        c.name === newAppointment.clientName &&
-        c.vehicle === newAppointment.vehicle
+        c.name === newAppointment.clientName
     );
     if (!clientExists) {
       const newClient: Client = {
@@ -159,8 +159,7 @@ export default function AgendamentosPage() {
         name: newAppointment.clientName,
         phone: clientData.phone || '',
         email: clientData.email || '',
-        vehicle: newAppointment.vehicle,
-        plate: newAppointment.plate || '',
+        vehicles: [{ model: newAppointment.vehicle, plate: newAppointment.plate || '' }],
       };
       clients.unshift(newClient);
     }

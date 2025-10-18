@@ -1,3 +1,4 @@
+
 'use client';
 import type {
   Appointment,
@@ -23,24 +24,21 @@ export const clients: Client[] = [
     name: 'João Silva',
     phone: '(11) 98765-4321',
     email: 'joao.silva@email.com',
-    vehicle: 'Honda Civic',
-    plate: 'BRA2E19',
+    vehicles: [{ model: 'Honda Civic', plate: 'BRA2E19' }],
   },
   {
     id: 'CLI-002',
     name: 'Maria Oliveira',
     phone: '(21) 91234-5678',
     email: 'maria.oliveira@email.com',
-    vehicle: 'Toyota Corolla',
-    plate: 'RIO2A18',
+    vehicles: [{ model: 'Toyota Corolla', plate: 'RIO2A18' }],
   },
   {
     id: 'CLI-003',
     name: 'Pedro Martins',
     phone: '(31) 99999-8888',
     email: 'pedro.martins@email.com',
-    vehicle: 'VW Nivus',
-    plate: 'BEL3G45',
+    vehicles: [{ model: 'VW Nivus', plate: 'BEL3G45' }],
   },
 ];
 

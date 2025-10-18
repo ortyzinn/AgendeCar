@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -113,9 +114,9 @@ export function AddAppointmentDialog({
       clientName: initialClient?.name ?? '',
       email: initialClient?.email ?? '',
       phone: initialClient?.phone ?? '',
-      plate: initialClient?.plate ?? '',
+      plate: initialClient?.vehicles[0]?.plate ?? '',
       services: [],
-      vehicle: initialClient?.vehicle ?? '',
+      vehicle: initialClient?.vehicles[0]?.model ?? '',
       date: new Date().toISOString().split('T')[0],
       time: '09:00',
       professional: '',
@@ -130,8 +131,8 @@ export function AddAppointmentDialog({
     if (initialClient) {
       form.setValue('clientId', initialClient.id);
       form.setValue('clientName', initialClient.name);
-      form.setValue('vehicle', initialClient.vehicle);
-      form.setValue('plate', initialClient.plate);
+      form.setValue('vehicle', initialClient.vehicles[0]?.model || '');
+      form.setValue('plate', initialClient.vehicles[0]?.plate || '');
       form.setValue('email', initialClient.email);
       form.setValue('phone', initialClient.phone);
       setIsNewClient(false);
@@ -225,18 +226,36 @@ export function AddAppointmentDialog({
       setIsNewClient(true);
     }, 200);
   };
+  
+  const selectedClientId = useWatch({
+    control: form.control,
+    name: 'clientId',
+  });
+
+  const selectedClient = clients.find(c => c.id === selectedClientId);
 
   const handleClientSelect = (clientId: string) => {
     const client = clients.find((c) => c.id === clientId);
     if (client) {
       form.setValue('clientId', client.id);
       form.setValue('clientName', client.name);
-      form.setValue('vehicle', client.vehicle);
-      form.setValue('plate', client.plate);
+      form.setValue('vehicle', client.vehicles[0]?.model || '');
+      form.setValue('plate', client.vehicles[0]?.plate || '');
       form.setValue('email', client.email);
       form.setValue('phone', client.phone);
     }
   };
+  
+  const handleVehicleSelect = (vehiclePlate: string) => {
+    if (selectedClient) {
+      const vehicle = selectedClient.vehicles.find(v => v.plate === vehiclePlate);
+      if (vehicle) {
+        form.setValue('vehicle', vehicle.model);
+        form.setValue('plate', vehicle.plate);
+      }
+    }
+  }
+
 
   return (
     <Dialog open={isOpen} onOpenChange={(isOpen) => !isOpen && handleClose()}>
@@ -414,6 +433,32 @@ export function AddAppointmentDialog({
                       </FormItem>
                     )}
                   />
+                  {selectedClient && selectedClient.vehicles.length > 1 && (
+                     <FormField
+                      control={form.control}
+                      name="plate"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Veículo</FormLabel>
+                          <Select onValueChange={handleVehicleSelect} defaultValue={field.value}>
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Selecione um veículo" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {selectedClient.vehicles.map(vehicle => (
+                                <SelectItem key={vehicle.plate} value={vehicle.plate}>
+                                  {vehicle.model} - {vehicle.plate}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  )}
                   <div className="grid grid-cols-2 gap-4">
                     <FormField
                       control={form.control}

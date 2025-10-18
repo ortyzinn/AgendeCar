@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -105,7 +106,7 @@ export default function ClientesPage() {
   const filteredClients = clients.filter(
     (client) =>
       client.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      client.plate.toLowerCase().includes(searchTerm.toLowerCase())
+      client.vehicles.some(v => v.plate.toLowerCase().includes(searchTerm.toLowerCase()))
   );
 
   return (
@@ -145,8 +146,8 @@ export default function ClientesPage() {
                 <TableHead>Nome</TableHead>
                 <TableHead>Telefone</TableHead>
                 <TableHead>Email</TableHead>
-                <TableHead>Veículo</TableHead>
-                <TableHead>Placa</TableHead>
+                <TableHead>Veículo(s)</TableHead>
+                <TableHead>Placa(s)</TableHead>
                 <TableHead>
                   <span className="sr-only">Ações</span>
                 </TableHead>
@@ -158,8 +159,8 @@ export default function ClientesPage() {
                   <TableCell className="font-medium">{client.name}</TableCell>
                   <TableCell>{client.phone}</TableCell>
                   <TableCell>{client.email}</TableCell>
-                  <TableCell>{client.vehicle}</TableCell>
-                  <TableCell>{client.plate}</TableCell>
+                  <TableCell>{client.vehicles.map(v => v.model).join(', ')}</TableCell>
+                  <TableCell>{client.vehicles.map(v => v.plate).join(', ')}</TableCell>
                    <TableCell className="text-right">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
