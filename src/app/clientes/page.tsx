@@ -17,7 +17,15 @@ import {
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { MoreHorizontal, PlusCircle, Search, Users, CalendarPlus, Wrench } from 'lucide-react';
+import {
+  MoreHorizontal,
+  PlusCircle,
+  Search,
+  Users,
+  CalendarPlus,
+  Wrench,
+  Phone,
+} from 'lucide-react';
 import { clients } from '@/lib/data';
 import type { Client } from '@/lib/types';
 import { useState, useMemo } from 'react';
@@ -34,26 +42,28 @@ import { DeleteConfirmationDialog } from './delete-confirmation-dialog';
 import { AddAppointmentDialog } from '@/app/agendamentos/add-appointment-dialog';
 import { appointments, completedJobs } from '@/lib/data';
 import type { Appointment } from '@/lib/types';
-
+import Link from 'next/link';
 
 export default function ClientesPage() {
   const [clientToEdit, setClientToEdit] = useState<Client | undefined>(
     undefined
   );
-  const [clientToDelete, setClientToDelete] = useState<
-    Client | undefined
-  >(undefined);
+  const [clientToDelete, setClientToDelete] = useState<Client | undefined>(
+    undefined
+  );
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [_, setForceRender] = useState(0);
   const [searchTerm, setSearchTerm] = useState('');
-  
-  const [isAppointmentDialogOpen, setIsAppointmentDialogOpen] = useState(false);
-  const [selectedClientForAppointment, setSelectedClientForAppointment] = useState<Client | null>(null);
+
+  const [isAppointmentDialogOpen, setIsAppointmentDialogOpen] =
+    useState(false);
+  const [selectedClientForAppointment, setSelectedClientForAppointment] =
+    useState<Client | null>(null);
 
   const handleEdit = (client: Client) => {
     setClientToEdit(client);
   };
-  
+
   const handleOpenAppointmentDialog = (client: Client) => {
     setSelectedClientForAppointment(client);
     setIsAppointmentDialogOpen(true);
@@ -62,7 +72,7 @@ export default function ClientesPage() {
   const handleCloseEdit = () => {
     setClientToEdit(undefined);
   };
-  
+
   const handleSaveEdit = (updatedClient: Client) => {
     const index = clients.findIndex((c) => c.id === updatedClient.id);
     if (index !== -1) {
@@ -78,7 +88,7 @@ export default function ClientesPage() {
     setIsAddDialogOpen(false);
     setForceRender(Math.random());
   };
-  
+
   const handleSaveNewAppointment = (
     newAppointment: Omit<Appointment, 'id'>
   ) => {
@@ -89,7 +99,6 @@ export default function ClientesPage() {
     setIsAppointmentDialogOpen(false);
     // You might want to refresh other parts of your app here
   };
-
 
   const handleDelete = (client: Client) => {
     setClientToDelete(client);
@@ -104,18 +113,25 @@ export default function ClientesPage() {
     setClientToDelete(undefined);
     setForceRender(Math.random());
   };
-  
+
   const filteredClients = clients.filter(
     (client) =>
       client.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      client.vehicles.some(v => v.plate.toLowerCase().includes(searchTerm.toLowerCase()))
+      client.vehicles.some((v) =>
+        v.plate.toLowerCase().includes(searchTerm.toLowerCase())
+      )
   );
-  
-  const clientServicesHistory = useMemo(() => {
-    const history = new Map<string, { clientName: string; vehicle: string; services: Set<string> }>();
-    const completedAppointments = appointments.filter(app => app.status === 'Finalizado');
 
-    completedAppointments.forEach(app => {
+  const clientServicesHistory = useMemo(() => {
+    const history = new Map<
+      string,
+      { clientName: string; vehicle: string; services: Set<string> }
+    >();
+    const completedAppointments = appointments.filter(
+      (app) => app.status === 'Finalizado'
+    );
+
+    completedAppointments.forEach((app) => {
       const key = `${app.clientName}|${app.vehicle}`;
       if (!history.has(key)) {
         history.set(key, {
@@ -124,19 +140,21 @@ export default function ClientesPage() {
           services: new Set<string>(),
         });
       }
-      app.services.forEach(service => {
+      app.services.forEach((service) => {
         history.get(key)!.services.add(service);
       });
     });
 
     return Array.from(history.values());
   }, [appointments]);
+  
+  const cleanPhoneNumber = (phone: string) => phone.replace(/\D/g, '');
 
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className='flex items-center gap-4'>
+        <div className="flex items-center gap-4">
           <Users className="h-8 w-8 text-primary drop-shadow-[0_0_0.3rem_hsl(var(--primary))]" />
           <div>
             <h1 className="text-3xl font-bold tracking-tight">Clientes</h1>
@@ -156,7 +174,10 @@ export default function ClientesPage() {
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
-          <Button className="w-full sm:w-auto" onClick={() => setIsAddDialogOpen(true)}>
+          <Button
+            className="w-full sm:w-auto"
+            onClick={() => setIsAddDialogOpen(true)}
+          >
             <PlusCircle className="mr-2 h-4 w-4" />
             Novo Cliente
           </Button>
@@ -181,11 +202,40 @@ export default function ClientesPage() {
               {filteredClients.map((client) => (
                 <TableRow key={client.id}>
                   <TableCell className="font-medium">{client.name}</TableCell>
-                  <TableCell>{client.phone}</TableCell>
+                  <TableCell>
+                     <Link
+                      href={`https://wa.me/55${cleanPhoneNumber(
+                        client.phone
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 hover:text-primary transition-colors"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                        className="text-green-500"
+                      >
+                        <path
+                          fillRule="evenodd"
+                          clipRule="evenodd"
+                          d="M18.4,16.1C18.1,15,17,14.4,16.7,14.3c-0.3-0.1-0.5-0.1-0.8,0.1c-0.2,0.2-0.4,0.5-0.6,0.7c-0.1,0.2-0.3,0.3-0.5,0.2 c-0.8-0.3-1.8-0.8-2.7-1.5c-1.3-1-2.2-2.2-2.5-2.7c-0.1-0.2,0-0.4,0.1-0.5c0.1-0.1,0.3-0.3,0.4-0.4C11,9.4,11.1,9.3,11.1,9 c0.1-0.2,0-0.5,0-0.7c-0.1-0.3-0.8-1.9-1.1-2.5C9.8,5.2,9.5,5.3,9.3,5.3c-0.2,0-0.5,0-0.7,0C8.3,5.3,8,5.4,7.8,5.6 C7.5,5.9,7,6.5,7,7.7c0,1.2,0.4,2.4,0.4,2.5c0.1,0.2,2.3,3.7,5.5,5.1c0.7,0.3,1.3,0.5,1.7,0.7c0.7,0.2,1.3,0.2,1.8-0.1 c0.5-0.3,0.9-0.7,1.2-1.3C18.6,16.7,18.6,16.4,18.4,16.1z M12.1,2.1c-5.5,0-9.9,4.4-9.9,9.9c0,1.8,0.5,3.5,1.4,5l-1.6,5.8l6-1.6 c1.4,0.8,3,1.3,4.6,1.3h0c5.5,0,9.9-4.4,9.9-9.9C22,6.5,17.6,2.1,12.1,2.1z"
+                        />
+                      </svg>
+                      {client.phone}
+                    </Link>
+                  </TableCell>
                   <TableCell>{client.email}</TableCell>
-                  <TableCell>{client.vehicles.map(v => v.model).join(', ')}</TableCell>
-                  <TableCell>{client.vehicles.map(v => v.plate).join(', ')}</TableCell>
-                   <TableCell className="text-right">
+                  <TableCell>
+                    {client.vehicles.map((v) => v.model).join(', ')}
+                  </TableCell>
+                  <TableCell>
+                    {client.vehicles.map((v) => v.plate).join(', ')}
+                  </TableCell>
+                  <TableCell className="text-right">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button
@@ -199,9 +249,11 @@ export default function ClientesPage() {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Ações</DropdownMenuLabel>
-                        <DropdownMenuItem onSelect={() => handleOpenAppointmentDialog(client)}>
-                           <CalendarPlus className="mr-2 h-4 w-4" />
-                           Criar Agendamento
+                        <DropdownMenuItem
+                          onSelect={() => handleOpenAppointmentDialog(client)}
+                        >
+                          <CalendarPlus className="mr-2 h-4 w-4" />
+                          Criar Agendamento
                         </DropdownMenuItem>
                         <DropdownMenuItem onSelect={() => handleEdit(client)}>
                           Editar
@@ -221,10 +273,10 @@ export default function ClientesPage() {
           </Table>
         </CardContent>
       </Card>
-      
+
       <Card>
         <CardHeader>
-           <CardTitle className="flex items-center gap-2">
+          <CardTitle className="flex items-center gap-2">
             <Wrench className="h-5 w-5" />
             Serviços de Clientes
           </CardTitle>
@@ -240,10 +292,14 @@ export default function ClientesPage() {
             </TableHeader>
             <TableBody>
               {clientServicesHistory.map((history, index) => (
-                 <TableRow key={index}>
-                  <TableCell className="font-medium">{history.clientName}</TableCell>
+                <TableRow key={index}>
+                  <TableCell className="font-medium">
+                    {history.clientName}
+                  </TableCell>
                   <TableCell>{history.vehicle}</TableCell>
-                  <TableCell>{Array.from(history.services).join(', ')}</TableCell>
+                  <TableCell>
+                    {Array.from(history.services).join(', ')}
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -273,7 +329,7 @@ export default function ClientesPage() {
           itemName={clientToDelete.name}
         />
       )}
-      
+
       {isAppointmentDialogOpen && (
         <AddAppointmentDialog
           isOpen={isAppointmentDialogOpen}
@@ -287,5 +343,3 @@ export default function ClientesPage() {
     </div>
   );
 }
-
-    
