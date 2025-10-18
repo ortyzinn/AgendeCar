@@ -147,7 +147,7 @@ export default function ContasAPagarPage() {
         <div className="flex items-center gap-4">
             <CreditCard className="h-8 w-8 text-primary drop-shadow-[0_0_0.3rem_hsl(var(--primary))]" />
             <div>
-              <h1 className="text-3xl font-bold tracking-tight">Contas a Pagar</h1>
+              <h1 className="text-3xl font-bold tracking-tight">Despesas</h1>
               <p className="text-muted-foreground">
                 Gerencie todas as suas contas a pagar aqui.
               </p>
