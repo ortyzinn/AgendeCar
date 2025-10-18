@@ -115,6 +115,20 @@ export default function ClientesPage() {
     setForceRender(Math.random());
   };
 
+  const clientSpentMap = useMemo(() => {
+    const spentMap = new Map<string, number>();
+    appointments.forEach(app => {
+      if (app.status === 'Finalizado') {
+        const client = clients.find(c => c.name === app.clientName);
+        if (client) {
+          const currentSpent = spentMap.get(client.id) || 0;
+          spentMap.set(client.id, currentSpent + app.value);
+        }
+      }
+    });
+    return spentMap;
+  }, [appointments]);
+
   const filteredClients = clients.filter(
     (client) =>
       client.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -198,7 +212,7 @@ export default function ClientesPage() {
               <TableRow>
                 <TableHead>Nome</TableHead>
                 <TableHead>Telefone</TableHead>
-                <TableHead>Email</TableHead>
+                <TableHead>Total Gasto</TableHead>
                 <TableHead>Veículo(s)</TableHead>
                 <TableHead>Placa(s)</TableHead>
                 <TableHead>
@@ -232,7 +246,12 @@ export default function ClientesPage() {
                       {client.phone}
                     </Link>
                   </TableCell>
-                  <TableCell>{client.email}</TableCell>
+                  <TableCell>
+                    {(clientSpentMap.get(client.id) || 0).toLocaleString(
+                      'pt-BR',
+                      { style: 'currency', currency: 'BRL' }
+                    )}
+                  </TableCell>
                   <TableCell>
                     {client.vehicles.map((v) => v.model).join(', ')}
                   </TableCell>
