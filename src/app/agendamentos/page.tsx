@@ -53,6 +53,7 @@ import { DateRange } from 'react-day-picker';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 
 const statusIndicator: Record<AppointmentStatus, string> = {
   Aguardando: 'bg-red-500',
@@ -204,6 +205,14 @@ export default function AgendamentosPage() {
       return isWithinInterval(app.dateTime, { start: dateRange.from, end: to });
     })
     .sort((a, b) => b.dateTime.getTime() - a.dateTime.getTime());
+    
+  const getInitials = (name: string) => {
+    const names = name.split(' ');
+    if (names.length > 1) {
+      return `${names[0][0]}${names[names.length - 1][0]}`.toUpperCase();
+    }
+    return name.substring(0, 2).toUpperCase();
+  };
 
 
   return (
@@ -352,7 +361,7 @@ export default function AgendamentosPage() {
                   <TableHead>Data e Hora</TableHead>
                   <TableHead>Tempo Estimado</TableHead>
                   <TableHead>Profissional</TableHead>
-                  <TableHead className="w-12 text-center">Status</TableHead>
+                  <TableHead>Status</TableHead>
                   <TableHead>
                     <span className="sr-only">Ações</span>
                   </TableHead>
@@ -362,7 +371,14 @@ export default function AgendamentosPage() {
                 {filteredAppointments.map((app) => (
                   <TableRow key={app.id}>
                     <TableCell className="font-medium">
-                      {app.clientName}
+                      <div className="flex items-center gap-3">
+                        <Avatar className="h-9 w-9">
+                          <AvatarFallback className="bg-primary text-primary-foreground">
+                            {getInitials(app.clientName)}
+                          </AvatarFallback>
+                        </Avatar>
+                        <span>{app.clientName}</span>
+                      </div>
                     </TableCell>
                     <TableCell>{app.services.join(', ')}</TableCell>
                     <TableCell>{app.vehicle}</TableCell>
@@ -477,5 +493,3 @@ export default function AgendamentosPage() {
     </div>
   );
 }
-
-    
