@@ -345,7 +345,6 @@ export default function AgendamentosPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className='w-12'>Indicação</TableHead>
                   <TableHead>Cliente</TableHead>
                   <TableHead>Serviços</TableHead>
                   <TableHead>Veículo</TableHead>
@@ -353,6 +352,7 @@ export default function AgendamentosPage() {
                   <TableHead>Data e Hora</TableHead>
                   <TableHead>Tempo Estimado</TableHead>
                   <TableHead>Profissional</TableHead>
+                  <TableHead className='w-12 text-center'>Indicação</TableHead>
                   <TableHead>
                     <span className="sr-only">Ações</span>
                   </TableHead>
@@ -361,16 +361,6 @@ export default function AgendamentosPage() {
               <TableBody>
                 {filteredAppointments.map((app) => (
                   <TableRow key={app.id}>
-                    <TableCell>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <div className={cn('h-3 w-3 rounded-full', statusIndicator[app.status])} />
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          <p>{app.status}</p>
-                        </TooltipContent>
-                      </Tooltip>
-                    </TableCell>
                     <TableCell className="font-medium">
                       {app.clientName}
                     </TableCell>
@@ -385,6 +375,16 @@ export default function AgendamentosPage() {
                     </TableCell>
                     <TableCell>{app.estimatedTime}</TableCell>
                     <TableCell>{app.professional}</TableCell>
+                    <TableCell className="text-center">
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                           <div className={cn('mx-auto h-3 w-3 rounded-full', statusIndicator[app.status])} />
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>{app.status}</p>
+                        </TooltipContent>
+                      </Tooltip>
+                    </TableCell>
                     <TableCell className="text-right">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
