@@ -259,7 +259,7 @@ export default function ContasAPagarPage() {
                 <Button variant="outline" size="sm" className="h-8 gap-1">
                   <Filter className="h-3.5 w-3.5" />
                   <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-                    Filtrar por Período
+                    Filtrar por Dias
                   </span>
                 </Button>
               </DropdownMenuTrigger>
@@ -513,5 +513,3 @@ export default function ContasAPagarPage() {
     </div>
   );
 }
-
-    
