@@ -43,6 +43,7 @@ import { AddAppointmentDialog } from '@/app/agendamentos/add-appointment-dialog'
 import { appointments, completedJobs } from '@/lib/data';
 import type { Appointment } from '@/lib/types';
 import Link from 'next/link';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 
 export default function ClientesPage() {
   const [clientToEdit, setClientToEdit] = useState<Client | undefined>(
@@ -146,10 +147,17 @@ export default function ClientesPage() {
     });
 
     return Array.from(history.values());
-  }, [appointments]);
+  }, []);
   
   const cleanPhoneNumber = (phone: string) => phone.replace(/\D/g, '');
 
+  const getInitials = (name: string) => {
+    const names = name.split(' ');
+    if (names.length > 1) {
+      return `${names[0][0]}${names[names.length - 1][0]}`.toUpperCase();
+    }
+    return name.substring(0, 2).toUpperCase();
+  };
 
   return (
     <div className="space-y-6">
@@ -201,7 +209,16 @@ export default function ClientesPage() {
             <TableBody>
               {filteredClients.map((client) => (
                 <TableRow key={client.id}>
-                  <TableCell className="font-medium">{client.name}</TableCell>
+                  <TableCell className="font-medium">
+                     <div className="flex items-center gap-3">
+                      <Avatar className="h-9 w-9">
+                        <AvatarFallback className="bg-primary text-primary-foreground">
+                          {getInitials(client.name)}
+                        </AvatarFallback>
+                      </Avatar>
+                      <span>{client.name}</span>
+                    </div>
+                  </TableCell>
                   <TableCell>
                      <Link
                       href={`https://wa.me/55${cleanPhoneNumber(
@@ -219,7 +236,7 @@ export default function ClientesPage() {
                         fill="currentColor"
                         className="text-green-500"
                       >
-                        <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.47.79 3.13 1.21 4.79 1.21h.01c5.46 0 9.91-4.45 9.91-9.91s-4.45-9.91-9.91-9.91zM17.22 15.2c-.21.19-.74.58-1.14.83-.4.25-.81.28-1.18.15-.37-.13-1.52-.71-2.9-2.14-1.08-1.08-1.81-2.41-2.09-2.9-.28-.49-.12-1 .09-1.29.19-.25.4-.33.58-.33s.34.01.5.09c.16.08.35.38.5.58.15.2.2.26.3.43.1.17.05.34-.02.52-.07.18-.33.58-.46.73-.13.15-.26.31-.12.58.14.27.64.99 1.38 1.67.92.86 1.72 1.13 1.95 1.28.23.15.37.12.51-.03.14-.15.62-.71.78-.96.16-.25.32-.21.54-.12.22.09 1.38.65 1.62.77.24.12.4.18.45.28.05.1.02.57-.19.76z"/>
+                        <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.894 11.892-1.99 0-3.902-.539-5.587-1.515L.057 24zM4.924 20.12c.594.303 1.259.47 1.95.471h.001c5.291 0 9.617-4.328 9.618-9.62.001-2.56-1.002-4.981-2.793-6.772-1.79-1.791-4.21-2.792-6.77-2.793-5.293 0-9.619 4.328-9.619 9.619 0 2.08.64 4.088 1.849 5.748l-.516 1.891 1.936-.506z"/>
                       </svg>
                       {client.phone}
                     </Link>
