@@ -107,7 +107,9 @@ export function StatsCards() {
             </CardHeader>
             <CardContent className="p-0">
               <div className="text-2xl font-bold">+{completedServices}</div>
-              <p className="text-xs text-muted-foreground">Neste mês</p>
+              <p className="text-xs text-muted-foreground">
+                Veículos já Finalizados (Este Mês)
+              </p>
             </CardContent>
           </div>
           <CircleCheckBig className="h-7 w-7 text-green-500" />
