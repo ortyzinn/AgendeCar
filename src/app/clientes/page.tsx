@@ -55,6 +55,8 @@ export default function ClientesPage() {
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [_, setForceRender] = useState(0);
   const [searchTerm, setSearchTerm] = useState('');
+  const [serviceSearchTerm, setServiceSearchTerm] = useState('');
+
 
   const [isAppointmentDialogOpen, setIsAppointmentDialogOpen] =
     useState(false);
@@ -162,6 +164,14 @@ export default function ClientesPage() {
 
     return Array.from(history.values());
   }, []);
+
+  const filteredClientServicesHistory = clientServicesHistory.filter(
+    (history) =>
+      Array.from(history.services)
+        .join(', ')
+        .toLowerCase()
+        .includes(serviceSearchTerm.toLowerCase())
+  );
   
   const cleanPhoneNumber = (phone: string) => phone.replace(/\D/g, '');
 
@@ -298,11 +308,21 @@ export default function ClientesPage() {
       </Card>
 
       <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Wrench className="h-7 w-7 text-primary drop-shadow-[0_0_0.3rem_hsl(var(--primary))]" />
-            Serviços de Clientes
-          </CardTitle>
+        <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2">
+            <Wrench className="h-8 w-8 text-primary drop-shadow-[0_0_0.3rem_hsl(var(--primary))]" />
+            <CardTitle>Serviços de Clientes</CardTitle>
+          </div>
+          <div className="relative">
+            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+            <Input
+              type="search"
+              placeholder="Buscar por serviço..."
+              className="pl-8 sm:w-[300px]"
+              value={serviceSearchTerm}
+              onChange={(e) => setServiceSearchTerm(e.target.value)}
+            />
+          </div>
         </CardHeader>
         <CardContent>
           <Table>
@@ -314,7 +334,7 @@ export default function ClientesPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {clientServicesHistory.map((history, index) => (
+              {filteredClientServicesHistory.map((history, index) => (
                 <TableRow key={index}>
                   <TableCell className="font-medium">
                     {history.clientName}
