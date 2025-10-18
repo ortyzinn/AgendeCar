@@ -15,7 +15,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, MoreHorizontal, FileText } from 'lucide-react';
+import { PlusCircle, MoreHorizontal, FileText, Calendar as CalendarIcon } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -31,6 +31,11 @@ import { EditEstimateDialog } from './edit-estimate-dialog';
 import { DeleteConfirmationDialog } from './delete-confirmation-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { EstimatesChart } from './estimates-chart';
+import { DateRange } from 'react-day-picker';
+import { format, isWithinInterval } from 'date-fns';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { cn } from '@/lib/utils';
 
 
 export default function OrcamentosPage() {
@@ -42,6 +47,7 @@ export default function OrcamentosPage() {
   >(undefined);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [_, setForceRender] = useState(0);
+  const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
   const { toast } = useToast();
 
   const handleEdit = (estimate: Estimate) => {
@@ -107,6 +113,13 @@ export default function OrcamentosPage() {
       description: 'Um novo agendamento foi criado com base neste orçamento.',
     });
   };
+  
+  const filteredEstimates = estimates
+    .filter((est) => {
+      if (!dateRange || !dateRange.from) return true;
+      const to = dateRange.to || dateRange.from; // If only one day is selected, use it for both start and end
+      return isWithinInterval(est.dateTime, { start: dateRange.from, end: to });
+    });
 
   return (
     <div className="space-y-6">
@@ -126,15 +139,54 @@ export default function OrcamentosPage() {
         </Button>
       </div>
 
-      <EstimatesChart estimates={estimates} />
+      <EstimatesChart estimates={filteredEstimates} />
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
            <CardTitle>Todos os Orçamentos</CardTitle>
-           <Button onClick={() => setIsAddDialogOpen(true)} size="sm">
-             <PlusCircle className="mr-2 h-4 w-4" />
-             Novo Orçamento
-           </Button>
+           <div className="flex items-center gap-2">
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  id="date"
+                  variant={'outline'}
+                  size="sm"
+                  className={cn(
+                    'h-8 w-[240px] justify-start text-left font-normal',
+                    !dateRange && 'text-muted-foreground'
+                  )}
+                >
+                  <CalendarIcon className="mr-2 h-3.5 w-3.5" />
+                  {dateRange?.from ? (
+                    dateRange.to ? (
+                      <>
+                        {format(dateRange.from, 'LLL dd, y')} -{' '}
+                        {format(dateRange.to, 'LLL dd, y')}
+                      </>
+                    ) : (
+                      format(dateRange.from, 'LLL dd, y')
+                    )
+                  ) : (
+                    <span>Selecione um período</span>
+                  )}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="end">
+                <Calendar
+                  initialFocus
+                  mode="range"
+                  defaultMonth={dateRange?.from}
+                  selected={dateRange}
+                  onSelect={setDateRange}
+                  numberOfMonths={2}
+                />
+              </PopoverContent>
+            </Popover>
+            <Button onClick={() => setIsAddDialogOpen(true)} size="sm">
+              <PlusCircle className="mr-2 h-4 w-4" />
+              Novo Orçamento
+            </Button>
+          </div>
         </CardHeader>
         <CardContent className="pt-0">
           <Table>
@@ -154,7 +206,7 @@ export default function OrcamentosPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {estimates.map((est) => (
+              {filteredEstimates.map((est) => (
                 <TableRow key={est.id}>
                   <TableCell className="font-medium">
                     {est.clientName}
