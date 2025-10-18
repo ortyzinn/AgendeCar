@@ -412,21 +412,27 @@ export default function AgendamentosPage() {
                                   onSelect={() =>
                                     handleStatusChange(app, 'Aguardando')
                                   }
+                                  className="flex items-center gap-2"
                                 >
+                                  <div className="h-2 w-2 rounded-full bg-red-500" />
                                   Aguardando
                                 </DropdownMenuItem>
                                 <DropdownMenuItem
                                   onSelect={() =>
                                     handleStatusChange(app, 'Em Andamento')
                                   }
+                                  className="flex items-center gap-2"
                                 >
+                                  <div className="h-2 w-2 rounded-full bg-yellow-500" />
                                   Em Andamento
                                 </DropdownMenuItem>
                                 <DropdownMenuItem
                                   onSelect={() =>
                                     handleStatusChange(app, 'Finalizado')
                                   }
+                                  className="flex items-center gap-2"
                                 >
+                                  <div className="h-2 w-2 rounded-full bg-green-500" />
                                   Finalizado
                                 </DropdownMenuItem>
                               </DropdownMenuSubContent>
@@ -471,5 +477,3 @@ export default function AgendamentosPage() {
     </div>
   );
 }
-
-    
