@@ -21,7 +21,7 @@ import { Button } from '@/components/ui/button';
 import {
   MoreHorizontal,
   PlusCircle,
-  Calendar,
+  Calendar as CalendarIcon,
   Wrench,
   CircleCheckBig,
   Clock,
@@ -47,8 +47,11 @@ import { useState } from 'react';
 import { EditAppointmentDialog } from './edit-appointment-dialog';
 import { AddAppointmentDialog } from './add-appointment-dialog';
 import { DeleteConfirmationDialog } from './delete-confirmation-dialog';
-import { addMinutes } from 'date-fns';
+import { addMinutes, format, isWithinInterval } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
+import { DateRange } from 'react-day-picker';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
 
 const statusVariant: Record<
   AppointmentStatus,
@@ -71,7 +74,7 @@ export default function AgendamentosPage() {
   const [_, setForceRender] = useState(0);
   const [statusFilter, setStatusFilter] =
     useState<AppointmentStatus | 'Todos'>('Todos');
-  const [sortOrder, setSortOrder] = useState<'recent' | 'oldest'>('recent');
+  const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
   const { toast } = useToast();
 
   const handleEdit = (appointment: Appointment) => {
@@ -196,19 +199,19 @@ export default function AgendamentosPage() {
 
   const filteredAppointments = appointments
     .filter((app) => statusFilter === 'Todos' || app.status === statusFilter)
-    .sort((a, b) => {
-      if (sortOrder === 'recent') {
-        return b.dateTime.getTime() - a.dateTime.getTime();
-      } else {
-        return a.dateTime.getTime() - b.dateTime.getTime();
-      }
-    });
+    .filter((app) => {
+      if (!dateRange || !dateRange.from) return true;
+      const to = dateRange.to || dateRange.from; // If only one day is selected, use it for both start and end
+      return isWithinInterval(app.dateTime, { start: dateRange.from, end: to });
+    })
+    .sort((a, b) => b.dateTime.getTime() - a.dateTime.getTime());
+
 
   return (
     <div className="space-y-6">
       <div className="flex flex-row items-center justify-between">
         <div className="flex items-center gap-4">
-          <Calendar className="h-8 w-8 text-primary drop-shadow-[0_0_0.3rem_hsl(var(--primary))]" />
+          <CalendarIcon className="h-8 w-8 text-primary drop-shadow-[0_0_0.3rem_hsl(var(--primary))]" />
           <div>
             <h1 className="text-3xl font-bold tracking-tight">Agendamentos</h1>
             <p className="text-muted-foreground">
@@ -299,32 +302,43 @@ export default function AgendamentosPage() {
                 </DropdownMenuCheckboxItem>
               </DropdownMenuContent>
             </DropdownMenu>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" className="h-8 gap-1">
-                  <Calendar className="h-3.5 w-3.5" />
-                  <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-                    Ordenar por Data
-                  </span>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  id="date"
+                  variant={'outline'}
+                  size="sm"
+                  className={cn(
+                    'h-8 w-[240px] justify-start text-left font-normal',
+                    !dateRange && 'text-muted-foreground'
+                  )}
+                >
+                  <CalendarIcon className="mr-2 h-3.5 w-3.5" />
+                  {dateRange?.from ? (
+                    dateRange.to ? (
+                      <>
+                        {format(dateRange.from, 'LLL dd, y')} -{' '}
+                        {format(dateRange.to, 'LLL dd, y')}
+                      </>
+                    ) : (
+                      format(dateRange.from, 'LLL dd, y')
+                    )
+                  ) : (
+                    <span>Selecione um período</span>
+                  )}
                 </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuLabel>Ordenar por</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuCheckboxItem
-                  checked={sortOrder === 'recent'}
-                  onSelect={() => setSortOrder('recent')}
-                >
-                  Mais Recente
-                </DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem
-                  checked={sortOrder === 'oldest'}
-                  onSelect={() => setSortOrder('oldest')}
-                >
-                  Mais Antigo
-                </DropdownMenuCheckboxItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="end">
+                <Calendar
+                  initialFocus
+                  mode="range"
+                  defaultMonth={dateRange?.from}
+                  selected={dateRange}
+                  onSelect={setDateRange}
+                  numberOfMonths={2}
+                />
+              </PopoverContent>
+            </Popover>
           </div>
         </CardHeader>
         <CardContent className="pt-0">
