@@ -228,16 +228,7 @@ export default function ClientesPage() {
                       rel="noopener noreferrer"
                       className="flex items-center gap-2 hover:text-primary transition-colors"
                     >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="currentColor"
-                        className="text-green-500"
-                      >
-                        <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.894 11.892-1.99 0-3.902-.539-5.587-1.515L.057 24zM4.924 20.12c.594.303 1.259.47 1.95.471h.001c5.291 0 9.617-4.328 9.618-9.62.001-2.56-1.002-4.981-2.793-6.772-1.79-1.791-4.21-2.792-6.77-2.793-5.293 0-9.619 4.328-9.619 9.619 0 2.08.64 4.088 1.849 5.748l-.516 1.891 1.936-.506z"/>
-                      </svg>
+                      <Phone className="h-4 w-4 text-primary" />
                       {client.phone}
                     </Link>
                   </TableCell>
