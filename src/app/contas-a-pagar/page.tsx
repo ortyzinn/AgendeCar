@@ -1,4 +1,3 @@
-
 'use client';
 
 import {
@@ -16,7 +15,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, PlusCircle, CheckCircle, AlertTriangle, DollarSign, CreditCard, Clock } from 'lucide-react';
+import { MoreHorizontal, PlusCircle, CheckCircle, AlertTriangle, DollarSign, CreditCard, Clock, Calendar as CalendarIcon } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -31,6 +30,10 @@ import type { Expense, ExpenseStatus } from '@/lib/types';
 import { AddBillDialog } from './add-bill-dialog';
 import { EditBillDialog } from './edit-bill-dialog';
 import { DeleteConfirmationDialog } from './delete-confirmation-dialog';
+import { DateRange } from 'react-day-picker';
+import { format, isWithinInterval } from 'date-fns';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
 
 
 const statusVariant: Record<ExpenseStatus, 'success' | 'destructive' | 'warning'> = {
@@ -92,6 +95,7 @@ export default function ContasAPagarPage() {
     undefined
   );
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
 
   const handleEdit = (bill: Expense) => {
     setBillToEdit(bill);
@@ -123,20 +127,27 @@ export default function ContasAPagarPage() {
     setBills((prev) => prev.filter((e) => e.id !== billToDelete.id));
     setBillToDelete(undefined);
   };
-  
-  const paidCount = bills.filter((e) => e.status === 'Pago').length;
-  const overdueCount = bills.filter((e) => e.status === 'Vencido').length;
-  const pendingCount = bills.filter((e) => e.status === 'Pendente').length;
 
-  const billsPaidValue = bills
+  const filteredBills = bills.filter((bill) => {
+    if (!dateRange || !dateRange.from) return true;
+    const billDate = new Date(bill.date + 'T00:00:00'); // Adjust for timezone
+    const to = dateRange.to || dateRange.from;
+    return isWithinInterval(billDate, { start: dateRange.from, end: to });
+  });
+  
+  const paidCount = filteredBills.filter((e) => e.status === 'Pago').length;
+  const overdueCount = filteredBills.filter((e) => e.status === 'Vencido').length;
+  const pendingCount = filteredBills.filter((e) => e.status === 'Pendente').length;
+
+  const billsPaidValue = filteredBills
     .filter((e) => e.status === 'Pago')
     .reduce((sum, e) => sum + e.value, 0);
 
-  const billsOverdueValue = bills
+  const billsOverdueValue = filteredBills
     .filter((e) => e.status === 'Vencido')
     .reduce((sum, e) => sum + e.value, 0);
 
-  const billsPendingValue = bills
+  const billsPendingValue = filteredBills
     .filter((e) => e.status === 'Pendente')
     .reduce((sum, e) => sum + e.value, 0);
 
@@ -154,7 +165,44 @@ export default function ContasAPagarPage() {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <Button onClick={() => setIsAddDialogOpen(true)}>
+             <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  id="date"
+                  variant={'outline'}
+                  size="sm"
+                  className={cn(
+                    'h-8 w-[240px] justify-start text-left font-normal',
+                    !dateRange && 'text-muted-foreground'
+                  )}
+                >
+                  <CalendarIcon className="mr-2 h-3.5 w-3.5" />
+                  {dateRange?.from ? (
+                    dateRange.to ? (
+                      <>
+                        {format(dateRange.from, 'LLL dd, y')} -{' '}
+                        {format(dateRange.to, 'LLL dd, y')}
+                      </>
+                    ) : (
+                      format(dateRange.from, 'LLL dd, y')
+                    )
+                  ) : (
+                    <span>Selecione um período</span>
+                  )}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="end">
+                <Calendar
+                  initialFocus
+                  mode="range"
+                  defaultMonth={dateRange?.from}
+                  selected={dateRange}
+                  onSelect={setDateRange}
+                  numberOfMonths={2}
+                />
+              </PopoverContent>
+            </Popover>
+            <Button onClick={() => setIsAddDialogOpen(true)} size="sm">
               <PlusCircle className="mr-2 h-4 w-4" />
               Nova Conta
             </Button>
@@ -263,7 +311,7 @@ export default function ContasAPagarPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {bills
+              {filteredBills
                 .sort(
                   (a, b) =>
                     new Date(b.date).getTime() - new Date(a.date).getTime()
