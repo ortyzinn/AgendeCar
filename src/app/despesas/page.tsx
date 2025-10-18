@@ -33,7 +33,7 @@ import type { Expense, ExpenseStatus } from '@/lib/types';
 import { AddExpenseDialog } from './add-expense-dialog';
 import { EditExpenseDialog } from './edit-expense-dialog';
 import { DeleteConfirmationDialog } from './delete-confirmation-dialog';
-import { isWithinInterval, subDays, format, startOfDay, endOfDay } from 'date-fns';
+import { isWithinInterval, subDays, format, startOfDay, endOfDay, addDays } from 'date-fns';
 import { DateRange } from 'react-day-picker';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar as CalendarIcon } from 'lucide-react';
@@ -152,7 +152,7 @@ export default function DespesasPage() {
     
     if (dateFilter.startsWith('next_')) {
       const days = parseInt(dateFilter.split('_')[1], 10);
-      const endDate = endOfDay(subDays(now, -days));
+      const endDate = endOfDay(addDays(now, days));
       return isWithinInterval(expenseDate, { start: startOfDay(now), end: endDate });
     } else {
       const days = parseInt(dateFilter, 10);
@@ -322,7 +322,7 @@ export default function DespesasPage() {
             <CardTitle className="text-sm font-medium">
               Despesas
               <br />
-              Pendentes
+              Vencidas
             </CardTitle>
             <DollarSign className="h-6 w-6 text-red-500" />
           </CardHeader>
@@ -454,5 +454,6 @@ export default function DespesasPage() {
     </div>
   );
 
+    
     
     
