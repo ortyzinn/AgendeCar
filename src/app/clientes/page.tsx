@@ -246,7 +246,7 @@ export default function ClientesPage() {
                       {client.phone}
                     </Link>
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="font-bold">
                     {(clientSpentMap.get(client.id) || 0).toLocaleString(
                       'pt-BR',
                       { style: 'currency', currency: 'BRL' }
