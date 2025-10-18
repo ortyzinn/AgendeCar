@@ -4,6 +4,8 @@
 import {
   Card,
   CardContent,
+  CardHeader,
+  CardTitle,
 } from '@/components/ui/card';
 import {
   Table,
@@ -15,10 +17,10 @@ import {
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { MoreHorizontal, PlusCircle, Search, Users, CalendarPlus } from 'lucide-react';
+import { MoreHorizontal, PlusCircle, Search, Users, CalendarPlus, Wrench } from 'lucide-react';
 import { clients } from '@/lib/data';
 import type { Client } from '@/lib/types';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -108,6 +110,28 @@ export default function ClientesPage() {
       client.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       client.vehicles.some(v => v.plate.toLowerCase().includes(searchTerm.toLowerCase()))
   );
+  
+  const clientServicesHistory = useMemo(() => {
+    const history = new Map<string, { clientName: string; vehicle: string; services: Set<string> }>();
+    const completedAppointments = appointments.filter(app => app.status === 'Finalizado');
+
+    completedAppointments.forEach(app => {
+      const key = `${app.clientName}|${app.vehicle}`;
+      if (!history.has(key)) {
+        history.set(key, {
+          clientName: app.clientName,
+          vehicle: app.vehicle,
+          services: new Set<string>(),
+        });
+      }
+      app.services.forEach(service => {
+        history.get(key)!.services.add(service);
+      });
+    });
+
+    return Array.from(history.values());
+  }, [appointments]);
+
 
   return (
     <div className="space-y-6">
@@ -197,6 +221,35 @@ export default function ClientesPage() {
           </Table>
         </CardContent>
       </Card>
+      
+      <Card>
+        <CardHeader>
+           <CardTitle className="flex items-center gap-2">
+            <Wrench className="h-5 w-5" />
+            Serviços de Clientes
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Nome do Cliente</TableHead>
+                <TableHead>Veículo</TableHead>
+                <TableHead>Serviços Realizados</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {clientServicesHistory.map((history, index) => (
+                 <TableRow key={index}>
+                  <TableCell className="font-medium">{history.clientName}</TableCell>
+                  <TableCell>{history.vehicle}</TableCell>
+                  <TableCell>{Array.from(history.services).join(', ')}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
 
       <AddClientDialog
         isOpen={isAddDialogOpen}
@@ -234,3 +287,5 @@ export default function ClientesPage() {
     </div>
   );
 }
+
+    
