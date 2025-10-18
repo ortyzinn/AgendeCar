@@ -134,29 +134,30 @@ export default function DespesasPage() {
   };
   
   const filteredExpenses = expenses.filter(expense => {
-    const expenseDate = new Date(expense.date + 'T00:00:00'); // Ensure date is parsed correctly
+    const expenseDate = new Date(expense.date + 'T00:00:00'); // Ensure date is parsed correctly in local timezone
     
-    // Date Range filter from calendar
+    // Date Range filter from calendar takes precedence
     if (dateRange && dateRange.from) {
       const from = startOfDay(dateRange.from);
       const to = dateRange.to ? endOfDay(dateRange.to) : endOfDay(dateRange.from);
       return isWithinInterval(expenseDate, { start: from, end: to });
     }
     
-    // Old dropdown filter
+    // Fallback to dropdown filter if no date range is selected from calendar
     if (dateFilter === 'all') {
       return true;
     }
+    
     const now = new Date();
     
     if (dateFilter.startsWith('next_')) {
-      const days = parseInt(dateFilter.split('_')[1]);
-      const endDate = subDays(new Date(), -days); // Correctly calculate future date
-      return isWithinInterval(expenseDate, { start: now, end: endDate });
+      const days = parseInt(dateFilter.split('_')[1], 10);
+      const endDate = endOfDay(subDays(now, -days));
+      return isWithinInterval(expenseDate, { start: startOfDay(now), end: endDate });
     } else {
-      const days = parseInt(dateFilter);
-      const startDate = subDays(now, days);
-      return isWithinInterval(expenseDate, { start: startDate, end: now });
+      const days = parseInt(dateFilter, 10);
+      const startDate = startOfDay(subDays(now, days));
+      return isWithinInterval(expenseDate, { start: startDate, end: endOfDay(now) });
     }
   });
 
@@ -321,7 +322,7 @@ export default function DespesasPage() {
             <CardTitle className="text-sm font-medium">
               Despesas
               <br />
-              Vencidas
+              Pendentes
             </CardTitle>
             <DollarSign className="h-6 w-6 text-red-500" />
           </CardHeader>
