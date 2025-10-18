@@ -274,18 +274,16 @@ export function AddAppointmentDialog({
                     onCheckedChange={(checked) => {
                       const isChecked = !!checked;
                       setIsNewClient(isChecked);
-                      if (!isChecked) {
-                        // Reset client fields when switching to existing client
-                        form.reset({
-                          ...form.getValues(),
-                          clientId: undefined,
-                          clientName: '',
-                          vehicle: '',
-                          plate: '',
-                          email: '',
-                          phone: '',
-                        });
-                      }
+                      // Reset fields when toggling
+                      form.reset({
+                        ...form.getValues(), // Keep services, date, etc.
+                        clientId: undefined,
+                        clientName: '',
+                        vehicle: '',
+                        plate: '',
+                        email: '',
+                        phone: '',
+                      });
                     }}
                   />
                   <label
@@ -693,3 +691,5 @@ export function AddAppointmentDialog({
     </Dialog>
   );
 }
+
+    
