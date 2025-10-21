@@ -20,6 +20,7 @@ import {
   Wrench,
   CreditCard,
   CalendarPlus,
+  TrendingUp,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -34,6 +35,7 @@ const menuItems = [
   { href: '/servicos', label: 'Serviços', icon: Wrench },
   { href: '/servicos-concluidos', label: 'Concluídos', icon: CheckCircle },
   { href: '/clientes', label: 'Clientes', icon: Users },
+  { href: '/curva-abc-clientes', label: 'Curva ABC de Clientes', icon: TrendingUp },
   { href: '/funcionarios', label: 'Funcionários', icon: Briefcase },
   { href: '/configuracoes', label: 'Configurações', icon: Settings },
 ];
