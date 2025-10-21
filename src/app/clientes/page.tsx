@@ -142,7 +142,12 @@ export default function ClientesPage() {
   const clientServicesHistory = useMemo(() => {
     const history = new Map<
       string,
-      { clientName: string; vehicle: string; services: Set<string> }
+      {
+        clientName: string;
+        vehicle: string;
+        services: Set<string>;
+        totalSpent: number;
+      }
     >();
     const completedAppointments = appointments.filter(
       (app) => app.status === 'Finalizado'
@@ -155,11 +160,14 @@ export default function ClientesPage() {
           clientName: app.clientName,
           vehicle: app.vehicle,
           services: new Set<string>(),
+          totalSpent: 0,
         });
       }
+      const entry = history.get(key)!;
       app.services.forEach((service) => {
-        history.get(key)!.services.add(service);
+        entry.services.add(service);
       });
+      entry.totalSpent += app.value;
     });
 
     return Array.from(history.values());
@@ -331,6 +339,7 @@ export default function ClientesPage() {
                 <TableHead>Nome do Cliente</TableHead>
                 <TableHead>Veículo</TableHead>
                 <TableHead>Serviços Realizados</TableHead>
+                <TableHead className="text-right">Valor Gasto</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -342,6 +351,12 @@ export default function ClientesPage() {
                   <TableCell>{history.vehicle}</TableCell>
                   <TableCell>
                     {Array.from(history.services).join(', ')}
+                  </TableCell>
+                  <TableCell className="text-right font-medium">
+                    {history.totalSpent.toLocaleString('pt-BR', {
+                      style: 'currency',
+                      currency: 'BRL',
+                    })}
                   </TableCell>
                 </TableRow>
               ))}
